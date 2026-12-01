@@ -1,15 +1,22 @@
 # Same checks CI runs, so they fail before a push instead of after.
 #   uv tool install pre-commit && pre-commit install
+# The k8s render hook needs helm, kubectl and python3 with pyyaml, and
+# network access to pull charts; it takes about a minute.
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v5.0.0
     hooks:
+      # Whitespace fixers have only ever run on the OpenTofu side; the
+      # imported trees were never normalised.
       - id: trailing-whitespace
+        exclude: ^0[23]-
       - id: end-of-file-fixer
+        exclude: ^0[23]-
       - id: check-yaml
         args: [--allow-multiple-documents]
-        # cloud-init files are tofu templates (%{ for }), not plain YAML
-        exclude: (\.tftpl$|/cloud-init/)
+        # cloud-init files are tofu templates (%{ for }), Helm templates
+        # aren't plain YAML, and Ansible vault files use the !vault tag.
+        exclude: (\.tftpl$|/cloud-init/|^03-argocd-kubernetes/manifests/templates/|^02-ansible/)
       - id: check-merge-conflict
       - id: detect-private-key
   - repo: https://github.com/gitleaks/gitleaks
@@ -23,3 +30,21 @@ repos:
         entry: tofu fmt -check -diff
         language: system
         files: \.tf$
+      - id: vault-encrypted
+        name: vault.yml files are encrypted
+        entry: 02-ansible/scripts/check-vault-encrypted.sh
+        language: script
+        files: vault\.ya?ml$
+        pass_filenames: false
+      - id: ansible-lint
+        name: ansible-lint
+        entry: bash -c 'cd 02-ansible && ansible-lint'
+        language: system
+        files: ^02-ansible/.*\.(ya?ml|j2)$
+        pass_filenames: false
+      - id: k8s-render-and-check
+        name: render applications and check repo rules
+        entry: bash -c 'out=$(mktemp -d) && python3 03-argocd-kubernetes/ci/render.py --out "$out" 2>/dev/null && python3 03-argocd-kubernetes/ci/check_rules.py --rendered "$out"'
+        language: system
+        files: ^03-argocd-kubernetes/(manifests/|apps/|AGENTS\.md$|ci/)
+        pass_filenames: false
