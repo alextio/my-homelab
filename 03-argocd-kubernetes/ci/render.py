@@ -12,6 +12,8 @@ sorted so two renders diff cleanly. Secret data is redacted, so the output
 is safe to post in a public PR comment.
 
 Usage: ci/render.py [--repo-root DIR] [--out DIR]
+
+--repo-root is the root of the monorepo checkout, not 03-argocd-kubernetes/.
 """
 
 import argparse
@@ -25,7 +27,10 @@ from pathlib import Path
 
 import yaml
 
-THIS_REPO = "https://github.com/alextio/my-homelab-k8s"
+THIS_REPO = "https://github.com/alextio/my-homelab"
+# Where this directory sits in THIS_REPO; Application paths and $values
+# files are relative to the repo root, so they start with it.
+APP_DIR = "03-argocd-kubernetes"
 MANIFEST_EXT = (".yaml", ".yml", ".json")
 
 
@@ -172,13 +177,13 @@ def render_app(app_doc, repo_root, workdir):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--repo-root", default=Path(__file__).resolve().parent.parent, type=Path)
+    ap.add_argument("--repo-root", default=Path(__file__).resolve().parents[2], type=Path)
     ap.add_argument("--out", default="rendered", type=Path)
     args = ap.parse_args()
     repo_root = args.repo_root.resolve()
     args.out.mkdir(parents=True, exist_ok=True)
 
-    apps = load_docs(run(["helm", "template", "root", str(repo_root / "manifests")]))
+    apps = load_docs(run(["helm", "template", "root", str(repo_root / APP_DIR / "manifests")]))
     (args.out / "_applications.yaml").write_text(yaml.safe_dump_all(sorted(apps, key=sort_key), sort_keys=True))
     with tempfile.TemporaryDirectory() as workdir:
         for app in apps:

@@ -43,6 +43,9 @@ metadata:
   name: duckdns
   namespace: argocd
   annotations:
+    # Refresh only when these paths change, not on every commit to the
+    # monorepo. Leading / means from the repo root.
+    argocd.argoproj.io/manifest-generate-paths: /03-argocd-kubernetes/apps/duckdns
     # See AGENTS.md "Sync waves".
     argocd.argoproj.io/sync-wave: "-2"
 spec:
@@ -54,17 +57,17 @@ spec:
       targetRevision: 1.1.3
       helm:
         valueFiles:
-          - $values/apps/duckdns/values.yaml
+          - $values/03-argocd-kubernetes/apps/duckdns/values.yaml
     # Source 2: This repo, used only as a $values reference.
-    - repoURL: https://github.com/alextio/my-homelab-k8s
+    - repoURL: https://github.com/alextio/my-homelab
       targetRevision: {{ .Values.revision }}
       ref: values
     # Source 3: This repo, providing the token ExternalSecret and the
     # ClusterIssuers in apps/duckdns/ (values.yaml is excluded since Source 1
     # consumes it via $values).
-    - repoURL: https://github.com/alextio/my-homelab-k8s
+    - repoURL: https://github.com/alextio/my-homelab
       targetRevision: {{ .Values.revision }}
-      path: apps/duckdns
+      path: 03-argocd-kubernetes/apps/duckdns
       directory:
         recurse: true
         exclude: 'values.yaml'

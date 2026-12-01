@@ -13,6 +13,9 @@ metadata:
   name: cert-manager
   namespace: argocd
   annotations:
+    # Refresh only when these paths change, not on every commit to the
+    # monorepo. Leading / means from the repo root.
+    argocd.argoproj.io/manifest-generate-paths: /03-argocd-kubernetes/apps/cert-manager
     # See AGENTS.md "Sync waves".
     argocd.argoproj.io/sync-wave: "-2"
 spec:
@@ -24,17 +27,17 @@ spec:
       targetRevision: v1.21.3
       helm:
         valueFiles:
-          - $values/apps/cert-manager/values.yaml
+          - $values/03-argocd-kubernetes/apps/cert-manager/values.yaml
     # Source 2: This repo, used only as a $values reference.
-    - repoURL: https://github.com/alextio/my-homelab-k8s
+    - repoURL: https://github.com/alextio/my-homelab
       targetRevision: {{ .Values.revision }}
       ref: values
     # Source 3: This repo, providing the ClusterIssuers and root CA
     # Certificate in apps/cert-manager/ (values.yaml is excluded since
     # Source 1 consumes it via $values).
-    - repoURL: https://github.com/alextio/my-homelab-k8s
+    - repoURL: https://github.com/alextio/my-homelab
       targetRevision: {{ .Values.revision }}
-      path: apps/cert-manager
+      path: 03-argocd-kubernetes/apps/cert-manager
       directory:
         recurse: true
         exclude: 'values.yaml'

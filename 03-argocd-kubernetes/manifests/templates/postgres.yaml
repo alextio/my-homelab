@@ -14,14 +14,17 @@ metadata:
   name: postgres
   namespace: argocd
   annotations:
+    # Refresh only when these paths change, not on every commit to the
+    # monorepo. Leading / means from the repo root.
+    argocd.argoproj.io/manifest-generate-paths: /03-argocd-kubernetes/apps/postgres
     # See AGENTS.md "Sync waves".
     argocd.argoproj.io/sync-wave: "-1"
 spec:
   project: default
   source:
-    repoURL: https://github.com/alextio/my-homelab-k8s
+    repoURL: https://github.com/alextio/my-homelab
     targetRevision: {{ .Values.revision }}
-    path: apps/postgres
+    path: 03-argocd-kubernetes/apps/postgres
     directory:
       recurse: true
       # values.yaml is only the per-app placeholder (see AGENTS.md).

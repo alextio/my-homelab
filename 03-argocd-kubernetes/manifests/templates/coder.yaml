@@ -14,6 +14,9 @@ metadata:
   name: coder
   namespace: argocd
   annotations:
+    # Refresh only when these paths change, not on every commit to the
+    # monorepo. Leading / means from the repo root.
+    argocd.argoproj.io/manifest-generate-paths: /03-argocd-kubernetes/apps/coder
     # See AGENTS.md "Sync waves".
     argocd.argoproj.io/sync-wave: "0"
 spec:
@@ -25,17 +28,17 @@ spec:
       targetRevision: 2.39.4
       helm:
         valueFiles:
-          - $values/apps/coder/values.yaml
+          - $values/03-argocd-kubernetes/apps/coder/values.yaml
     # Source 2: This repo, used only as a $values reference.
-    - repoURL: https://github.com/alextio/my-homelab-k8s
+    - repoURL: https://github.com/alextio/my-homelab
       targetRevision: {{ .Values.revision }}
       ref: values
     # Source 3: This repo, providing the ExternalSecret in apps/coder/
     # (values.yaml is excluded since Source 1 consumes it). templates/ holds
     # Coder templates (Terraform), which are pushed to Coder, not applied.
-    - repoURL: https://github.com/alextio/my-homelab-k8s
+    - repoURL: https://github.com/alextio/my-homelab
       targetRevision: {{ .Values.revision }}
-      path: apps/coder
+      path: 03-argocd-kubernetes/apps/coder
       directory:
         recurse: true
         exclude: '{values.yaml,templates/*}'

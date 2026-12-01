@@ -40,12 +40,16 @@ kind: Application
 metadata:
   name: root
   namespace: argocd
+  annotations:
+    # Refresh only when these paths change, not on every commit to the
+    # monorepo. Leading / means from the repo root.
+    argocd.argoproj.io/manifest-generate-paths: /03-argocd-kubernetes/manifests
 spec:
   project: default
   source:
-    repoURL: https://github.com/alextio/my-homelab-k8s
+    repoURL: https://github.com/alextio/my-homelab
     targetRevision: main
-    path: manifests
+    path: 03-argocd-kubernetes/manifests
   destination:
     server: https://kubernetes.default.svc
     namespace: argocd

@@ -14,6 +14,9 @@ metadata:
   name: kube-prometheus-stack
   namespace: argocd
   annotations:
+    # Refresh only when these paths change, not on every commit to the
+    # monorepo. Leading / means from the repo root.
+    argocd.argoproj.io/manifest-generate-paths: /03-argocd-kubernetes/apps/kube-prometheus-stack
     # See AGENTS.md "Sync waves".
     argocd.argoproj.io/sync-wave: "0"
 spec:
@@ -25,16 +28,16 @@ spec:
       targetRevision: 92.10.1
       helm:
         valueFiles:
-          - $values/apps/kube-prometheus-stack/values.yaml
+          - $values/03-argocd-kubernetes/apps/kube-prometheus-stack/values.yaml
     # Source 2: This repo, used only as a $values reference.
-    - repoURL: https://github.com/alextio/my-homelab-k8s
+    - repoURL: https://github.com/alextio/my-homelab
       targetRevision: {{ .Values.revision }}
       ref: values
     # Source 3: Supporting manifests in apps/kube-prometheus-stack/
     # (IngressRoutes etc.). values.yaml is excluded since Source 1 consumes it.
-    - repoURL: https://github.com/alextio/my-homelab-k8s
+    - repoURL: https://github.com/alextio/my-homelab
       targetRevision: {{ .Values.revision }}
-      path: apps/kube-prometheus-stack
+      path: 03-argocd-kubernetes/apps/kube-prometheus-stack
       directory:
         recurse: true
         exclude: 'values.yaml'

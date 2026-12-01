@@ -15,6 +15,10 @@ kind: Application
 metadata:
   name: dex
   namespace: argocd
+  annotations:
+    # Refresh only when these paths change, not on every commit to the
+    # monorepo. Leading / means from the repo root.
+    argocd.argoproj.io/manifest-generate-paths: /03-argocd-kubernetes/apps/dex
 spec:
   project: default
   sources:
@@ -24,16 +28,16 @@ spec:
       targetRevision: 0.26.0
       helm:
         valueFiles:
-          - $values/apps/dex/values.yaml
+          - $values/03-argocd-kubernetes/apps/dex/values.yaml
     # Source 2: This repo, used only as a $values reference.
-    - repoURL: https://github.com/alextio/my-homelab-k8s
+    - repoURL: https://github.com/alextio/my-homelab
       targetRevision: {{ .Values.revision }}
       ref: values
     # Source 3: This repo, providing the ExternalSecret and HTTPRoute in
     # apps/dex/ (values.yaml is excluded since Source 1 consumes it).
-    - repoURL: https://github.com/alextio/my-homelab-k8s
+    - repoURL: https://github.com/alextio/my-homelab
       targetRevision: {{ .Values.revision }}
-      path: apps/dex
+      path: 03-argocd-kubernetes/apps/dex
       directory:
         recurse: true
         exclude: 'values.yaml'

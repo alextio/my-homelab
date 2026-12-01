@@ -4,6 +4,9 @@ metadata:
   name: metallb
   namespace: argocd
   annotations:
+    # Refresh only when these paths change, not on every commit to the
+    # monorepo. Leading / means from the repo root.
+    argocd.argoproj.io/manifest-generate-paths: /03-argocd-kubernetes/apps/metallb
     # See AGENTS.md "Sync waves".
     argocd.argoproj.io/sync-wave: "-2"
 spec:
@@ -14,13 +17,13 @@ spec:
       targetRevision: 0.16.1
       helm:
         valueFiles:
-          - $values/apps/metallb/values.yaml
-    - repoURL: https://github.com/alextio/my-homelab-k8s
+          - $values/03-argocd-kubernetes/apps/metallb/values.yaml
+    - repoURL: https://github.com/alextio/my-homelab
       targetRevision: {{ .Values.revision }}
       ref: values
-    - repoURL: https://github.com/alextio/my-homelab-k8s
+    - repoURL: https://github.com/alextio/my-homelab
       targetRevision: {{ .Values.revision }}
-      path: apps/metallb
+      path: 03-argocd-kubernetes/apps/metallb
       directory:
         recurse: true
         exclude: 'values.yaml'
