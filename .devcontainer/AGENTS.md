@@ -135,6 +135,14 @@ CLI at that socket.
 
 Install binaries to `$HOME/.local/bin` (or another user-writable directory) and add it to `$PATH` in `.bashrc`. Do **not** write to `/usr/local/bin` or other root-owned paths — `postCreateCommand` runs as the `vscode` user and will fail with a permission error.
 
+## Bash completion
+
+`post-create/setup-completions.sh` writes one completion script per command
+into `~/.local/share/bash-completion/completions/`, which bash-completion
+(installed in the Dockerfile) lazy-loads on the first <Tab>. When you add a
+CLI to `install-tools.sh`, add a `gen <command> <generator...>` line there
+if the tool can print a bash completion script.
+
 ## Dockerfile
 
 Be very reluctant to modify the Dockerfile. Prefer `post-install.sh` for tooling that changes over time (versioned CLIs, language runtimes, etc.). Only touch the Dockerfile if a dependency genuinely must be baked into the image layer (e.g., a system library that cannot be installed as a non-root user at runtime).
