@@ -88,7 +88,7 @@ if [ -z "${CODER_VERSION:-}" ] && [ -f "$CODER_APP" ]; then
   CODER_VERSION="$(awk '/chart: coder$/ {f=1; next} f && /targetRevision:/ {print $2; exit}' "$CODER_APP")"
 fi
 if [ -z "${CODER_VERSION:-}" ]; then
-  echo "coder: skipped, can't read the chart version from $CODER_APP (submodule not checked out?); set CODER_VERSION" >&2
+  echo "coder: skipped, can't read the chart version from $CODER_APP (file moved?); set CODER_VERSION" >&2
 elif ! coder version 2>/dev/null | grep -q "^Coder v${CODER_VERSION}[+ ]"; then
   CODER_TARBALL="coder_${CODER_VERSION}_linux_${TARGETARCH}.tar.gz"
   CODER_BASE="https://github.com/coder/coder/releases/download/v${CODER_VERSION}"

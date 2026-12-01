@@ -1,8 +1,8 @@
-# my-homelab-k8s
+# 03-argocd-kubernetes
 
 GitOps repo for the homelab Kubernetes cluster, built on [k3s](https://k3s.io/)
 and managed by [Argo CD](https://argo-cd.readthedocs.io/). Argo CD watches this
-repo and reconciles everything under `manifests/` (one `Application` per
+directory of the `my-homelab` monorepo and reconciles everything under `manifests/` (one `Application` per
 service) and `apps/` (the config each `Application` consumes).
 
 Each service is added in small, self-contained steps, so the repo doubles as a
@@ -45,14 +45,14 @@ record of what was learned along the way.
                  ▲                         │
                  │ pulls                   │ 192.168.6.200  *.lan (HTTPS)
                  │                         │ 192.168.6.201  DNS (AdGuard)
-        GitHub: alextio/my-homelab-k8s     ▼
-        (this repo, source of truth)      LAN
+        GitHub: alextio/my-homelab         ▼
+        (03-argocd-kubernetes/)           LAN
 ```
 
 **Bootstrapping is out of scope here.** The k3s cluster and the Argo CD install
 are handled by the `k3s-argocd` playbook in
-[uth-ansible-playbooks](https://codeberg.org/alextio/uth-ansible-playbooks).
-This repo starts at the point where Argo CD is running in the `argocd`
+[02-ansible](../02-ansible/playbooks/k3s-argocd/).
+This directory starts at the point where Argo CD is running in the `argocd`
 namespace: one `kubectl apply -f app-of-apps.yaml` hands everything else over
 to Git.
 
@@ -310,12 +310,12 @@ Change the admin password once logged in, then delete
 
 ### 3. Push this repo
 
-Argo CD pulls from `https://github.com/alextio/my-homelab-k8s`, not from
+Argo CD pulls from `https://github.com/alextio/my-homelab`, not from
 your working copy. Commit and push to `main` before going further. If the
 repo is private, register credentials first:
 
 ```sh
-argocd repo add https://github.com/alextio/my-homelab-k8s \
+argocd repo add https://github.com/alextio/my-homelab \
   --username <github-user> --password <github-token>
 ```
 

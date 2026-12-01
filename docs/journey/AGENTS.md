@@ -32,8 +32,7 @@ is the worked example.
 5. **`## Key decisions`**: a `Decision | Why` table. Include the
    alternatives considered and not taken, and the mitigations accepted for
    now, so a later reader doesn't redo the evaluation.
-6. **`## Commits`**: per repo (`03-argocd-kubernetes`, `02-ansible`, the
-   parent repo), the commit range (`<base>..<last>`) and a `Commit | What`
+6. **`## Commits`**: the commit range (`<base>..<last>`) and a `Commit | What`
    table. Then list anything uncommitted, reverted, or done outside Git (UI
    changes, live AdGuard rewrites).
 7. **`## Still to do`**: open follow-ups, TODOs left in the code (with file
@@ -49,7 +48,7 @@ is the worked example.
 - **No secrets.** No tokens, passwords, Bitwarden UUIDs, or pasted logs that
   could carry them. Internal LAN IPs and hostnames are fine.
 - **Links** are relative: to files in this folder (`001-setup-homepage.mdx`)
-  or to repo paths. Name the repo when a path is inside a submodule.
+  or to repo paths.
 - **Keep it a summary.** Explain the reasoning; don't paste full manifests or
   command transcripts. A short snippet is fine when it is the point.
 - Don't edit the other journey files, and don't commit unless asked. Commit
