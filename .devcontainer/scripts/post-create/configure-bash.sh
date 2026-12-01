@@ -3,7 +3,7 @@ set -euo pipefail
 
 BASHRC="$HOME/.bashrc"
 
-if grep -q 'parse_git_branch' "$BASHRC" 2>/dev/null; then
+if grep -q '__git_ps1_simple' "$BASHRC" 2>/dev/null; then
   exit 0
 fi
 

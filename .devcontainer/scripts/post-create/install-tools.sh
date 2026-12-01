@@ -142,8 +142,11 @@ uv python install "$PYTHON_VERSION" --default --preview-features python-install-
 # 2.22 doesn't support (AttributeError on dataclasses._is_type at startup).
 # --force replaces a broken install instead of skipping it.
 ANSIBLE_PYTHON="${ANSIBLE_PYTHON:-3.13}"
-if ! ansible --version &>/dev/null 2>&1; then
-  uv tool install --force --python "$ANSIBLE_PYTHON" ansible-core --with ansible
+# argcomplete gives ansible-* their bash completion (setup-completions.sh).
+ANSIBLE_VENV_PY="$HOME/.local/share/uv/tools/ansible-core/bin/python"
+if ! ansible --version &>/dev/null 2>&1 \
+  || ! "$ANSIBLE_VENV_PY" -c 'import argcomplete' &>/dev/null; then
+  uv tool install --force --python "$ANSIBLE_PYTHON" ansible-core --with ansible --with argcomplete
 fi
 if ! ansible-lint --version &>/dev/null 2>&1; then
   uv tool install --force --python "$ANSIBLE_PYTHON" ansible-lint
