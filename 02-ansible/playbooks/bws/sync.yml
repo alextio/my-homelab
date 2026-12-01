@@ -1,0 +1,26 @@
+---
+- name: bws (Bitwarden Secrets Manager CLI) Setup
+  hosts: "{{ target_hosts | default('localhost') }}"
+  gather_facts: true
+  gather_subset: min
+  roles:
+    - bws
+  tasks:
+    - name: Ensure ~/.local/scripts exists
+      ansible.builtin.file:
+        path: "~/.local/scripts"
+        state: directory
+        mode: "0755"
+
+    - name: Deploy bws helper scripts
+      ansible.builtin.copy:
+        src: "{{ item }}"
+        dest: "~/.local/scripts/{{ item | basename }}"
+        mode: "0755"
+      with_fileglob: "scripts/*.sh"
+
+- name: Store bws access token
+  ansible.builtin.import_playbook: token.yml
+
+- name: Package bws_upsert_secret as a Claude skill
+  ansible.builtin.import_playbook: package-skill.yml
