@@ -1,6 +1,8 @@
 #   uv tool install pre-commit && pre-commit install
-# Installs the commit-msg and pre-push hooks too, so `pre-commit install` is enough.
-default_install_hook_types: [pre-commit, commit-msg, pre-push]
+# Installs the commit-msg hook too, so `pre-commit install` is enough.
+# pre-commit only reads this file: 02-ansible and 03-argocd-kubernetes have
+# no config of their own, so their hooks are here, scoped with `files:`.
+default_install_hook_types: [pre-commit, commit-msg]
 # Hooks without `stages` run only on commit, not on the commit message.
 default_stages: [pre-commit]
 repos:
@@ -11,8 +13,9 @@ repos:
       - id: end-of-file-fixer
       - id: check-yaml
         args: [--allow-multiple-documents]
-        # cloud-init files are tofu templates (%{ for }), not plain YAML
-        exclude: (\.tftpl$|/cloud-init/)
+        # cloud-init files are tofu templates (%{ for }), not plain YAML.
+        # 03's manifests/templates/ are Helm templates.
+        exclude: (\.tftpl$|/cloud-init/|^03-argocd-kubernetes/manifests/templates/)
       - id: check-merge-conflict
       - id: detect-private-key
   - repo: https://github.com/gitleaks/gitleaks
@@ -26,6 +29,26 @@ repos:
         entry: tofu fmt -check -diff
         language: system
         files: \.tf$
+      - id: vault-encrypted
+        name: 02-ansible vault.yml files are encrypted
+        entry: bash -c 'cd 02-ansible && scripts/check-vault-encrypted.sh'
+        language: system
+        files: ^02-ansible/.*vault\.ya?ml$
+        pass_filenames: false
+      - id: ansible-lint
+        name: 02-ansible ansible-lint
+        entry: bash -c 'cd 02-ansible && ansible-lint --project-dir .'
+        language: system
+        files: ^02-ansible/.*\.(ya?ml|j2)$
+        pass_filenames: false
+      # Needs helm, kubectl and uv (which brings pyyaml), and network access
+      # to pull charts; it takes about a minute.
+      - id: render-and-check
+        name: 03-argocd-kubernetes render applications and check repo rules
+        entry: bash -c 'cd 03-argocd-kubernetes && out=$(mktemp -d) && py="uv run -q --no-project --with pyyaml python3" && $py ci/render.py --out "$out" 2>/dev/null && $py ci/check_rules.py --rendered "$out"'
+        language: system
+        files: ^03-argocd-kubernetes/(manifests/|apps/|AGENTS\.md$|ci/)
+        pass_filenames: false
       - id: commit-msg-format
         name: commit message format
         entry: ci/check-commit-msg.sh
@@ -36,10 +59,3 @@ repos:
         entry: '(?i)^co-authored-by:|generated with \[?claude'
         language: pygrep
         stages: [commit-msg]
-      - id: submodule-pointers-on-main
-        name: submodule pointers are on their main
-        entry: ci/check-submodule-pointers.sh
-        language: script
-        stages: [pre-push]
-        pass_filenames: false
-        always_run: true

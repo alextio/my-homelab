@@ -22,8 +22,8 @@ Each layer only provisions what the next one needs. OpenTofu stops at "VM with S
 | Path | Role | Notes |
 |------|------|-------|
 | [01-opentofu/proxmox/](01-opentofu/proxmox/) | Downloads the Ubuntu 24.04 cloud image, builds a template VM (ID 9000), clones VMs and creates LXCs | Local state. See its [README](01-opentofu/proxmox/README.md) |
-| [02-ansible/](02-ansible/) | Per-tool playbooks (`playbooks/<tool>/sync.yml`); `k3s-argocd` bootstraps k3s and installs Argo CD | Submodule |
-| [03-argocd-kubernetes/](03-argocd-kubernetes/) | GitOps repo: `app-of-apps.yaml` plus `manifests/` and `apps/` | Submodule. See its [README](03-argocd-kubernetes/README.md) |
+| [02-ansible/](02-ansible/) | Per-tool playbooks (`playbooks/<tool>/sync.yml`); `k3s-argocd` bootstraps k3s and installs Argo CD | |
+| [03-argocd-kubernetes/](03-argocd-kubernetes/) | GitOps repo: `app-of-apps.yaml` plus `manifests/` and `apps/` | See its [README](03-argocd-kubernetes/README.md) |
 | [scripts/](scripts/) | One-off helpers: Proxmox user permissions, k3sup/flux bootstrap, Colima k3s node | Not part of the main flow |
 | [.devcontainer/](.devcontainer/) | Dev container with the tooling (`tofu`, `kubectl`, ...) | |
 | [docs/](docs/) | Conventions, e.g. [agent instructions](docs/agents/), such as [git](docs/agents/git.md),, and [journey/](docs/journey/) write-ups of each service as it was set up, and the [plan/](docs/plan/) roadmap of future improvements | |
@@ -60,7 +60,7 @@ Each layer only provisions what the next one needs. OpenTofu stops at "VM with S
 
 **Networking.** MetalLB hands out LAN addresses from a fixed pool. Traefik is the single HTTP/HTTPS ingress, and AdGuard Home serves DNS for `*.lan`. The authoritative list of pinned IPs is the table in [03-argocd-kubernetes/AGENTS.md](03-argocd-kubernetes/AGENTS.md), so it isn't repeated here.
 
-**Submodules.** `02-ansible` and `03-argocd-kubernetes` are separate repos, declared in [.gitmodules](.gitmodules). Commit inside the submodule first, then record the new commit in this repo.
+**One repo.** `02-ansible` and `03-argocd-kubernetes` used to be submodules (`alextio/my-ansible-playbooks` and `alextio/my-homelab-k8s`, now archived with their history). They're plain directories now. Argo CD reads `03-argocd-kubernetes/` from this repo, so every Argo CD source path starts with `03-argocd-kubernetes/`.
 
 ## Instructions for agents
 

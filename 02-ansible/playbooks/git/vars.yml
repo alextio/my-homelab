@@ -1,0 +1,14 @@
+---
+git_user_name_default: ""
+git_user_email_default: ""
+git_gitlab_url: "gitpapl1.uth.tmc.edu"
+git_default_branch: main
+git_editor: vim
+git_pull_rebase: true
+git_credential_helper: "{% if ansible_system == 'Darwin' %}osxkeychain{% elif ansible_system == 'Win32NT' %}manager{% else %}store{% endif %}"
+git_aliases:
+  st: status
+  co: checkout
+  br: branch
+  lg: "log --oneline --graph --decorate --all"
+  undo-commit: "reset --soft HEAD~1"
