@@ -135,17 +135,35 @@ CLI at that socket.
 
 Install binaries to `$HOME/.local/bin` (or another user-writable directory) and add it to `$PATH` in `.bashrc`. Do **not** write to `/usr/local/bin` or other root-owned paths — `postCreateCommand` runs as the `vscode` user and will fail with a permission error.
 
+## post-create scripts: one per tool
+
+`postCreateCommand` runs every `scripts/post-create/*.sh` in glob order and
+stops at the first failure. Each CLI has its own `install-<tool>.sh` that
+sources `scripts/lib/common.sh` (strict mode, `$ARCH` as amd64/arm64, `$BIN`,
+`add_to_bashrc`, `completion`), installs the tool unless it's already there,
+then regenerates its bash completion. To add a CLI, add a new
+`install-<tool>.sh`; don't bundle several tools into one script.
+
+- **Dependencies:** the glob runs scripts alphabetically, so a script that
+  needs another tool runs that tool's script first
+  (`bash "$(dirname "$0")/install-uv.sh"`, as `install-python.sh` and
+  `install-ansible.sh` do). Install scripts must stay idempotent for that.
+- **Pin and verify** new downloads where upstream publishes checksums
+  (see `install-tailscale.sh`, `install-go.sh`).
+
 ## Bash completion
 
-`post-create/setup-completions.sh` writes one completion script per command
-into `~/.local/share/bash-completion/completions/`, which bash-completion
-(installed in the Dockerfile) lazy-loads on the first <Tab>. When you add a
-CLI to `install-tools.sh`, add a `gen <command> <generator...>` line there
-if the tool can print a bash completion script.
+`completion <command> <generator...>` (in `scripts/lib/common.sh`) writes one
+completion script per command into
+`~/.local/share/bash-completion/completions/`, which bash-completion
+(installed in the Dockerfile) lazy-loads by command name on the first <Tab>.
+Call it at the end of the tool's install script if the tool can print a bash
+completion script. An alias needs its own file under the alias name (see `k`
+in `install-kubectl.sh`).
 
 ## Dockerfile
 
-Be very reluctant to modify the Dockerfile. Prefer `post-install.sh` for tooling that changes over time (versioned CLIs, language runtimes, etc.). Only touch the Dockerfile if a dependency genuinely must be baked into the image layer (e.g., a system library that cannot be installed as a non-root user at runtime).
+Be very reluctant to modify the Dockerfile. Prefer a `post-create/install-<tool>.sh` script for tooling that changes over time (versioned CLIs, language runtimes, etc.). Only touch the Dockerfile if a dependency genuinely must be baked into the image layer (e.g., a system library that cannot be installed as a non-root user at runtime).
 
 ## Do not skip verification
 
