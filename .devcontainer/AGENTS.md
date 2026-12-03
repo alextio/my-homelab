@@ -101,29 +101,33 @@ The devcontainer is defined in `compose.yaml` (not `build`/`runArgs` in `devcont
 
 ## post-start scripts
 
-`postStartCommand` runs every `scripts/post-start/*.sh` on each container start. Unlike post-create, a failing script is reported but doesn't stop the container. There's no systemd in the container, so long-running processes are started with `setsid nohup … &` and a pid file (see `start-tailscale.sh`), and nothing restarts them if they exit. When the tool can report its own status, ask it instead of keeping a pid file (see `start-herdr.sh`).
+`postStartCommand` runs every `scripts/post-start/*.sh` on each container start. Unlike post-create, a failing script is reported but doesn't stop the container. There's no systemd in the container, so long-running processes are started with `setsid nohup … &` and a pid file (see `start-tailscale.sh`), and nothing restarts them if they exit. When the tool can report its own status, ask it instead of keeping a pid file (see `start-herdr-core.sh`).
 
-## herdr
+## herdr-core
 
-herdr (an agent multiplexer, replacing T3 Code because of T3's telemetry)
-is installed by `post-create/install-herdr.sh`, pinned and
-checksum-verified, and `post-start/start-herdr.sh` runs `herdr server` in
-the background. Attach with `herdr`.
+herdr-core (`hc`, which keeps terminals and coding agents running; herdr
+replaced T3 Code because of T3's telemetry) is installed by
+`post-create/install-herdr-core.sh`, pinned and checksum-verified, and
+`post-start/start-herdr-core.sh` starts its core. Attach with `hc`.
 
-- **It listens only on unix sockets** (`~/.config/herdr/*.sock`, mode
-  0600). Remote clients, including a phone, go over SSH
-  (`ssh vscode@homelab-devcontainer`, then `herdr`). There's no sshd:
+- **It listens only on a unix socket**
+  (`~/.local/state/herdr-core/default/default.sock`, in a 0700
+  directory). The herdr iPhone app reaches it over Tailscale SSH as
+  `vscode` and runs `~/.local/bin/herdr-core`; a terminal does
+  `ssh vscode@homelab-devcontainer`, then `hc`. There's no sshd:
   `start-tailscale.sh` turns on Tailscale SSH, which can only log in as
   `vscode` because tailscaled isn't root. That gives a shell in the
   devcontainer, with the bws client, the Proxmox proxy and kube
   credentials, to whatever the tailnet policy lets in (see "Tailscale").
-- **Update checks are off.** herdr has no telemetry, but it checks
-  herdr.dev for new versions and agent-detection manifests by default.
-  `install-herdr.sh` sets `[update] version_check = false` and
-  `manifest_check = false` in `~/.config/herdr/config.toml`. Leave them
-  off; bump `HERDR_VERSION` to update.
-- **Don't install it with herdr.dev/install.sh**: it stages in `/tmp` and
-  `mv`s (see "SELinux labels").
+- **Start the core from the post-start script.** Any `hc` command starts
+  the core if it isn't running, but with no systemd it then ends with
+  whatever started it, such as an SSH session.
+- **No telemetry or background update checks** that we found in 0.1.23:
+  it contacts releases.herdr.dev only for `hc update` and
+  `hc machine add/update`. Don't run `hc update`; bump `HC_VERSION` and
+  the digests instead.
+- **Don't install it with releases.herdr.dev/core/install.sh**: it takes
+  the latest release, with a checksum from the same server.
 
 ## Tailscale
 
@@ -131,8 +135,8 @@ the background. Attach with `herdr`.
 Tailscale. `post-start/start-tailscale.sh` runs `tailscaled` as `vscode` in
 userspace-networking mode, with its state and socket in
 `~/.local/share/tailscale`. The `~/.local/bin/tailscale` wrapper points the
-CLI at that socket. It's there so the phone can reach herdr over
-Tailscale SSH, which the script turns on with `tailscale set --ssh`
+CLI at that socket. It's there so the phone can reach herdr-core
+over Tailscale SSH, which the script turns on with `tailscale set --ssh`
 (`tailscale set --ssh=false` turns it off until the next start). Nothing
 should be published with `tailscale serve`: `tailscale serve status`
 should be empty (`tailscale serve reset` clears a stale entry).

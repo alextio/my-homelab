@@ -4,12 +4,12 @@
 #
 # Userspace networking: no tun device or extra privileges. Nothing in the
 # container gets a tailnet address or routes. The ways in are Tailscale SSH
-# (turned on below, so the phone can attach to herdr; it can only log in
+# (turned on below, so the phone can attach to herdr-core; it can only log in
 # as vscode, because tailscaled isn't root) and whatever `tailscale serve`
 # publishes, which should be nothing (`tailscale serve status`). Which
 # devices may connect is decided by the tailnet policy, not here: see
 # "Tailscale" in .devcontainer/AGENTS.md.
-# Like start-herdr.sh, nothing restarts it if it exits; run this script again.
+# Like start-herdr-core.sh, nothing restarts it if it exits; run this script again.
 set -euo pipefail
 
 LIB="$HOME/.local/lib/tailscale"
