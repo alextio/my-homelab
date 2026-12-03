@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# Starts tailscaled on every container start, so the phone can reach the
-# T3 Code server over the tailnet. Installed by post-create/install-tailscale.sh.
+# Starts tailscaled on every container start. Installed by
+# post-create/install-tailscale.sh.
 #
 # Userspace networking: no tun device or extra privileges. Nothing in the
 # container gets a tailnet address or routes; the only way in is what
-# `tailscale serve` publishes (t3 on HTTPS 443, set up by `t3 pair --tailscale`).
-# Which devices may connect is decided by the tailnet policy, not here: see
-# "Tailscale" in .devcontainer/AGENTS.md. Like start-t3.sh, nothing restarts
-# it if it exits; run this script again.
+# `tailscale serve` publishes, which should be nothing now that T3 Code is
+# gone (`tailscale serve status`). Which devices may connect is decided by
+# the tailnet policy, not here: see "Tailscale" in .devcontainer/AGENTS.md.
+# Like start-herdr.sh, nothing restarts it if it exits; run this script again.
 set -euo pipefail
 
 LIB="$HOME/.local/lib/tailscale"
@@ -56,7 +56,6 @@ case "$state" in
     cat <<'EOF'
 Tailscale isn't logged in yet. Run (see "Tailscale" in .devcontainer/AGENTS.md):
   tailscale up --hostname=homelab-devcontainer --accept-routes=false --accept-dns=false
-  t3 pair --tailscale     # publishes t3 on HTTPS 443 and prints a pairing link
 EOF
     ;;
   *)

@@ -87,20 +87,43 @@ The devcontainer is defined in `compose.yaml` (not `build`/`runArgs` in `devcont
 
 ## post-start scripts
 
-`postStartCommand` runs every `scripts/post-start/*.sh` on each container start. Unlike post-create, a failing script is reported but doesn't stop the container. There's no systemd in the container, so long-running processes are started with `setsid nohup … &` and a pid file (see `start-t3.sh`), and nothing restarts them if they exit.
+`postStartCommand` runs every `scripts/post-start/*.sh` on each container start. Unlike post-create, a failing script is reported but doesn't stop the container. There's no systemd in the container, so long-running processes are started with `setsid nohup … &` and a pid file (see `start-tailscale.sh`), and nothing restarts them if they exit. When the tool can report its own status, ask it instead of keeping a pid file (see `start-herdr.sh`).
+
+## herdr
+
+herdr (an agent multiplexer, replacing T3 Code because of T3's telemetry)
+is installed by `post-create/install-herdr.sh`, pinned and
+checksum-verified, and `post-start/start-herdr.sh` runs `herdr server` in
+the background. Attach with `herdr`.
+
+- **It listens only on unix sockets** (`~/.config/herdr/*.sock`, mode
+  0600). Remote clients, including a phone, go over SSH
+  (`herdr --remote ssh://…`, or `ssh` then `herdr`). There's no sshd or
+  Tailscale SSH here, so the server can only be reached from inside the
+  container. Adding SSH access gives a shell in the devcontainer, with
+  the bws client, the Proxmox proxy and kube credentials. Treat it as a
+  security decision, not plumbing.
+- **Update checks are off.** herdr has no telemetry, but it checks
+  herdr.dev for new versions and agent-detection manifests by default.
+  `install-herdr.sh` sets `[update] version_check = false` and
+  `manifest_check = false` in `~/.config/herdr/config.toml`. Leave them
+  off; bump `HERDR_VERSION` to update.
+- **Don't install it with herdr.dev/install.sh**: it stages in `/tmp` and
+  `mv`s (see "SELinux labels").
 
 ## Tailscale
 
-The phone reaches the dev container's T3 Code server over the tailnet.
 `post-create/install-tailscale.sh` installs a pinned, checksum-verified
 Tailscale. `post-start/start-tailscale.sh` runs `tailscaled` as `vscode` in
 userspace-networking mode, with its state and socket in
 `~/.local/share/tailscale`. The `~/.local/bin/tailscale` wrapper points the
-CLI at that socket.
+CLI at that socket. It was added so the phone could reach T3 Code through
+`tailscale serve`. With T3 gone, nothing should be published:
+`tailscale serve status` should be empty (`tailscale serve reset` clears a
+stale entry).
 
-- **The only way in is `tailscale serve`.** `t3 pair --tailscale` publishes
-  t3 (still bound to 127.0.0.1:3773) on HTTPS 443. Don't publish anything
-  else.
+- **Only `tailscale serve` gets in.** Don't publish anything without
+  deciding what it exposes, and to which tailnet devices.
 - **Keep userspace mode.** Don't add `/dev/net/tun`, `NET_ADMIN`, or
   `--socks5-server` / `--outbound-http-proxy-listen`. In userspace mode
   without those, programs here can't open connections into the tailnet or
@@ -109,10 +132,10 @@ CLI at that socket.
   `tailscale up --hostname=homelab-devcontainer --accept-routes=false --accept-dns=false`.
 - **For now the node is untagged, and the tailnet policy is unchanged**
   (we plan to move to Headscale). So the node gets the rules that apply to
-  your own devices. With an allow-all policy, every tailnet device can reach
-  HTTPS 443, with the t3 pairing code as the only lock. The node key also
-  expires every 180 days. Restricting it to the phone is a policy change on
-  the control plane, not something to set here:
+  your own devices: with an allow-all policy, every tailnet device can
+  reach whatever is published. The node key also expires every 180 days.
+  Restricting it to the phone is a policy change on the control plane, not
+  something to set here:
   ```jsonc
   "tagOwners": { "tag:devcontainer": ["autogroup:admin"] },
   "hosts":     { "phone": "100.x.y.z" },
