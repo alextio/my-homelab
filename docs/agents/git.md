@@ -43,11 +43,11 @@ chore: upgrade Astro to v5
 
 No `Co-Authored-By` trailer, or any other AI attribution line, in commit messages or PR descriptions. `.claude/settings.json` turns Claude Code's attribution off, and the `no-ai-attribution` commit-msg hook rejects such lines.
 
-Don't commit unless the task calls for it (see the per-directory `AGENTS.md`), and check `git diff --cached` before every commit.
+Don't commit unless the task calls for it (see the per-directory `AGENTS.md`), and check `git diff --cached` before every commit. The gitleaks and `detect-private-key` hooks catch most secrets, but not a real value in an otherwise ordinary file.
 
 ## Branches
 
-- **Never push to `main`.** `main` is protected in each repo. Work on a branch.
+- **Never push to `main`.** Work on a branch. Branch protection on each repo's `main` (admins included) refuses the push anyway.
 - **Branch every PR off `main`.** Don't open a PR whose base is another PR's branch. PRs are squash-merged, so the other PR's commits never reach `main`, and the stacked PR then conflicts with the squashed copy wherever both touch the same lines. If new work depends on an unmerged PR, add it to that PR, or wait for it to merge and branch off the new `main`.
 
 ## Pull requests
