@@ -53,4 +53,4 @@ is the worked example.
 - **Keep it a summary.** Explain the reasoning; don't paste full manifests or
   command transcripts. A short snippet is fine when it is the point.
 - Don't edit the other journey files, and don't commit unless asked. Commit
-  messages follow [../git-commit-messages.md](../git-commit-messages.md).
+  messages follow [../agents/git.md](../agents/git.md).

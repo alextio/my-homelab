@@ -36,20 +36,6 @@ Whenever the user is considering a change to a service or the cluster (a proposa
 
 Say how big the risk is and what would mitigate it. Keep it short, and don't block on it: the user decides.
 
-## Git Commit Messages
+## Git: commits, branches and pull requests
 
-See [./docs/git-commit-messages.md](docs/git-commit-messages.md).
-
-## Git workflow
-
-This applies to all three repos (this one, `02-ansible`, `03-argocd-kubernetes`); `main` is protected in each.
-
-- **Never push to `main`.** Work on a branch, push it, and open a PR yourself once the change is done; you don't need to be asked.
-- **Branch every PR off `main`.** Don't open a PR whose base is another PR's branch. PRs are squash-merged, so the other PR's commits never reach `main`, and the stacked PR then conflicts with the squashed copy wherever both touch the same lines. If new work depends on an unmerged PR, add it to that PR, or wait for it to merge and branch off the new `main`.
-- **Never merge a PR.** The user merges. In `03-argocd-kubernetes`, merging deploys (Argo CD syncs `main`), so merging is the user's go/no-go.
-- **Run `pre-commit run --all-files` before pushing** where the repo has a `.pre-commit-config.yaml`.
-- **Put what you verified in the PR body.** Paste what you checked locally: the `tofu plan` summary for `01-opentofu` changes, `--check --diff` output for Ansible, the rendered manifest diff for Argo CD.
-- **Watch CI after opening a PR** in a repo that has workflows (`.github/workflows/`), and fix failures before handing back. Don't hand back a PR with red checks without saying why.
-- **Submodules:** open and get the submodule PR merged first, then open a PR here that bumps the pointer. A pointer must name a commit that's already on that repo's `main`.
-- **Don't apply or run against live infrastructure** (`tofu apply`, playbooks without `--check`) as part of a PR; that still needs explicit confirmation (see [01-opentofu/AGENTS.md](01-opentofu/AGENTS.md)).
-- **No `Co-Authored-By` trailer** (or any other AI attribution line) in commit messages or PR descriptions.
+See [docs/agents/git.md](docs/agents/git.md).
