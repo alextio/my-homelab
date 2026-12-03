@@ -54,4 +54,4 @@ Add the report's "Still to do" items to README.md.
   still in the code).
 - No secrets, same as the journey files.
 - Don't commit unless asked. Commit messages follow
-  [../git-commit-messages.md](../git-commit-messages.md).
+  [../agents/git.md](../agents/git.md).

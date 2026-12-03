@@ -1,26 +1,40 @@
 # Agent Instructions — .devcontainer
 
-Any agent that modifies files in this directory **must** verify that the dev container builds and starts successfully before considering the task complete.
+You can't build or start the dev container from inside it: it has no container engine, and it mustn't get one (see "Bitwarden token isolation"). The user verifies changes here on the host.
 
-## Required verification step
+## Verification is the user's step
 
-After making changes to any file in `.devcontainer/`, run:
-
-```bash
-devcontainer up --workspace-folder .
-```
-
-This command must exit without error. If it fails, fix the issue before finishing.
-
-After a successful `devcontainer up`, verify that the `vscode` user has read/write access to all named volume mount points:
+After changing anything in `.devcontainer/`, don't say the container works. Say it's untested, and give the user the commands to run on the host:
 
 ```bash
+devcontainer up --workspace-folder . --docker-path podman --docker-compose-path podman-compose
 devcontainer exec --workspace-folder . bash -c "
   touch /home/vscode/.claude/.writetest && rm /home/vscode/.claude/.writetest && echo '.claude OK' || echo '.claude FAILED';
 "
 ```
 
-Both lines must print `OK`.
+`devcontainer up` must exit without error, and the second command must print `.claude OK`. Until the user reports both, leave the PR template's Verified section saying the container is untested.
+
+## Testing post-create and post-start scripts from inside
+
+Run a changed script against a throwaway home directory with a clean environment, twice (the second run checks it's idempotent):
+
+```bash
+tmp=$(mktemp -d)
+for run in 1 2; do
+  env -i HOME="$tmp" PATH=/usr/local/bin:/usr/bin:/bin TERM="${TERM:-dumb}" \
+    bash .devcontainer/scripts/post-create/install-<tool>.sh || echo "run $run FAILED"
+done
+ls "$tmp/.local/bin"; cat "$tmp/.bashrc"
+rm -rf "$tmp"
+```
+
+- **`env -i` is required.** The real `PATH` has `~/.local/bin`, so an `if ! <tool> --version` check finds the installed tool and skips the install: the test passes without testing anything.
+- `HOME="$tmp"` sends everything `scripts/lib/common.sh` derives from `$HOME` (`$BIN`, completions, `~/.bashrc`) into the throwaway directory, including tools installed as dependencies (`install-uv.sh`).
+- Scripts must use `$HOME`, never a hardcoded `/home/vscode`, or this test writes to the real home.
+- A script that acts on the repo rather than the home directory (`install-pre-commit.sh` runs `pre-commit install` in the checkouts) needs a scratch copy of the repo layout instead, so it doesn't change the user's checkouts.
+
+This doesn't test the Dockerfile, `devcontainer.json`, `compose.yaml`, volume mounts or SELinux labels (see "SELinux labels on the home volume"): those still need the user's `devcontainer up` on the host.
 
 ## Base image changes
 
@@ -187,7 +201,3 @@ in `install-kubectl.sh`).
 ## Dockerfile
 
 Be very reluctant to modify the Dockerfile. Prefer a `post-create/install-<tool>.sh` script for tooling that changes over time (versioned CLIs, language runtimes, etc.). Only touch the Dockerfile if a dependency genuinely must be baked into the image layer (e.g., a system library that cannot be installed as a non-root user at runtime).
-
-## Do not skip verification
-
-Do not mark a task done based on a syntax check or linter alone. Only a successful `devcontainer up` confirms the container actually works.

@@ -1,4 +1,8 @@
 #   uv tool install pre-commit && pre-commit install
+# Installs the commit-msg and pre-push hooks too, so `pre-commit install` is enough.
+default_install_hook_types: [pre-commit, commit-msg, pre-push]
+# Hooks without `stages` run only on commit, not on the commit message.
+default_stages: [pre-commit]
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v5.0.0
@@ -22,3 +26,20 @@ repos:
         entry: tofu fmt -check -diff
         language: system
         files: \.tf$
+      - id: commit-msg-format
+        name: commit message format
+        entry: ci/check-commit-msg.sh
+        language: script
+        stages: [commit-msg]
+      - id: no-ai-attribution
+        name: no Co-Authored-By or AI attribution in commit messages
+        entry: '(?i)^co-authored-by:|generated with \[?claude'
+        language: pygrep
+        stages: [commit-msg]
+      - id: submodule-pointers-on-main
+        name: submodule pointers are on their main
+        entry: ci/check-submodule-pointers.sh
+        language: script
+        stages: [pre-push]
+        pass_filenames: false
+        always_run: true

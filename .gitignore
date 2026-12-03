@@ -29,4 +29,6 @@ scripts/k3sup
 # macOS
 .DS_Store
 
-.claude
+# Local Claude Code state; the shared settings are committed.
+.claude/*
+!.claude/settings.json
