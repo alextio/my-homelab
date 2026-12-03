@@ -1,16 +1,21 @@
 #   uv tool install pre-commit && pre-commit install
-# Installs the commit-msg hook too, so `pre-commit install` is enough.
+# Installs the commit-msg and pre-push hooks too, so `pre-commit install` is
+# enough. Fast checks run on commit; the slow ones (the same checks CI runs
+# for 02 and 03) run on push, only when the push changes their directory.
 # pre-commit only reads this file: 02-ansible and 03-argocd-kubernetes have
 # no config of their own, so their hooks are here, scoped with `files:`.
-default_install_hook_types: [pre-commit, commit-msg]
+default_install_hook_types: [pre-commit, commit-msg, pre-push]
 # Hooks without `stages` run only on commit, not on the commit message.
 default_stages: [pre-commit]
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v5.0.0
     hooks:
+      # Their manifest also runs them on push; commit is enough.
       - id: trailing-whitespace
+        stages: [pre-commit]
       - id: end-of-file-fixer
+        stages: [pre-commit]
       - id: check-yaml
         args: [--allow-multiple-documents]
         # cloud-init files are tofu templates (%{ for }), not plain YAML.
@@ -41,14 +46,24 @@ repos:
         language: system
         files: ^02-ansible/.*\.(ya?ml|j2)$
         pass_filenames: false
-      # Needs helm, kubectl and uv (which brings pyyaml), and network access
-      # to pull charts; it takes about a minute.
-      - id: render-and-check
-        name: 03-argocd-kubernetes render applications and check repo rules
-        entry: bash -c 'cd 03-argocd-kubernetes && out=$(mktemp -d) && py="uv run -q --no-project --with pyyaml python3" && $py ci/render.py --out "$out" 2>/dev/null && $py ci/check_rules.py --rendered "$out"'
-        language: system
+        stages: [pre-push]
+      - id: ansible-syntax-check
+        name: 02-ansible syntax-check every playbook
+        entry: 02-ansible/scripts/syntax-check.sh
+        language: script
+        files: ^02-ansible/
+        pass_filenames: false
+        stages: [pre-push]
+      # CI's validate job: render, kubeconform, repo rules. Needs helm,
+      # kubectl and uv (which brings pyyaml), and network access to pull
+      # charts and schemas; it takes about a minute.
+      - id: k8s-validate
+        name: 03-argocd-kubernetes render, kubeconform and repo rules
+        entry: 03-argocd-kubernetes/ci/validate.sh
+        language: script
         files: ^03-argocd-kubernetes/(manifests/|apps/|AGENTS\.md$|ci/)
         pass_filenames: false
+        stages: [pre-push]
       - id: commit-msg-format
         name: commit message format
         entry: ci/check-commit-msg.sh
