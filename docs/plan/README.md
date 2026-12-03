@@ -60,6 +60,11 @@ Finished work moves to [docs/journey/](../journey/).
 - **Replace Tailscale's control plane with Headscale.** Self-hosted, so the
   tailnet policy can live in Git. Not designed yet.
   from: [T3 Code over Tailscale](../journey/20261121-t3code-over-tailscale-in-devcontainer.md)
+- **Required CI checks on `main`.** Replace the `paths:` filters in
+  `ansible.yml` and `k8s.yml` with a job that detects changes, then require
+  `lint`, `vault`, `validate`, `gitleaks` and `pr-title`. Waits on a second
+  person opening PRs; until then the pre-push hook is the gate.
+  from: [Submodules to plain directories](../journey/20261203-submodules-to-plain-directories.md)
 - **If Coder comes back:** a workspace node needs `node-taint` /
   `node-label` in its k3s config, and its old `.node-password.k3s` entry
   deleted. `templates push` needs a Coder owner or template admin.
@@ -67,15 +72,35 @@ Finished work moves to [docs/journey/](../journey/).
 
 ## Housekeeping
 
-- **Push `main` in `02-ansible` and the parent repo.** Both were merged
-  locally (`02-ansible` `5731df8`, which also takes in the remote's
-  `712fc52`) and aren't on their remotes yet.
+- **Merge PR #12** (the checks CI runs, on `git push`).
+  from: [Submodules to plain directories](../journey/20261203-submodules-to-plain-directories.md)
+- **Archive `my-ansible-playbooks` and `my-homelab-k8s`.** Argo CD no
+  longer reads either. Add a README pointer to `my-homelab` first.
+  from: [Submodules to plain directories](../journey/20261203-submodules-to-plain-directories.md)
+- **Port the WIP in `forks/`**, then delete `forks/`, `.git/modules/` and
+  the leftover `submodule.*` entries in `.git/config`.
+  - 02: the Tailscale playbook and the openshell provider.
+  - 03: searxng, vpn, langfuse, the immich PV, the Grafana admin
+    ExternalSecret, the homepage namespace move (live: Argo CD prunes and
+    recreates), and the `bws-upsert-secret` skill (goes in the root
+    `.claude/skills/`).
+  from: [Submodules to plain directories](../journey/20261203-submodules-to-plain-directories.md)
+- **Check why seven apps are OutOfSync but Healthy** (adguard-home, argocd,
+  coder, dex, immich, kube-prometheus-stack, postgres). Mostly HTTPRoutes.
+  It's unknown whether this predates the switch to `my-homelab`.
+  from: [Submodules to plain directories](../journey/20261203-submodules-to-plain-directories.md)
+- **Fix 03's README bootstrap link**, which still points at
+  `uth-ansible-playbooks` on Codeberg instead of `02-ansible/`.
+  from: [Submodules to plain directories](../journey/20261203-submodules-to-plain-directories.md)
 - **Rebuild and verify the dev container** with `devcontainer up`
   (`.devcontainer/AGENTS.md`): check `echo $LOGNAME $LANG` prints
-  `vscode C.UTF-8`, that `start-t3.sh` started `t3 serve`, and that
-  `install-tailscale.sh` and `start-tailscale.sh` ran.
+  `vscode C.UTF-8`, that `start-t3.sh` started `t3 serve`, that
+  `install-tailscale.sh` and `start-tailscale.sh` ran, and that
+  `install-pre-commit.sh` installed the pre-commit, commit-msg and pre-push
+  hooks.
   from: [T3 Code on coder-1](../journey/20261121-t3code-on-coder-1.md),
-  [T3 Code over Tailscale](../journey/20261121-t3code-over-tailscale-in-devcontainer.md)
+  [T3 Code over Tailscale](../journey/20261121-t3code-over-tailscale-in-devcontainer.md),
+  [Submodules to plain directories](../journey/20261203-submodules-to-plain-directories.md)
 - **Log the dev container in to Tailscale again before 2027-05-20**, when
   its untagged node key expires (or tag it).
   from: [T3 Code over Tailscale](../journey/20261121-t3code-over-tailscale-in-devcontainer.md)
