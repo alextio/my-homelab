@@ -31,19 +31,10 @@ jobs:
           python-version: "3.13"
       - run: pip install ansible-core ansible-lint
       - run: echo dummy > "$ANSIBLE_VAULT_PASSWORD_FILE"
-      - name: install galaxy requirements
-        run: |
-          ansible-galaxy role install -r requirements.yml -p .ansible/roles
-          ansible-galaxy collection install -r requirements.yml -p .ansible/collections
+      # Installs the Galaxy requirements too. The pre-push hook runs the
+      # same script.
       - name: syntax-check every playbook
-        run: |
-          fail=0
-          for p in playbooks/*/sync.y*ml playbooks/k3s-argocd/secrets.yaml; do
-            echo "::group::$p"
-            ansible-playbook --syntax-check "$p" || fail=1
-            echo "::endgroup::"
-          done
-          exit $fail
+        run: scripts/syntax-check.sh
       # Existing violations are baselined in .ansible-lint-ignore; new
       # ones fail. Fixing an ignored one means deleting its line there.
       # --project-dir keeps it to 02-ansible, not the whole repo.

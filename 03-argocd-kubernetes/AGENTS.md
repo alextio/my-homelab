@@ -25,7 +25,7 @@ Deploying a service like MetalLB is a learning exercise, and its outcome is thes
 - `ci/check_rules.py` enforces this file: the **Sync waves** table, `retry.limit: -1`, the **IP address allocations** table (and the MetalLB pool), `{{ .Values.revision }}` on this repo's sources, and no committed Secret with data. **Updating these tables is part of the change**, not a follow-up: CI fails if they drift from the manifests.
 - The `diff` job comments the rendered manifest diff against the base branch on the PR. Run `ci/diff.sh` locally before opening the PR and summarize the diff in the PR body.
 
-Run `pre-commit run --all-files` before pushing; it runs the render and rule checks (needs `helm`, `kubectl` and `uv`).
+The pre-push hook runs `ci/validate.sh` (render, kubeconform and the repo rules, the same as CI's `validate` job) when a push changes `manifests/`, `apps/`, `ci/` or this file; `pre-commit run --hook-stage pre-push --all-files` runs it without pushing. It needs `helm`, `kubectl` and `uv`.
 
 ## Sync waves
 

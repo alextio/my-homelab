@@ -16,9 +16,6 @@ defaults:
 
 env:
   HELM_VERSION: v3.19.0
-  KUBECONFORM_VERSION: v0.7.0
-  # k3s on the cluster is v1.36 (02-ansible k3s_version)
-  KUBERNETES_VERSION: 1.36.0
 
 jobs:
   # Renders every Application the way Argo CD would, then validates the
@@ -34,18 +31,10 @@ jobs:
       - uses: azure/setup-helm@v4
         with:
           version: ${{ env.HELM_VERSION }}
-      - name: render
-        run: python3 ci/render.py --out rendered
-      - name: kubeconform
-        run: |
-          curl -sSL "https://github.com/yannh/kubeconform/releases/download/${KUBECONFORM_VERSION}/kubeconform-linux-amd64.tar.gz" | tar -xz kubeconform
-          ./kubeconform -strict -summary -ignore-missing-schemas \
-            -kubernetes-version "$KUBERNETES_VERSION" \
-            -schema-location default \
-            -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' \
-            rendered/
-      - name: repo rules (sync waves, IPs, no committed secrets)
-        run: python3 ci/check_rules.py --rendered rendered
+      # Render, kubeconform, then the repo rules (sync waves, IPs, no
+      # committed secrets). The pre-push hook runs the same script.
+      - name: render and validate
+        run: ci/validate.sh rendered
 
   # Posts the rendered manifest diff against the base branch, so a review
   # sees what will actually change in the cluster on merge. Secret data is

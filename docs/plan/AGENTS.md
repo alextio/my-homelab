@@ -53,5 +53,5 @@ Add the report's "Still to do" items to README.md.
   from a journey write-up, check it is still open (branch unmerged, TODO
   still in the code).
 - No secrets, same as the journey files.
-- Don't commit unless asked. Commit messages follow
-  [../agents/git.md](../agents/git.md).
+- Commit roadmap changes with the work that prompted them. Commit messages
+  follow [../agents/git.md](../agents/git.md).
