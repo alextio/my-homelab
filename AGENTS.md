@@ -43,9 +43,9 @@ This applies to all three repos (this one, `02-ansible`, `03-argocd-kubernetes`)
 - **Never push to `main`.** Work on a branch, push it, and open a PR yourself once the change is done; you don't need to be asked.
 - **Branch every PR off `main`.** Don't open a PR whose base is another PR's branch. PRs are squash-merged, so the other PR's commits never reach `main`, and the stacked PR then conflicts with the squashed copy wherever both touch the same lines. If new work depends on an unmerged PR, add it to that PR, or wait for it to merge and branch off the new `main`.
 - **Never merge a PR.** The user merges. In `03-argocd-kubernetes`, merging deploys (Argo CD syncs `main`), so merging is the user's go/no-go.
-- **Run `pre-commit run --all-files` before pushing** where the repo has a `.pre-commit-config.yaml`. CI runs the same checks.
-- **Put the evidence CI can't produce in the PR body.** CI has no access to the LAN, so it only checks code statically. Paste what you verified locally: the `tofu plan` summary for `01-opentofu` changes, `--check --diff` output for Ansible, the rendered manifest diff for Argo CD.
-- **Watch CI after opening a PR** and fix failures before handing back. Don't hand back a PR with red checks without saying why.
-- **Submodules:** open and get the submodule PR merged first, then open a PR here that bumps the pointer. The `submodules` check fails if a pointer names a commit that isn't on that repo's `main`.
+- **Run `pre-commit run --all-files` before pushing** where the repo has a `.pre-commit-config.yaml`.
+- **Put what you verified in the PR body.** Paste what you checked locally: the `tofu plan` summary for `01-opentofu` changes, `--check --diff` output for Ansible, the rendered manifest diff for Argo CD.
+- **Watch CI after opening a PR** in a repo that has workflows (`.github/workflows/`), and fix failures before handing back. Don't hand back a PR with red checks without saying why.
+- **Submodules:** open and get the submodule PR merged first, then open a PR here that bumps the pointer. A pointer must name a commit that's already on that repo's `main`.
 - **Don't apply or run against live infrastructure** (`tofu apply`, playbooks without `--check`) as part of a PR; that still needs explicit confirmation (see [01-opentofu/AGENTS.md](01-opentofu/AGENTS.md)).
 - **No `Co-Authored-By` trailer** (or any other AI attribution line) in commit messages or PR descriptions.

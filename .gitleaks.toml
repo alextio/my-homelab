@@ -1,5 +1,5 @@
-# Read by gitleaks in CI and by the pre-commit hook (both look for
-# .gitleaks.toml at the repo root).
+# Read by the gitleaks pre-commit hook (it looks for .gitleaks.toml at the
+# repo root).
 [extend]
 useDefault = true
 
