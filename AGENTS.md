@@ -41,6 +41,7 @@ See [./docs/git-commit-messages.md](docs/git-commit-messages.md).
 This applies to all three repos (this one, `02-ansible`, `03-argocd-kubernetes`); `main` is protected in each.
 
 - **Never push to `main`.** Work on a branch, push it, and open a PR yourself once the change is done; you don't need to be asked.
+- **Branch every PR off `main`.** Don't open a PR whose base is another PR's branch. PRs are squash-merged, so the other PR's commits never reach `main`, and the stacked PR then conflicts with the squashed copy wherever both touch the same lines. If new work depends on an unmerged PR, add it to that PR, or wait for it to merge and branch off the new `main`.
 - **Never merge a PR.** The user merges. In `03-argocd-kubernetes`, merging deploys (Argo CD syncs `main`), so merging is the user's go/no-go.
 - **Run `pre-commit run --all-files` before pushing** where the repo has a `.pre-commit-config.yaml`. CI runs the same checks.
 - **Put the evidence CI can't produce in the PR body.** CI has no access to the LAN, so it only checks code statically. Paste what you verified locally: the `tofu plan` summary for `01-opentofu` changes, `--check --diff` output for Ansible, the rendered manifest diff for Argo CD.
