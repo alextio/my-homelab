@@ -55,7 +55,7 @@ Don't commit unless the task calls for it (see the per-directory `AGENTS.md`), a
 - **Open the PR yourself** once the change is done; you don't need to be asked.
 - **Never merge a PR.** The user merges. In `03-argocd-kubernetes`, merging deploys (Argo CD syncs `main`), so merging is the user's go/no-go. `.claude/settings.json` denies `gh pr merge`. That is a guardrail, not a boundary: the `gh` token can still merge through `gh api`, so don't look for a way around it.
 - PRs are squash-merged and the branch is deleted on merge. The squash commit takes the PR title, so the PR title follows the commit format above. The `pr-title` workflow checks it with the same script as the commit-msg hook.
-- **Run `pre-commit run --all-files` before pushing** where the repo has a `.pre-commit-config.yaml`.
+- **pre-commit runs on every commit.** The dev container's `install-pre-commit.sh` installs the hooks in all three repos. Outside it, run `pre-commit install` once per repo. Don't skip hooks with `--no-verify`.
 - **Put what you verified in the PR body.** Paste what you checked locally: the `tofu plan` summary for `01-opentofu` changes, `--check --diff` output for Ansible, the rendered manifest diff for Argo CD.
 - **Watch CI after opening a PR** in a repo that has workflows (`.github/workflows/`), and fix failures before handing back. Don't hand back a PR with red checks without saying why.
 - **Don't apply or run against live infrastructure** (`tofu apply`, playbooks without `--check`) as part of a PR; that still needs explicit confirmation (see [01-opentofu/AGENTS.md](../../01-opentofu/AGENTS.md)).
