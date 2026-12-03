@@ -112,11 +112,11 @@ the background. Attach with `herdr`.
 
 - **It listens only on unix sockets** (`~/.config/herdr/*.sock`, mode
   0600). Remote clients, including a phone, go over SSH
-  (`herdr --remote ssh://…`, or `ssh` then `herdr`). There's no sshd or
-  Tailscale SSH here, so the server can only be reached from inside the
-  container. Adding SSH access gives a shell in the devcontainer, with
-  the bws client, the Proxmox proxy and kube credentials. Treat it as a
-  security decision, not plumbing.
+  (`ssh vscode@homelab-devcontainer`, then `herdr`). There's no sshd:
+  `start-tailscale.sh` turns on Tailscale SSH, which can only log in as
+  `vscode` because tailscaled isn't root. That gives a shell in the
+  devcontainer, with the bws client, the Proxmox proxy and kube
+  credentials, to whatever the tailnet policy lets in (see "Tailscale").
 - **Update checks are off.** herdr has no telemetry, but it checks
   herdr.dev for new versions and agent-detection manifests by default.
   `install-herdr.sh` sets `[update] version_check = false` and
@@ -131,34 +131,44 @@ the background. Attach with `herdr`.
 Tailscale. `post-start/start-tailscale.sh` runs `tailscaled` as `vscode` in
 userspace-networking mode, with its state and socket in
 `~/.local/share/tailscale`. The `~/.local/bin/tailscale` wrapper points the
-CLI at that socket. It was added so the phone could reach T3 Code through
-`tailscale serve`. With T3 gone, nothing should be published:
-`tailscale serve status` should be empty (`tailscale serve reset` clears a
-stale entry).
+CLI at that socket. It's there so the phone can reach herdr over
+Tailscale SSH, which the script turns on with `tailscale set --ssh`
+(`tailscale set --ssh=false` turns it off until the next start). Nothing
+should be published with `tailscale serve`: `tailscale serve status`
+should be empty (`tailscale serve reset` clears a stale entry).
 
-- **Only `tailscale serve` gets in.** Don't publish anything without
-  deciding what it exposes, and to which tailnet devices.
+- **Only Tailscale SSH and `tailscale serve` get in.** Don't publish
+  anything without deciding what it exposes, and to which tailnet
+  devices.
 - **Keep userspace mode.** Don't add `/dev/net/tun`, `NET_ADMIN`, or
   `--socks5-server` / `--outbound-http-proxy-listen`. In userspace mode
   without those, programs here can't open connections into the tailnet or
   through the subnet router.
 - **Log in without routes or DNS:**
-  `tailscale up --hostname=homelab-devcontainer --accept-routes=false --accept-dns=false`.
+  `tailscale up --hostname=homelab-devcontainer --accept-routes=false --accept-dns=false --ssh`.
+  `tailscale up` resets flags you leave out, so keep `--ssh` in it.
 - **For now the node is untagged, and the tailnet policy is unchanged**
   (we plan to move to Headscale). So the node gets the rules that apply to
-  your own devices: with an allow-all policy, every tailnet device can
+  your own devices: the default SSH rule lets every device you own SSH in
+  (in `check` mode), and with an allow-all policy every tailnet device can
   reach whatever is published. The node key also expires every 180 days.
   Restricting it to the phone is a policy change on the control plane, not
-  something to set here:
+  something to set here. Tailscale SSH needs both the grant (network
+  access to port 22) and the `ssh` rule:
   ```jsonc
   "tagOwners": { "tag:devcontainer": ["autogroup:admin"] },
   "hosts":     { "phone": "100.x.y.z" },
   "grants": [
     // ...existing grants, none matching tag:devcontainer...
-    { "src": ["phone"], "dst": ["tag:devcontainer"], "ip": ["tcp:443"] },
+    { "src": ["phone"], "dst": ["tag:devcontainer"], "ip": ["tcp:22"] },
+  ],
+  "ssh": [
+    // ...existing rules, none matching tag:devcontainer...
+    { "action": "check", "src": ["autogroup:member"],
+      "dst": ["tag:devcontainer"], "users": ["vscode"] },
   ],
   "tests": [
-    { "src": "phone", "accept": ["tag:devcontainer:443"] },
+    { "src": "phone", "accept": ["tag:devcontainer:22"] },
   ],
   ```
   Then log in again with `--advertise-tags=tag:devcontainer --force-reauth`.
