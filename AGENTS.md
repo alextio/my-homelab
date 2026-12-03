@@ -20,6 +20,10 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for the repository layout.
 
 When the user says "make sure ..." (e.g. "make sure to not default to X"), treat it as a durable rule: add it as an instruction to the relevant `AGENTS.md` in addition to doing what was asked.
 
+When the user gives a lasting instruction about how you should work ("next time …", "from now on …", "always …"), write it into a file in [docs/agents/](docs/agents/) and list that file below. Don't save it in Claude Code's auto-memory: the user can't easily keep track of instructions there.
+
+- [docs/agents/answering-questions.md](docs/agents/answering-questions.md): "how can I …" means teach the commands, don't run them.
+
 ## Surface security risks
 
 Whenever the user is considering a change to a service or the cluster (a proposal, a question like "how can I…", or a request to do it), name its security consequences before or alongside the how, not after it's done. The user may not see them otherwise. In particular, call out:
