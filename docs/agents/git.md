@@ -43,7 +43,7 @@ chore: upgrade Astro to v5
 
 No `Co-Authored-By` trailer, or any other AI attribution line, in commit messages or PR descriptions. `.claude/settings.json` turns Claude Code's attribution off, and the `no-ai-attribution` commit-msg hook rejects such lines.
 
-Don't commit unless the task calls for it (see the per-directory `AGENTS.md`), and check `git diff --cached` before every commit. The gitleaks and `detect-private-key` hooks catch most secrets, but not a real value in an otherwise ordinary file.
+Check `git diff --cached` before every commit. The gitleaks and `detect-private-key` hooks catch most secrets, but not a real value in an otherwise ordinary file.
 
 ## Git commands you suggest or run: be explicit
 

@@ -52,5 +52,6 @@ is the worked example.
   or to repo paths. Name the repo when a path is inside a submodule.
 - **Keep it a summary.** Explain the reasoning; don't paste full manifests or
   command transcripts. A short snippet is fine when it is the point.
-- Don't edit the other journey files, and don't commit unless asked. Commit
-  messages follow [../agents/git.md](../agents/git.md).
+- Don't edit the other journey files. Commit the report with the work it
+  describes (or on its own branch). Commit messages follow
+  [../agents/git.md](../agents/git.md).
