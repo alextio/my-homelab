@@ -24,11 +24,7 @@ Use [Conventional Commits](https://www.conventionalcommits.org/), without emoji:
 | `ci` | CI/CD changes |
 | `chore` | Build process, tooling, dependencies, removing files or dead code |
 
-Summary line:
-
-- Imperative mood: "add login page", not "added login page".
-- Lowercase after the colon, no period at the end.
-- 50 characters or fewer (hard limit: 72).
+The `commit-msg` hook in each repo's `.pre-commit-config.yaml` (`ci/check-commit-msg.sh` here) rejects a summary line with an unknown type, emoji, an uppercase first letter, a trailing period, or more than 72 characters. It doesn't check that the summary is in the imperative mood ("add login page", not "added login page"), or the 50-character target.
 
 Body:
 
