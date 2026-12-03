@@ -15,9 +15,12 @@ if [[ ! -x "$HC" ]]; then
   exit 0
 fi
 
-# Terminals open in $HOME. hc tracks its own core, so there's no pid file:
-# `server start` does nothing when the core is already running.
-cd "$HOME"
+# Terminals opened through the API (the iPhone app) start in the core's
+# working directory, so start it in the repo (workspaceFolder in
+# devcontainer.json). hc tracks its own core, so there's no pid file:
+# `server start` does nothing when the core is already running, even one
+# started somewhere else (hc server stop, then run this script again).
+cd /workspace
 if out="$(setsid "$HC" server start --json </dev/null 2>/dev/null)" \
   && pid="$(jq -er '.pid' <<<"$out")"; then
   echo "herdr-core core is running (pid $pid); attach with: hc"

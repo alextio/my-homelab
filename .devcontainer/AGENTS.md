@@ -122,6 +122,9 @@ replaced T3 Code because of T3's telemetry) is installed by
 - **Start the core from the post-start script.** Any `hc` command starts
   the core if it isn't running, but with no systemd it then ends with
   whatever started it, such as an SSH session.
+- **The core starts in `/workspace`.** Terminals the phone opens start
+  in the core's working directory, so `start-herdr-core.sh` does
+  `cd /workspace` first. Keep it there.
 - **No telemetry or background update checks** that we found in 0.1.23:
   it contacts releases.herdr.dev only for `hc update` and
   `hc machine add/update`. Don't run `hc update`; bump `HC_VERSION` and
