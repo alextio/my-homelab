@@ -29,7 +29,7 @@ if ! { [[ -x "$LIB/tailscaled" ]] && "$LIB/tailscale" version 2>/dev/null | head
 fi
 
 # The daemon runs as vscode with its socket in the home directory, so every
-# `tailscale` call (yours, and t3's for `t3 pair --tailscale`) needs --socket.
+# `tailscale` call needs --socket.
 cat >"$BIN/tailscale" <<'EOF'
 #!/bin/sh
 exec "$HOME/.local/lib/tailscale/tailscale" --socket="$HOME/.local/share/tailscale/tailscaled.sock" "$@"
