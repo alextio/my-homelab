@@ -62,4 +62,4 @@ Don't commit unless the task calls for it (see the per-directory `AGENTS.md`), a
 
 ## Submodules
 
-Open the submodule PR and get it merged first, then open a PR here that bumps the pointer. A pointer must name a commit that's already on that repo's `main`. Because PRs are squash-merged, the branch's own commits never reach `main`: bump the pointer to the squashed commit on `main`.
+Open the submodule PR and get it merged first, then open a PR here that bumps the pointer to the squashed commit on that repo's `main`. The `submodule-pointers-on-main` pre-push hook (`ci/check-submodule-pointers.sh`) rejects a pointer that isn't on it.

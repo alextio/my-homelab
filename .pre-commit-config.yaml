@@ -1,6 +1,6 @@
 #   uv tool install pre-commit && pre-commit install
-# Installs the commit-msg hook too, so `pre-commit install` is enough.
-default_install_hook_types: [pre-commit, commit-msg]
+# Installs the commit-msg and pre-push hooks too, so `pre-commit install` is enough.
+default_install_hook_types: [pre-commit, commit-msg, pre-push]
 # Hooks without `stages` run only on commit, not on the commit message.
 default_stages: [pre-commit]
 repos:
@@ -36,3 +36,10 @@ repos:
         entry: '(?i)^co-authored-by:|generated with \[?claude'
         language: pygrep
         stages: [commit-msg]
+      - id: submodule-pointers-on-main
+        name: submodule pointers are on their main
+        entry: ci/check-submodule-pointers.sh
+        language: script
+        stages: [pre-push]
+        pass_filenames: false
+        always_run: true
