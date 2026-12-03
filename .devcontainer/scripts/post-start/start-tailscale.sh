@@ -3,11 +3,13 @@
 # post-create/install-tailscale.sh.
 #
 # Userspace networking: no tun device or extra privileges. Nothing in the
-# container gets a tailnet address or routes; the only way in is what
-# `tailscale serve` publishes, which should be nothing now that T3 Code is
-# gone (`tailscale serve status`). Which devices may connect is decided by
-# the tailnet policy, not here: see "Tailscale" in .devcontainer/AGENTS.md.
-# Like start-herdr.sh, nothing restarts it if it exits; run this script again.
+# container gets a tailnet address or routes. The ways in are Tailscale SSH
+# (turned on below, so the phone can attach to herdr-core; it can only log in
+# as vscode, because tailscaled isn't root) and whatever `tailscale serve`
+# publishes, which should be nothing (`tailscale serve status`). Which
+# devices may connect is decided by the tailnet policy, not here: see
+# "Tailscale" in .devcontainer/AGENTS.md.
+# Like start-herdr-core.sh, nothing restarts it if it exits; run this script again.
 set -euo pipefail
 
 LIB="$HOME/.local/lib/tailscale"
@@ -47,6 +49,14 @@ for _ in $(seq 20); do
   sleep 0.5
 done
 
+# Tailscale SSH gives a shell here, with the bws client, the Proxmox proxy
+# and kube credentials. It's a pref, so this only re-asserts it.
+if "$TS" set --ssh; then
+  echo "Tailscale SSH is on (turn it off: tailscale set --ssh=false)"
+else
+  echo "Couldn't turn on Tailscale SSH (tailscale set --ssh)" >&2
+fi
+
 state="$("$TS" status --json 2>/dev/null | jq -r '.BackendState' || true)"
 case "$state" in
   Running)
@@ -55,7 +65,7 @@ case "$state" in
   NeedsLogin|NoState|"")
     cat <<'EOF'
 Tailscale isn't logged in yet. Run (see "Tailscale" in .devcontainer/AGENTS.md):
-  tailscale up --hostname=homelab-devcontainer --accept-routes=false --accept-dns=false
+  tailscale up --hostname=homelab-devcontainer --accept-routes=false --accept-dns=false --ssh
 EOF
     ;;
   *)
