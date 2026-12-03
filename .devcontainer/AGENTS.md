@@ -1,26 +1,21 @@
 # Agent Instructions — .devcontainer
 
-Any agent that modifies files in this directory **must** verify that the dev container builds and starts successfully before considering the task complete.
+You can't build or start the dev container from inside it: it has no container engine, and it mustn't get one (see "Bitwarden token isolation"). The user verifies changes here on the host.
 
-## Required verification step
+## Verification is the user's step
 
-After making changes to any file in `.devcontainer/`, run:
-
-```bash
-devcontainer up --workspace-folder .
-```
-
-This command must exit without error. If it fails, fix the issue before finishing.
-
-After a successful `devcontainer up`, verify that the `vscode` user has read/write access to all named volume mount points:
+After changing anything in `.devcontainer/`, don't say the container works. Say it's untested, and give the user the commands to run on the host:
 
 ```bash
+devcontainer up --workspace-folder . --docker-path podman --docker-compose-path podman-compose
 devcontainer exec --workspace-folder . bash -c "
   touch /home/vscode/.claude/.writetest && rm /home/vscode/.claude/.writetest && echo '.claude OK' || echo '.claude FAILED';
 "
 ```
 
-Both lines must print `OK`.
+`devcontainer up` must exit without error, and the second command must print `.claude OK`. Until the user reports both, leave the PR template's Verified section saying the container is untested.
+
+What you can check from inside: `bash -n` on changed scripts, and running a post-create script against a scratch copy of the layout when it only touches the home directory or git.
 
 ## Base image changes
 
@@ -187,7 +182,3 @@ in `install-kubectl.sh`).
 ## Dockerfile
 
 Be very reluctant to modify the Dockerfile. Prefer a `post-create/install-<tool>.sh` script for tooling that changes over time (versioned CLIs, language runtimes, etc.). Only touch the Dockerfile if a dependency genuinely must be baked into the image layer (e.g., a system library that cannot be installed as a non-root user at runtime).
-
-## Do not skip verification
-
-Do not mark a task done based on a syntax check or linter alone. Only a successful `devcontainer up` confirms the container actually works.
