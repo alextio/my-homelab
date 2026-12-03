@@ -45,6 +45,17 @@ No `Co-Authored-By` trailer, or any other AI attribution line, in commit message
 
 Don't commit unless the task calls for it (see the per-directory `AGENTS.md`), and check `git diff --cached` before every commit. The gitleaks and `detect-private-key` hooks catch most secrets, but not a real value in an otherwise ordinary file.
 
+## Git commands you suggest or run: be explicit
+
+Never rely on git's defaults or the current state (upstream, `push.default`, the checked-out branch) to decide what a command acts on. Spell it out:
+
+- **Push and pull:** name the remote and the branch: `git push origin <branch>`, never a bare `git push`. A branch created with `git switch -c <branch> origin/main` tracks `origin/main`, so a bare push can target `main`.
+- **Force-push:** only `--force-with-lease=<branch>:<expected-sha>` with the remote and branch named, never `--force` or a bare `--force-with-lease`.
+- **Upstream:** set it with `-u origin <branch>` on the first push, and say what it becomes.
+- **Commands that pick a ref:** name it: `git rebase origin/main`, `git diff origin/main...HEAD`, `git log origin/main..HEAD`, `git reset --hard <sha>`.
+- **Repo:** use `git -C <path>` (or say which directory to run it in) when submodules or worktrees are involved.
+- **Before a destructive command** (force-push, reset, branch delete), say what it overwrites and how to check first (`git ls-remote origin <branch>`, `git status -sb`).
+
 ## Branches
 
 - **Never push to `main`.** Work on a branch. Branch protection on each repo's `main` (admins included) refuses the push anyway.

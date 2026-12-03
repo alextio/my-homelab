@@ -14,7 +14,7 @@ This file is a table of contents. Read the file for a topic before working on it
 
 | File | What it covers |
 |------|----------------|
-| [docs/agents/git.md](docs/agents/git.md) | Commit messages, branches, pull requests, submodules |
+| [docs/agents/git.md](docs/agents/git.md) | Commit messages, explicit git commands, branches, pull requests, submodules |
 | [docs/agents/security.md](docs/agents/security.md) | Name the security consequences of any change to a service or the cluster |
 | [docs/agents/answering-questions.md](docs/agents/answering-questions.md) | "How can I …" means teach the commands, don't run them |
 | [docs/agents/environment.md](docs/agents/environment.md) | No `sudo`, rootless containers |
