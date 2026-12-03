@@ -1,0 +1,20 @@
+# Read by gitleaks in CI and by the pre-commit hook (both look for
+# .gitleaks.toml at the repo root).
+[extend]
+useDefault = true
+
+# ExternalSecrets point at Bitwarden Secrets Manager by secret ID:
+#
+#   remoteRef:
+#     key: 0b1c...-....  # dex-argocd-client-secret
+#
+# generic-api-key reads `key: <random-looking value>` as an API key. The ID
+# is only a pointer; reading the secret needs a BWS machine-account token.
+# Only a bare UUID on a `key:` line is allowed, so a real credential under
+# `key:` (anything not shaped like a UUID) is still reported.
+[[allowlists]]
+description = "Bitwarden Secrets Manager secret IDs in ExternalSecret remoteRefs"
+regexTarget = "line"
+regexes = [
+  '''^\s*(-\s+)?key:\s*["']?[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}["']?\s*(#.*)?$''',
+]

@@ -54,10 +54,15 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      # gitleaks scans `git log --all` by default, and fetch-depth 0 fetches
+      # every branch, so one branch's finding would fail every PR. A PR scans
+      # only its own commits; a push to main scans main's history.
       - name: gitleaks
+        env:
+          LOG_OPTS: ${{ github.event_name == 'pull_request' && format('origin/{0}..HEAD', github.base_ref) || 'HEAD' }}
         run: |
           curl -sSL https://github.com/gitleaks/gitleaks/releases/download/v8.28.0/gitleaks_8.28.0_linux_x64.tar.gz | tar -xz gitleaks
-          ./gitleaks git --redact --verbose .
+          ./gitleaks git --redact --verbose --log-opts="$LOG_OPTS" .
 
   repo-rules:
     runs-on: ubuntu-latest
