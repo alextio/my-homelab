@@ -14,7 +14,7 @@ This file is a table of contents. Read the file for a topic before working on it
 
 | File | What it covers |
 |------|----------------|
-| [docs/agents/git.md](docs/agents/git.md) | Commit messages, explicit git commands, branches, pull requests, submodules |
+| [docs/agents/git.md](docs/agents/git.md) | Commit messages, explicit git commands, branches, pull requests |
 | [docs/agents/security.md](docs/agents/security.md) | Name the security consequences of any change to a service or the cluster |
 | [docs/agents/answering-questions.md](docs/agents/answering-questions.md) | "How can I …" means teach the commands, don't run them |
 | [docs/agents/environment.md](docs/agents/environment.md) | No `sudo`, rootless containers |
@@ -24,7 +24,7 @@ This file is a table of contents. Read the file for a topic before working on it
 | File | What it covers |
 |------|----------------|
 | [01-opentofu/AGENTS.md](01-opentofu/AGENTS.md) | OpenTofu/Proxmox: apply confirmation, state files, SSH agent, verification, VM/LXC ID ranges |
-| [02-ansible/CLAUDE.md](02-ansible/CLAUDE.md) | Ansible playbooks (separate repo/submodule) |
+| [02-ansible/CLAUDE.md](02-ansible/CLAUDE.md) | Ansible playbooks |
 | [03-argocd-kubernetes/AGENTS.md](03-argocd-kubernetes/AGENTS.md) | Argo CD: sync waves, IP allocations, ExternalSecrets, Reloader opt-ins |
 | [.devcontainer/AGENTS.md](.devcontainer/AGENTS.md) | Dev container build verification |
 | [docs/journey/AGENTS.md](docs/journey/AGENTS.md) | Write-ups of past work. When the user says "write a report of what we did", read this first and write the report there in its format |

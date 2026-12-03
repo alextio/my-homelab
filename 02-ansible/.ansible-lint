@@ -1,0 +1,10 @@
+profile: moderate
+
+exclude_paths:
+  - .git/
+  - .vault_pass
+  - .ansible/ # galaxy roles and collections installed from requirements.yml
+
+warn_list:
+  - experimental
+  - yaml[line-length]

@@ -1,0 +1,6 @@
+---
+- name: Install Go
+  hosts: "{{ target_hosts | default('all:!proxy') }}"
+  gather_facts: true
+  roles:
+    - go

@@ -12,5 +12,6 @@
 Paste what you checked locally:
 - 01-opentofu: the `tofu plan` summary (Plan: N to add, N to change, N to destroy) and any replace/destroy lines.
 - .devcontainer: that `devcontainer up` succeeded.
-- Submodule pointer bumps: the commit on the submodule's main.
+- 02-ansible: `ansible-playbook ... --check --diff` output for the hosts the change affects. CI has no LAN access or vault password, so it never runs a play.
+- 03-argocd-kubernetes: a summary of the rendered manifest diff (`03-argocd-kubernetes/ci/diff.sh`; the `diff` job also posts it). Merging deploys.
 -->

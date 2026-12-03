@@ -17,7 +17,7 @@ Kubernetes cluster:
 </div>
 <br>
 
-👋 Hi. This is the umbrella repository for my Proxmox-based homelab and the k3s cluster running on it. It holds the OpenTofu layer and pulls in the Ansible playbooks and the Argo CD manifests as git submodules. I try to adhere to Infrastructure as Code (IaC) and GitOps practices using tools like [OpenTofu](https://opentofu.org/), [Ansible](https://www.ansible.com/), [k3s](https://k3s.io/), [Argo CD](https://argo-cd.readthedocs.io/) and [External Secrets](https://external-secrets.io/).
+👋 Hi. This is the umbrella repository for my Proxmox-based homelab and the k3s cluster running on it. It holds the OpenTofu layer, the Ansible playbooks and the Argo CD manifests. I try to adhere to Infrastructure as Code (IaC) and GitOps practices using tools like [OpenTofu](https://opentofu.org/), [Ansible](https://www.ansible.com/), [k3s](https://k3s.io/), [Argo CD](https://argo-cd.readthedocs.io/) and [External Secrets](https://external-secrets.io/).
 
 The repo is built in three layers, applied in order:
 
