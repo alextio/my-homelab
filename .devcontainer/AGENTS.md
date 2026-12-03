@@ -15,7 +15,26 @@ devcontainer exec --workspace-folder . bash -c "
 
 `devcontainer up` must exit without error, and the second command must print `.claude OK`. Until the user reports both, leave the PR template's Verified section saying the container is untested.
 
-What you can check from inside: `bash -n` on changed scripts, and running a post-create script against a scratch copy of the layout when it only touches the home directory or git.
+## Testing post-create and post-start scripts from inside
+
+Run a changed script against a throwaway home directory with a clean environment, twice (the second run checks it's idempotent):
+
+```bash
+tmp=$(mktemp -d)
+for run in 1 2; do
+  env -i HOME="$tmp" PATH=/usr/local/bin:/usr/bin:/bin TERM="${TERM:-dumb}" \
+    bash .devcontainer/scripts/post-create/install-<tool>.sh || echo "run $run FAILED"
+done
+ls "$tmp/.local/bin"; cat "$tmp/.bashrc"
+rm -rf "$tmp"
+```
+
+- **`env -i` is required.** The real `PATH` has `~/.local/bin`, so an `if ! <tool> --version` check finds the installed tool and skips the install: the test passes without testing anything.
+- `HOME="$tmp"` sends everything `scripts/lib/common.sh` derives from `$HOME` (`$BIN`, completions, `~/.bashrc`) into the throwaway directory, including tools installed as dependencies (`install-uv.sh`).
+- Scripts must use `$HOME`, never a hardcoded `/home/vscode`, or this test writes to the real home.
+- A script that acts on the repo rather than the home directory (`install-pre-commit.sh` runs `pre-commit install` in the checkouts) needs a scratch copy of the repo layout instead, so it doesn't change the user's checkouts.
+
+This doesn't test the Dockerfile, `devcontainer.json`, `compose.yaml`, volume mounts or SELinux labels (see "SELinux labels on the home volume"): those still need the user's `devcontainer up` on the host.
 
 ## Base image changes
 
