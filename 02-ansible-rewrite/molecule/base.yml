@@ -23,6 +23,9 @@ provisioner:
   name: ansible
   env:
     ANSIBLE_ROLES_PATH: ${MOLECULE_PROJECT_DIRECTORY}/..
+    # Where `ansible-galaxy` puts collections when run from the project
+    # (ansible.cfg). Molecule runs from the role, which doesn't read it.
+    ANSIBLE_COLLECTIONS_PATH: ${MOLECULE_PROJECT_DIRECTORY}/../../.ansible/collections
   config_options:
     defaults:
       interpreter_python: auto_silent
