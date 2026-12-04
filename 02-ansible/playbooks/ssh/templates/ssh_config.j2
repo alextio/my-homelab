@@ -3,7 +3,7 @@
 # Manual changes may be overwritten!
 
 # Jump hosts — make sure these come first so later entries can reference them
-{% for host in groups['proxy'] %}
+{% for host in groups.get('proxy', []) %}
 Host {{ host }}
     HostName {{ hostvars[host]['ansible_host'] }}
 {% if hostvars[host]['ansible_user'] is defined %}
@@ -15,8 +15,8 @@ Host {{ host }}
 {% endfor %}
 
 # --- Dynamic Host Entries ---
-{% for host in groups['REMOTE_SERVERS'] %}
-{% if host not in groups['proxy'] %}
+{% for host in groups.get('REMOTE_SERVERS', []) %}
+{% if host not in groups.get('proxy', []) %}
 Host {{ host }}
     HostName {{ hostvars[host]['ansible_host'] }}
     User {{ hostvars[host]['ansible_user'] }}
