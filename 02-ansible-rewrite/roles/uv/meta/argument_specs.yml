@@ -1,0 +1,14 @@
+---
+argument_specs:
+  main:
+    short_description: Install uv from its release files
+    options:
+      uv_version:
+        type: str
+        description: uv release to install.
+      uv_sha256:
+        type: dict
+        description: sha256 of the release file per <system>_<architecture>.
+      uv_privacy_env:
+        type: dict
+        description: Environment uv always runs with. Empty; uv has no telemetry.

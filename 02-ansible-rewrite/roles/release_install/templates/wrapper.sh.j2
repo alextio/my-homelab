@@ -1,0 +1,8 @@
+#!/bin/sh
+# Managed by Ansible (roles/release_install, for {{ release_install_name }}).
+# Runs {{ item.key }} with these settings every time.
+{% for name, value in release_install_environment | dictsort %}
+{{ name }}={{ value | string | quote }}
+export {{ name }}
+{% endfor %}
+exec {{ (release_install_dest ~ '/' ~ item.value) | quote }} "$@"

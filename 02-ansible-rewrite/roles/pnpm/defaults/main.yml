@@ -1,0 +1,15 @@
+---
+# renovate: datasource=github-releases depName=pnpm/pnpm extractVersion=^v(?<version>.+)$
+pnpm_version: "12.26.0"
+# One per <system>_<architecture>, as Ansible reports them. Filled in by
+# scripts/bump-release.sh.
+pnpm_sha256:
+  linux_x86_64: "1b27412c9d86763b5722a6e563c34f894e9ddcfa8f613d8778a476633b4e4402"
+  linux_aarch64: "321767eb7939c3d09577fed77d1c0c1b0802b690000f301382ea0b9297e01c2e"
+  darwin_x86_64: "8d224eb669a321628a167a4dc0dcacbf25d3aea446b67683f8340aa7858e8805"
+  darwin_arm64: "3b71a8a0cf3f1bdb8d65c2d06bf54575201ee4a62b7ec568e874af5c31022760"
+# Where `pnpm add -g` puts packages; their commands go in $PNPM_HOME/bin,
+# which pnpm.sh puts on PATH.
+pnpm_home: "{{ ansible_facts['env']['HOME'] }}/.local/share/pnpm"
+# pnpm sends no telemetry (checked December 2026), so there's nothing to turn off.
+pnpm_privacy_env: {}

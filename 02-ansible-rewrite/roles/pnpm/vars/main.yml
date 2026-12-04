@@ -1,0 +1,7 @@
+---
+# Derived values; edit defaults/main.yml instead.
+pnpm_target: "{{ ansible_facts['system'] | lower }}_{{ ansible_facts['architecture'] }}"
+pnpm_asset: >-
+  {{ {'linux_x86_64': 'linux-x64', 'linux_aarch64': 'linux-arm64',
+      'darwin_x86_64': 'darwin-x64', 'darwin_arm64': 'darwin-arm64'}[pnpm_target] }}
+pnpm_url: https://github.com/pnpm/pnpm/releases/download/v{{ pnpm_version }}/pnpm-{{ pnpm_asset }}.tar.gz

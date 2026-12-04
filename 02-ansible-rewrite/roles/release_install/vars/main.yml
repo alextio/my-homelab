@@ -1,0 +1,13 @@
+---
+# Derived values; set the inputs in defaults/main.yml instead.
+release_install_dir: "{{ release_install_root }}/{{ release_install_name }}"
+release_install_dest: "{{ release_install_dir }}/{{ release_install_version }}"
+# Written last, so a version folder without it is a partial install.
+release_install_marker: "{{ release_install_dest }}/.release_install"
+release_install_part: "{{ release_install_dir }}/.part"
+release_install_kind: >-
+  {{ release_install_format if release_install_format != 'auto'
+     else 'tar.gz' if release_install_url is search('\.(tar\.gz|tgz)$')
+     else 'tar.xz' if release_install_url is search('\.tar\.xz$')
+     else 'zip' if release_install_url is search('\.zip$')
+     else 'binary' }}
