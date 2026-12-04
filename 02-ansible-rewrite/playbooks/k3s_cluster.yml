@@ -1,0 +1,80 @@
+---
+# k3s with k3s.orchestration, then the one Secret External Secrets needs,
+# then Argo CD on a fresh cluster. Needs sudo on the nodes.
+#
+# Add a node: create the VM in 01-opentofu with ansible_groups k3s_server or
+# k3s_agent, `just inventory`, `just check k3s_cluster`, `just run k3s_cluster`.
+# More than one server means embedded etcd (an odd number of servers); then
+# restart servers one at a time with -e k3s_server_serial=1.
+- name: Prepare the k3s nodes
+  hosts: k3s_cluster
+  gather_facts: true
+  become: true
+  roles:
+    - {role: k3s.orchestration.prereq, tags: [k3s]}
+
+- name: Set up the k3s servers
+  hosts: k3s_server
+  gather_facts: false
+  become: true
+  serial: "{{ k3s_server_serial | default('100%') }}"
+  roles:
+    - {role: k3s.orchestration.k3s_server, tags: [k3s]}
+
+- name: Set up the k3s agents
+  hosts: k3s_agent
+  gather_facts: false
+  become: true
+  roles:
+    - {role: k3s.orchestration.k3s_agent, tags: [k3s]}
+
+# External Secrets fetches every other secret from Bitwarden with this
+# token, so a new cluster needs it before any ExternalSecret can sync.
+- name: Give External Secrets its Bitwarden token
+  hosts: k3s_server[0]
+  gather_facts: false
+  become: true
+  tags: [bitwarden_token]
+  vars:
+    k3s_cluster_kubeconfig: /etc/rancher/k3s/k3s.yaml
+  tasks:
+    - name: Install the Python Kubernetes client
+      ansible.builtin.apt:
+        name: python3-kubernetes
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+      register: k3s_cluster_client
+
+    - name: Check for the kubeconfig
+      ansible.builtin.stat:
+        path: "{{ k3s_cluster_kubeconfig }}"
+      register: k3s_cluster_kubeconfig_file
+
+    - name: Create the Bitwarden token Secret
+      kubernetes.core.k8s:
+        kubeconfig: "{{ k3s_cluster_kubeconfig }}"
+        state: present
+        definition:
+          - apiVersion: v1
+            kind: Namespace
+            metadata:
+              name: external-secrets
+          - apiVersion: v1
+            kind: Secret
+            metadata:
+              name: bitwarden-access-token
+              namespace: external-secrets
+            type: Opaque
+            stringData:
+              token: "{{ vault_bitwarden_access_token }}"
+      no_log: true
+      # In a dry run on a fresh host there's no cluster or client yet.
+      when: not ansible_check_mode or (k3s_cluster_kubeconfig_file.stat.exists and k3s_cluster_client is not changed)
+
+- name: Install Argo CD
+  hosts: k3s_server[0]
+  gather_facts: true
+  become: true
+  roles:
+    - {role: argocd_bootstrap, tags: [argocd_bootstrap]}

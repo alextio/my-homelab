@@ -1,0 +1,59 @@
+---
+- name: Install the Python Kubernetes client
+  ansible.builtin.apt:
+    name: python3-kubernetes
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+  register: argocd_bootstrap_client
+  when: argocd_bootstrap_install_python_client | bool
+
+- name: Check for the kubeconfig
+  ansible.builtin.stat:
+    path: "{{ argocd_bootstrap_kubeconfig }}"
+  register: argocd_bootstrap_kubeconfig_file
+
+# In a dry run on a fresh host there's no cluster or client to talk to.
+- name: Decide whether the cluster can be reached
+  ansible.builtin.set_fact:
+    argocd_bootstrap_ready: >-
+      {{ not ansible_check_mode or (argocd_bootstrap_kubeconfig_file.stat.exists
+         and argocd_bootstrap_client is not changed) }}
+
+- name: Wait for the nodes to be Ready
+  kubernetes.core.k8s_info:
+    kubeconfig: "{{ argocd_bootstrap_kubeconfig }}"
+    kind: Node
+    wait: true
+    wait_condition:
+      type: Ready
+      status: "True"
+    wait_timeout: 300
+  when: argocd_bootstrap_ready | bool
+
+# Checks the Deployment, not a Helm release: Argo CD doesn't keep one.
+- name: Check for an existing Argo CD
+  kubernetes.core.k8s_info:
+    kubeconfig: "{{ argocd_bootstrap_kubeconfig }}"
+    kind: Deployment
+    namespace: "{{ argocd_bootstrap_namespace }}"
+    name: "{{ argocd_bootstrap_release_name }}-server"
+  register: argocd_bootstrap_server
+  when: argocd_bootstrap_ready | bool
+
+- name: Install Argo CD {{ argocd_bootstrap_chart_version }}
+  kubernetes.core.helm:
+    kubeconfig: "{{ argocd_bootstrap_kubeconfig }}"
+    binary_path: "{{ ansible_facts['env']['HOME'] }}/.local/bin/helm"
+    name: "{{ argocd_bootstrap_release_name }}"
+    chart_ref: argo-cd
+    chart_repo_url: "{{ argocd_bootstrap_chart_repo }}"
+    chart_version: "{{ argocd_bootstrap_chart_version }}"
+    release_namespace: "{{ argocd_bootstrap_namespace }}"
+    create_namespace: true
+    values: "{{ argocd_bootstrap_values }}"
+    wait: true
+    wait_timeout: 10m
+  when:
+    - argocd_bootstrap_ready | bool
+    - argocd_bootstrap_server.resources | length == 0
