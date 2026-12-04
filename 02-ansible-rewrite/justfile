@@ -1,0 +1,49 @@
+# Short commands for this folder. Each recipe is a plain ansible command
+# with standard flags, so the raw command always works too.
+
+# Show the recipes
+default:
+    @just --list
+
+# Run a playbook: just run dev_servers coder-1 pnpm
+run playbook host="all" tags="all" *args:
+    ansible-playbook playbooks/{{playbook}}.yml --limit {{host}} --tags {{tags}} {{args}}
+
+# Dry run with diff: just check dev_servers coder-1 pnpm
+check playbook host="all" tags="all" *args:
+    ansible-playbook playbooks/{{playbook}}.yml --limit {{host}} --tags {{tags}} --check --diff {{args}}
+
+# List a playbook's tags: just tags dev_servers
+tags playbook:
+    ansible-playbook playbooks/{{playbook}}.yml --list-tags
+
+# Show the inventory as a tree
+hosts:
+    ansible-inventory --graph
+
+# Write inventory/proxmox.yml from OpenTofu's state
+inventory:
+    tofu -chdir=../01-opentofu/proxmox output -json inventory | scripts/inventory.py
+
+# Install the Galaxy roles and collections in requirements.yml into .ansible/
+deps:
+    ansible-galaxy role install -r requirements.yml -p .ansible/roles
+    ansible-galaxy collection install -r requirements.yml -p .ansible/collections
+
+# Lint and syntax-check, as CI does
+lint:
+    yamllint .
+    ansible-lint
+    scripts/syntax-check.sh
+
+# Test a role in Docker (CI runs every role): just molecule pnpm
+molecule role scenario="default":
+    cd roles/{{role}} && molecule -c ../../molecule/base.yml test -s {{scenario}}
+
+# Update a release tool and its checksums: just bump helm 3.22.1
+bump role version="" prefix="":
+    scripts/bump-release.sh {{role}} {{version}} {{prefix}}
+
+# Edit a vault file: just vault group_vars/k3s_server
+vault path:
+    ansible-vault edit inventory/{{path}}/vault.yml

@@ -1,0 +1,61 @@
+# 02-ansible-rewrite
+
+Configures the homelab's machines: the Mac, the dev servers, the k3s cluster
+and DNS. The design is in
+[docs/plan/ansible-rewrite.md](../docs/plan/ansible-rewrite.md); the rules
+for changing it are in [CLAUDE.md](CLAUDE.md).
+
+## Run it
+
+```bash
+just deps                            # Galaxy roles and collections, once
+just hosts                           # the inventory as a tree
+just check dev_servers coder-1       # dry run with diff
+just run dev_servers coder-1 pnpm    # apply one role (its tag) to one host
+just run workstations                # on the Mac, for the Mac
+```
+
+Each recipe is a plain `ansible-playbook playbooks/<playbook>.yml --limit
+<host> --tags <tags>`, so the raw command works too.
+
+## Playbooks
+
+| Playbook | Hosts | What it does |
+|---|---|---|
+| `workstations.yml` | the Mac | Shell, git, SSH and VS Code config, macOS settings, and the CLI tools |
+| `dev_servers.yml` | coder-1, hp, homelab-devcontainer | Shell, git, language toolchains, coding agents, T3 Code and Orca (services per host) |
+| `podman_docker.yml` | coder-1 | Rootless Podman as a Docker drop-in (sudo) |
+| `k3s_cluster.yml` | k3s servers and agents | k3s, the Bitwarden token Secret, Argo CD on a fresh cluster (sudo) |
+| `dns.yml` | adguard-1 | AdGuard Home (sudo) |
+| `site.yml` | everything | The playbooks above in turn |
+| `store-bws-token.yml` | one host | Stores a bws access token (keychain or a 0600 file) |
+| `store-gitlab-token.yml` | one host | Stores a GitLab token in git's credential helper |
+
+## Roles
+
+| Role | Installs or configures |
+|---|---|
+| `release_install` | Shared: a pinned, checksum-verified release file into `~/.local/opt/<name>/<version>`, its commands in `~/.local/bin` |
+| `uv`, `pnpm`, `go`, `gh`, `just`, `helm`, `kubectl`, `k9s`, `kind`, `tofu`, `argocd_cli`, `bws` | The tool, from its release files |
+| `python` | A uv-managed Python as `python3` |
+| `pre_commit`, `ansible_core`, `ansible_lint`, `molecule` | The tool as a uv tool |
+| `nodejs` | nvm, Node.js and global npm packages |
+| `pi`, `claude_code` | Coding agents |
+| `t3code`, `orca` | Agent servers, optionally as systemd user services |
+| `tailscale` | Tailscale, userspace or system mode (not in a playbook yet) |
+| `docker` | Rootless Docker for the user (not in a playbook yet) |
+| `podman_docker` | Rootless Podman as a Docker drop-in |
+| `shell`, `git_config`, `ssh_config`, `vscode_settings`, `macos_settings` | Config files |
+| `argocd_bootstrap` | Argo CD on a fresh cluster |
+
+## Add a host
+
+- **A Proxmox VM or container:** give it `ansible_groups` in 01-opentofu,
+  apply, then `just inventory`, which rewrites `inventory/proxmox.yml`.
+- **Anything else:** add it to `inventory/hosts.yml` with `ansible_host` and
+  `ansible_user`.
+
+## Update a tool
+
+Renovate opens a PR when a pinned version has a new release; CI then fills in
+the checksums. By hand: `just bump helm 3.22.2`.

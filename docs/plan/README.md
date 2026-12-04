@@ -5,6 +5,12 @@ Finished work moves to [docs/journey/](../journey/).
 
 ## Now
 
+- **Rewrite 02-ansible with standard Ansible structure.** One role per
+  tool, a shared `release_install` role for pinned, checksum-verified
+  downloads, YAML inventory, thin playbooks per host group, run with
+  `--limit`/`--tags`, and Molecule tests, built next to the current tree
+  in `02-ansible-rewrite/` and switched over host by host.
+  Design: [ansible-rewrite.md](ansible-rewrite.md).
 - **Finish coder-1 setup.** Install the homelab CA and the remaining default
   tools (Python with uv, Go, Rust, Chromium with Playwright). T3 Code,
   Node, pi and Claude Code are done.
@@ -37,6 +43,11 @@ Finished work moves to [docs/journey/](../journey/).
 
 ## Later
 
+- **Dev container setup as a playbook.** Replace the post-create install
+  scripts with one `devcontainer.yml` that uses the same roles as the
+  dev servers, so versions and checksums live in one place. Waits on the
+  02-ansible rewrite and its role tests.
+  Design: [ansible-rewrite.md](ansible-rewrite.md#later-the-dev-container-runs-a-playbook).
 - **No API tokens on coder-1.** Point Claude Code and pi at agentgateway
   instead. Waits on the agentgateway proxy, which waits on new hardware.
   Design: [agentgateway-for-coder-1.md](agentgateway-for-coder-1.md).

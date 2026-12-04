@@ -1,0 +1,88 @@
+name: ansible-rewrite
+
+# 02-ansible-rewrite: lint, syntax check, vault check, and Molecule for every
+# role scenario. Becomes the `ansible` workflow when the rewrite replaces
+# 02-ansible.
+on:
+  pull_request:
+    paths: ["02-ansible-rewrite/**", ".github/workflows/ansible-rewrite.yml"]
+  push:
+    branches: [main]
+    paths: ["02-ansible-rewrite/**", ".github/workflows/ansible-rewrite.yml"]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: 02-ansible-rewrite
+
+env:
+  # CI never decrypts the vault: a dummy password keeps encrypted vars opaque.
+  ANSIBLE_VAULT_PASSWORD_FILE: /tmp/dummy-vault-pass
+  PY_COLORS: "1"
+  ANSIBLE_FORCE_COLOR: "1"
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: install the tools
+        run: |
+          uv tool install --python 3.13 ansible-core==2.22.1
+          uv tool install --python 3.13 ansible-lint==26.11.1
+          uv tool install yamllint==1.38.0
+      - run: echo dummy > "$ANSIBLE_VAULT_PASSWORD_FILE"
+      - name: install the Galaxy requirements
+        run: |
+          ansible-galaxy role install -r requirements.yml -p .ansible/roles
+          ansible-galaxy collection install -r requirements.yml -p .ansible/collections
+      - run: yamllint --strict .
+      - run: ansible-lint
+      - run: scripts/syntax-check.sh
+
+  vault:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: scripts/check-vault-encrypted.sh
+
+  scenarios:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.list.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      # Every roles/<role>/molecule/<scenario>, as [{role, scenario}].
+      - id: list
+        run: |
+          matrix=$(for f in roles/*/molecule/*/molecule.yml; do
+            role=${f#roles/}; role=${role%%/*}
+            scenario=$(basename "$(dirname "$f")")
+            printf '{"role":"%s","scenario":"%s"}\n' "$role" "$scenario"
+          done | jq -sc .)
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+
+  molecule:
+    needs: scenarios
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.scenarios.outputs.matrix) }}
+    name: molecule ${{ matrix.role }} ${{ matrix.scenario }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: install Molecule
+        run: uv tool install --python 3.13 molecule==26.12.0 --with 'molecule-plugins[docker]==26.11.0' --with ansible-core==2.22.1 --with-executables-from ansible-core
+      - run: echo dummy > "$ANSIBLE_VAULT_PASSWORD_FILE"
+      - name: install the Galaxy requirements
+        run: |
+          ansible-galaxy collection install -r molecule/requirements.yml
+          ansible-galaxy collection install -r requirements.yml
+      - name: molecule test
+        working-directory: 02-ansible-rewrite/roles/${{ matrix.role }}
+        run: molecule -c ../../molecule/base.yml test -s ${{ matrix.scenario }}

@@ -1,0 +1,10 @@
+---
+# No ignore file: fix a finding instead of hiding it.
+profile: production
+
+exclude_paths:
+  - .ansible/
+  - .vault_pass
+
+# The vault can't be decrypted in CI.
+mock_roles: []

@@ -1,0 +1,4 @@
+*.retry
+.vault_pass
+# Galaxy content from requirements.yml
+.ansible/

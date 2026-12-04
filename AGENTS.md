@@ -25,6 +25,7 @@ This file is a table of contents. Read the file for a topic before working on it
 |------|----------------|
 | [01-opentofu/AGENTS.md](01-opentofu/AGENTS.md) | OpenTofu/Proxmox: apply confirmation, state files, SSH agent, verification, VM/LXC ID ranges |
 | [02-ansible/CLAUDE.md](02-ansible/CLAUDE.md) | Ansible playbooks |
+| [02-ansible-rewrite/CLAUDE.md](02-ansible-rewrite/CLAUDE.md) | The Ansible rewrite: roles, inventory, Molecule, the "add a tool role" recipe |
 | [03-argocd-kubernetes/AGENTS.md](03-argocd-kubernetes/AGENTS.md) | Argo CD: sync waves, IP allocations, ExternalSecrets, Reloader opt-ins |
 | [.devcontainer/AGENTS.md](.devcontainer/AGENTS.md) | Dev container build verification |
 | [docs/journey/AGENTS.md](docs/journey/AGENTS.md) | Write-ups of past work. When the user says "write a report of what we did", read this first and write the report there in its format |

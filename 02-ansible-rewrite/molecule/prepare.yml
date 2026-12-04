@@ -1,0 +1,34 @@
+---
+# Makes the test container look like one of the hosts: a normal user with
+# lingering (so its systemd user services run) and the shell role's rc
+# files (so verify can check the PATH rule with `bash -ic`).
+- name: Prepare the test host
+  hosts: all
+  tasks:
+    - name: Install what the hosts already have
+      ansible.builtin.apt:
+        name: [acl, bash-completion, ca-certificates, curl, dbus-user-session, git, sudo, tar, gzip]
+        update_cache: true
+
+    - name: Create the test user
+      ansible.builtin.user:
+        name: tester
+        uid: 1000
+        shell: /bin/bash
+
+    - name: Let the test user's services run without a login
+      ansible.builtin.command: loginctl enable-linger tester
+      args:
+        creates: /var/lib/systemd/linger/tester
+
+    - name: Wait for the test user's systemd
+      ansible.builtin.wait_for:
+        path: /run/user/1000/bus
+        timeout: 60
+
+- name: Set up the test user's shell
+  hosts: all
+  become: true
+  become_user: tester
+  roles:
+    - role: shell

@@ -1,0 +1,3 @@
+---
+# Proxmox VMs: cloud-init creates this user (01-opentofu/proxmox/cloud-init).
+ansible_user: user
