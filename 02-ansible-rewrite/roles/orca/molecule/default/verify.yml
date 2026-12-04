@@ -18,5 +18,5 @@
       failed_when: orca_verify_unit.status.ActiveState != 'active'
 
     - name: Check orca-ide runs with telemetry off
-      ansible.builtin.command: grep -qx ORCA_TELEMETRY_DISABLED=1 .local/bin/orca-ide
+      ansible.builtin.command: grep -qx ORCA_TELEMETRY_DISABLED=1 /home/tester/.local/bin/orca-ide
       changed_when: false

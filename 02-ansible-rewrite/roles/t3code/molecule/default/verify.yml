@@ -18,5 +18,5 @@
       failed_when: t3code_verify_unit.status.ActiveState != 'active'
 
     - name: Check the service runs with telemetry off
-      ansible.builtin.command: grep -qx T3CODE_TELEMETRY_ENABLED=false .t3/service.env
+      ansible.builtin.command: grep -qx T3CODE_TELEMETRY_ENABLED=false /home/tester/.t3/service.env
       changed_when: false

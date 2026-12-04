@@ -18,4 +18,7 @@
 
     - name: Check go install's folder is on PATH
       ansible.builtin.command: bash -ic 'case ":$PATH:" in *":$HOME/go/bin:"*) ;; *) exit 1 ;; esac'
+      args:
+        # Leave $PATH and $HOME for bash, not the module's environment.
+        expand_argument_vars: false
       changed_when: false

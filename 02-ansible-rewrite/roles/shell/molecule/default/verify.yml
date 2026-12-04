@@ -12,4 +12,7 @@
 
     - name: Check ~/.local/bin is on PATH in an interactive shell
       ansible.builtin.command: bash -ic 'case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) exit 1 ;; esac'
+      args:
+        # Leave $PATH and $HOME for bash, not the module's environment.
+        expand_argument_vars: false
       changed_when: false

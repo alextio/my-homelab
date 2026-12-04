@@ -8,6 +8,6 @@
 
     - name: Check the settings are in place
       ansible.builtin.stat:
-        path: .config/Code/User/settings.json
+        path: /home/tester/.config/Code/User/settings.json
       register: vscode_settings_verify
       failed_when: not vscode_settings_verify.stat.exists

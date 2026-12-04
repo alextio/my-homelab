@@ -11,5 +11,5 @@
       changed_when: false
 
     - name: Check gh runs with telemetry off
-      ansible.builtin.command: grep -qx GH_TELEMETRY=disabled .local/bin/gh
+      ansible.builtin.command: grep -qx GH_TELEMETRY=disabled /home/tester/.local/bin/gh
       changed_when: false
