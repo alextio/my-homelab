@@ -42,7 +42,7 @@ repos:
         pass_filenames: false
       - id: ansible-lint
         name: 02-ansible ansible-lint
-        entry: bash -c 'cd 02-ansible && ansible-lint --project-dir .'
+        entry: bash -c 'unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE; cd 02-ansible && ansible-lint --project-dir .'
         language: system
         files: ^02-ansible/.*\.(ya?ml|j2)$
         pass_filenames: false
