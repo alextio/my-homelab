@@ -10,12 +10,31 @@
       routes need system mode, because userspace networking can't forward packets.
     quiet: true
 
-- name: Set up Tailscale in the chosen mode, {{ tailscale_mode }}
-  ansible.builtin.include_tasks: "{{ tailscale_mode }}.yml"
+# Root tasks name become_user too: a play that becomes another user (as
+# Molecule's converge does) would otherwise pass that user down.
+- name: Set up Tailscale as the user, in userspace mode
+  ansible.builtin.include_tasks: userspace.yml
+  when: tailscale_mode == 'userspace'
+
+- name: Set up Tailscale as root, in system mode
+  ansible.builtin.include_tasks:
+    file: system.yml
+    apply:
+      become: true
+      become_user: root
+  when: tailscale_mode == 'system'
 
 - name: Apply pending daemon restarts
   ansible.builtin.meta: flush_handlers
 
-- name: Log in or update settings
+- name: Log in or update settings as the user
   ansible.builtin.include_tasks: login.yml
-  when: not ansible_check_mode
+  when: not ansible_check_mode and tailscale_mode == 'userspace'
+
+- name: Log in or update settings as root
+  ansible.builtin.include_tasks:
+    file: login.yml
+    apply:
+      become: true
+      become_user: root
+  when: not ansible_check_mode and tailscale_mode == 'system'

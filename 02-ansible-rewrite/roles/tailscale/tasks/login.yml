@@ -2,7 +2,6 @@
 - name: Read the Tailscale status
   ansible.builtin.command:
     argv: "{{ tailscale_cli + ['status', '--json'] }}"
-  become: "{{ tailscale_mode == 'system' }}"
   register: tailscale_status
   changed_when: false
   # Exit code 1 while logged out; the JSON is still printed.
@@ -24,7 +23,6 @@
         content: "{{ tailscale_authkey }}"
         dest: "{{ tailscale_applied_file | dirname }}/authkey"
         mode: "0600"
-      become: "{{ tailscale_mode == 'system' }}"
       no_log: true
 
     - name: Log in to the tailnet
@@ -32,7 +30,6 @@
         argv: >-
           {{ tailscale_cli + ['up', '--auth-key=file:' ~ (tailscale_applied_file | dirname) ~ '/authkey']
              + tailscale_set_args }}
-      become: "{{ tailscale_mode == 'system' }}"
       changed_when: true
       no_log: true
 
@@ -41,14 +38,12 @@
         content: "{{ tailscale_set_args | to_json }}\n"
         dest: "{{ tailscale_applied_file }}"
         mode: "0600"
-      become: "{{ tailscale_mode == 'system' }}"
 
   always:
     - name: Remove the auth key file
       ansible.builtin.file:
         path: "{{ tailscale_applied_file | dirname }}/authkey"
         state: absent
-      become: "{{ tailscale_mode == 'system' }}"
 
 - name: Say how to log in by hand
   ansible.builtin.debug:
@@ -60,7 +55,6 @@
 - name: Read the flags applied last time
   ansible.builtin.slurp:
     src: "{{ tailscale_applied_file }}"
-  become: "{{ tailscale_mode == 'system' }}"
   register: tailscale_applied
   failed_when: false
   when: tailscale_backend == 'Running'
@@ -69,7 +63,6 @@
 - name: Apply changed settings
   ansible.builtin.command:
     argv: "{{ tailscale_cli + ['set'] + tailscale_set_args }}"
-  become: "{{ tailscale_mode == 'system' }}"
   changed_when: true
   when:
     - tailscale_backend == 'Running'
@@ -81,5 +74,4 @@
     content: "{{ tailscale_set_args | to_json }}\n"
     dest: "{{ tailscale_applied_file }}"
     mode: "0600"
-  become: "{{ tailscale_mode == 'system' }}"
   when: tailscale_backend == 'Running'

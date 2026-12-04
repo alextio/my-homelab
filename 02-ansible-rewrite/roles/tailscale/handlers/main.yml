@@ -1,9 +1,21 @@
 ---
-- name: Restart tailscaled
+# Two handlers on one name: the user's service runs as the play's user, the
+# system one as root.
+- name: Restart the user's tailscaled
   ansible.builtin.systemd_service:
     name: tailscaled.service
-    scope: "{{ 'user' if tailscale_mode == 'userspace' else 'system' }}"
+    scope: user
     state: restarted
     daemon_reload: true
-  become: "{{ tailscale_mode == 'system' }}"
-  when: not ansible_check_mode
+  listen: Restart tailscaled
+  when: tailscale_mode == 'userspace' and not ansible_check_mode
+
+- name: Restart the system tailscaled
+  ansible.builtin.systemd_service:
+    name: tailscaled.service
+    state: restarted
+    daemon_reload: true
+  become: true
+  become_user: root
+  listen: Restart tailscaled
+  when: tailscale_mode == 'system' and not ansible_check_mode
