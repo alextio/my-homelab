@@ -1,0 +1,37 @@
+---
+# T3 Code CLI (`t3`), from the vendor's install script. The provider CLIs
+# (claude_code, pi) are their own roles; list them before t3code in the
+# playbook. Logging in to them is manual.
+# renovate: datasource=github-releases depName=pingdotgg/t3code extractVersion=^v(?<version>.+)$
+t3code_version: "0.1.11"
+
+# Run the t3 server as a systemd user service (`t3 service install`). Linux
+# only, and the user needs lingering. Off by default: on a laptop, the
+# desktop app starts its own server.
+t3code_service: false
+
+# Entries for ~/.t3/service.env, read when the service starts. With nothing
+# set, the server answers only on 127.0.0.1:3773. Example:
+#   T3CODE_LAN: "true"   # listen on the LAN and tailnet addresses; anyone who
+#                        # can reach the port can try to pair, and a paired
+#                        # device gets a shell as this user.
+t3code_service_env: {}
+
+# Print a one-time pairing link after the service step. Every run mints a new
+# token; whoever uses it first gets t3code_pair_scopes on this host.
+t3code_pair: true
+t3code_pair_ttl: 10m
+t3code_pair_label: "{{ ansible_facts['hostname'] }} (Ansible)"
+# Empty = t3's default set, which includes terminal and file access.
+t3code_pair_scopes: []
+
+# Directories put first on the service's PATH, so the server finds the
+# provider CLIs. nvm's default Node.js bin folder is added automatically.
+t3code_service_path_dirs:
+  - "{{ ansible_facts['env']['HOME'] }}/.local/bin"
+
+# T3 Code sends usage events and relay traces unless these turn them off.
+# They go into the `t3` wrapper and the service's environment.
+t3code_privacy_env:
+  T3CODE_TELEMETRY_ENABLED: "false"
+  DO_NOT_TRACK: "1"

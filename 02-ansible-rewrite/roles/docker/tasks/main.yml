@@ -1,0 +1,84 @@
+---
+- name: Check for the rootless Docker packages
+  ansible.builtin.stat:
+    path: /usr/bin/dockerd-rootless.sh
+  register: docker_rootless_script
+
+- name: Require the rootless Docker packages
+  ansible.builtin.assert:
+    that: docker_rootless_script.stat.exists
+    fail_msg: >-
+      /usr/bin/dockerd-rootless.sh is missing. Someone with sudo installs
+      docker-ce-rootless-extras (and its prerequisites) first; see defaults/main.yml.
+    quiet: true
+
+- name: Check lingering
+  ansible.builtin.command: loginctl show-user {{ ansible_facts['user_id'] }} --property=Linger --value
+  register: docker_linger
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Require lingering
+  ansible.builtin.assert:
+    that: docker_linger.stdout | trim == 'yes'
+    fail_msg: >-
+      Lingering is off for {{ ansible_facts['user_id'] }}, so Docker would stop at logout.
+      Run `sudo loginctl enable-linger {{ ansible_facts['user_id'] }}`.
+    quiet: true
+
+- name: Create the Docker config folder
+  ansible.builtin.file:
+    path: "{{ docker_daemon_config | dirname }}"
+    state: directory
+    mode: "0755"
+
+- name: Read the daemon config
+  ansible.builtin.slurp:
+    src: "{{ docker_daemon_config }}"
+  register: docker_daemon_json
+  failed_when: false
+  when: docker_nvidia | bool
+
+- name: Add the NVIDIA container runtime
+  ansible.builtin.command:
+    argv: [nvidia-ctk, runtime, configure, --runtime=docker, "--config={{ docker_daemon_config }}"]
+  changed_when: true
+  notify: Restart docker
+  when:
+    - docker_nvidia | bool
+    - "'nvidia' not in ((docker_daemon_json.content | default('e30=') | b64decode | from_json).runtimes | default({}))"
+
+- name: Create the systemd user unit folder
+  ansible.builtin.file:
+    path: "{{ ansible_facts['env']['HOME'] }}/.config/systemd/user"
+    state: directory
+    mode: "0755"
+
+- name: Install docker.service
+  ansible.builtin.template:
+    src: docker.service.j2
+    dest: "{{ ansible_facts['env']['HOME'] }}/.config/systemd/user/docker.service"
+    mode: "0644"
+  notify: Restart docker
+
+- name: Enable and start docker.service
+  ansible.builtin.systemd_service:
+    name: docker.service
+    scope: user
+    enabled: true
+    state: started
+    daemon_reload: true
+  when: not ansible_check_mode
+
+- name: Create ~/.config/shell.d
+  ansible.builtin.file:
+    path: "{{ ansible_facts['env']['HOME'] }}/.config/shell.d"
+    state: directory
+    mode: "0755"
+
+- name: Point DOCKER_HOST at the rootless daemon
+  ansible.builtin.template:
+    src: docker.sh.j2
+    dest: "{{ ansible_facts['env']['HOME'] }}/.config/shell.d/docker.sh"
+    mode: "0644"

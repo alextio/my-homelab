@@ -1,0 +1,51 @@
+---
+# Root install from Tailscale's apt repository, version pinned.
+- name: Add Tailscale's signing key
+  ansible.builtin.get_url:
+    url: https://pkgs.tailscale.com/stable/{{ ansible_facts['distribution'] | lower }}/{{ ansible_facts['distribution_release'] }}.noarmor.gpg
+    dest: /usr/share/keyrings/tailscale-archive-keyring.gpg
+    mode: "0644"
+  become: true
+
+- name: Add Tailscale's apt repository
+  ansible.builtin.apt_repository:
+    repo: >-
+      deb [signed-by=/usr/share/keyrings/tailscale-archive-keyring.gpg]
+      https://pkgs.tailscale.com/stable/{{ ansible_facts['distribution'] | lower }}
+      {{ ansible_facts['distribution_release'] }} main
+    filename: tailscale
+  become: true
+  # In check mode on a fresh host the key isn't there, so apt can't read the repository.
+  when: not ansible_check_mode
+
+- name: Install Tailscale {{ tailscale_version }}
+  ansible.builtin.apt:
+    name: tailscale={{ tailscale_version }}
+    allow_downgrade: true
+  become: true
+  notify: Restart tailscaled
+  when: not ansible_check_mode
+
+- name: Create the tailscaled drop-in folder
+  ansible.builtin.file:
+    path: /etc/systemd/system/tailscaled.service.d
+    state: directory
+    mode: "0755"
+  become: true
+
+- name: Set tailscaled's environment
+  ansible.builtin.template:
+    src: tailscaled-env.conf.j2
+    dest: /etc/systemd/system/tailscaled.service.d/10-ansible.conf
+    mode: "0644"
+  become: true
+  notify: Restart tailscaled
+
+- name: Enable and start tailscaled
+  ansible.builtin.systemd_service:
+    name: tailscaled.service
+    enabled: true
+    state: started
+    daemon_reload: true
+  become: true
+  when: not ansible_check_mode

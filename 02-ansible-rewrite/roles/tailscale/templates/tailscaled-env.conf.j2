@@ -1,0 +1,5 @@
+# Managed by Ansible (roles/tailscale).
+[Service]
+{% for name, value in tailscale_privacy_env | dictsort %}
+Environment="{{ name }}={{ value }}"
+{% endfor %}

@@ -1,0 +1,11 @@
+---
+argument_specs:
+  main:
+    short_description: Install rootless Podman as a Docker drop-in (needs sudo)
+    options:
+      podman_docker_packages: {type: list, elements: str, description: Debian packages to install.}
+      podman_docker_users: {type: list, elements: str, description: Users who get a rootless API socket and DOCKER_HOST.}
+      podman_docker_unqualified_search_registries: {type: list, elements: str, description: Registries for short image names.}
+      podman_docker_compose_version: {type: str, description: Docker Compose release.}
+      podman_docker_compose_sha256: {type: dict, description: sha256 of the Compose binary per <system>_<architecture>.}
+      podman_docker_privacy_env: {type: dict, description: Empty; Podman and Compose have no telemetry.}

@@ -1,0 +1,9 @@
+---
+# Shared settings are in molecule/base.yml; this scenario adds Docker's
+# packages in its own prepare step.
+scenario:
+  name: default
+provisioner:
+  name: ansible
+  playbooks:
+    prepare: prepare.yml

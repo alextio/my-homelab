@@ -1,0 +1,22 @@
+---
+# Machines for development and coding agents. Services (t3code_service,
+# orca_service) are switched on per host in host_vars.
+- name: Configure dev servers
+  hosts: dev_servers
+  gather_facts: true
+  roles:
+    - {role: shell, tags: [shell]}
+    - {role: git_config, tags: [git_config]}
+    - {role: uv, tags: [uv]}
+    - {role: python, tags: [python]}
+    - {role: pre_commit, tags: [pre_commit]}
+    - {role: just, tags: [just]}
+    - {role: nodejs, tags: [nodejs]}
+    - {role: pnpm, tags: [pnpm]}
+    - {role: go, tags: [go]}
+    - {role: gh, tags: [gh]}
+    # The coding agents, then the servers that run them.
+    - {role: pi, tags: [pi]}
+    - {role: claude_code, tags: [claude_code]}
+    - {role: t3code, tags: [t3code]}
+    - {role: orca, tags: [orca]}

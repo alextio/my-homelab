@@ -1,0 +1,8 @@
+---
+argument_specs:
+  main:
+    short_description: Run rootless Docker for this user
+    options:
+      docker_nvidia: {type: bool, description: Add the NVIDIA container runtime with nvidia-ctk.}
+      docker_service_path: {type: list, elements: str, description: PATH for the daemon.}
+      docker_privacy_env: {type: dict, description: Environment for the daemon.}

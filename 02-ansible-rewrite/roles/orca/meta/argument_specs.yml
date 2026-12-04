@@ -1,0 +1,16 @@
+---
+argument_specs:
+  main:
+    short_description: Install the Orca server and optionally run it as a service
+    options:
+      orca_version: {type: str, description: Release to install.}
+      orca_sha256: {type: dict, description: sha256 of the release file per <system>_<architecture>.}
+      orca_service: {type: bool, description: Run orca-ide serve as a systemd user service.}
+      orca_bind: {type: str, description: Address the server listens on.}
+      orca_port: {type: int, description: Port the server listens on.}
+      orca_pairing_address: {type: str, description: Address put into the pairing link.}
+      orca_working_dir: {type: str, description: Where terminals start.}
+      orca_pair: {type: bool, description: Print a pairing link after the service step.}
+      orca_pair_rotate: {type: bool, description: Replace an unused pairing link.}
+      orca_service_path_dirs: {type: list, elements: str, description: Folders put first on the service's PATH.}
+      orca_privacy_env: {type: dict, description: Telemetry switches for the orca-ide wrapper.}

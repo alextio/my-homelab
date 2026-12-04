@@ -1,0 +1,28 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  become_user: tester
+  gather_facts: false
+  tasks:
+    # As the user logs in: the PATH rule.
+    - name: Check the commands are on PATH in an interactive shell
+      ansible.builtin.command: bash -ic 'command -v tailscale'
+      changed_when: false
+
+    - name: Check tailscaled is running
+      ansible.builtin.systemd_service:
+        name: tailscaled.service
+        scope: user
+      register: tailscale_verify_unit
+      failed_when: tailscale_verify_unit.status.ActiveState != 'active'
+
+    - name: Check it waits for a login
+      ansible.builtin.command: bash -ic 'tailscale status --json'
+      register: tailscale_verify
+      changed_when: false
+      failed_when: (tailscale_verify.stdout | from_json).BackendState != 'NeedsLogin'
+
+    - name: Check log uploads are off
+      ansible.builtin.command: grep -q TS_NO_LOGS_NO_SUPPORT=true .config/systemd/user/tailscaled.service
+      changed_when: false

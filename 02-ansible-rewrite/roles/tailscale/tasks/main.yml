@@ -1,0 +1,21 @@
+---
+- name: Require Linux
+  ansible.builtin.assert:
+    that:
+      - ansible_facts['system'] == 'Linux'
+      - tailscale_mode in ['userspace', 'system']
+      - tailscale_mode == 'system' or tailscale_advertise_routes | length == 0
+    fail_msg: >-
+      This role sets up Tailscale on Linux, in userspace or system mode. Subnet
+      routes need system mode, because userspace networking can't forward packets.
+    quiet: true
+
+- name: Set up Tailscale in the chosen mode, {{ tailscale_mode }}
+  ansible.builtin.include_tasks: "{{ tailscale_mode }}.yml"
+
+- name: Apply pending daemon restarts
+  ansible.builtin.meta: flush_handlers
+
+- name: Log in or update settings
+  ansible.builtin.include_tasks: login.yml
+  when: not ansible_check_mode

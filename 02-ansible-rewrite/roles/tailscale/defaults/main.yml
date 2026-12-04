@@ -1,0 +1,33 @@
+---
+# Tailscale, installed and running, ready to join the tailnet. No playbook
+# uses this role yet (docs/plan/ansible-rewrite.md, "Tailscale").
+# renovate: datasource=github-releases depName=tailscale/tailscale extractVersion=^v(?<version>.+)$
+tailscale_version: "1.106.4"
+# Static release files for userspace mode, per <system>_<architecture>.
+# Filled in by scripts/bump-release.sh.
+tailscale_sha256:
+  linux_x86_64: "b2ed0c7b6109669d690ceef57e9112a0fc24f45c5cafacdc2ae999a91d1050f1"
+  linux_aarch64: "60f9338104b1fef6cb1a9bfc2343ada46af245f31ec725851df267b8fa4d987d"
+
+# userspace: no sudo. tailscaled runs as a systemd user service with
+#   --tun=userspace-networking. The host is reachable over Tailscale SSH (as
+#   this user) and `tailscale serve`, but its programs can't open connections
+#   into the tailnet. Needs lingering.
+# system: Tailscale's apt repository and the root tailscaled.service with a
+#   tun device. Everything works (subnet routes, exit node). Needs sudo.
+tailscale_mode: userspace
+
+# A tagged, pre-approved, single-use auth key from the vault. Empty: the role
+# stops at "running, not logged in" and prints the command to log in by hand.
+tailscale_authkey: ""
+# Flags for `tailscale up` at login, and for `tailscale set` after that, for
+# example [--hostname=coder-1, --ssh, --accept-dns=false].
+tailscale_up_args: []
+# Subnets to route for the tailnet (system mode only), e.g. [192.168.4.0/22].
+tailscale_advertise_routes: []
+
+# tailscaled uploads its logs to Tailscale unless this is set ("disable log
+# uploads; this also disables any technical support"). In the service's
+# environment.
+tailscale_privacy_env:
+  TS_NO_LOGS_NO_SUPPORT: "true"

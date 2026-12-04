@@ -1,0 +1,64 @@
+---
+- name: Check lingering
+  ansible.builtin.command: loginctl show-user {{ ansible_facts['user_id'] }} --property=Linger --value
+  register: orca_linger
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+# Without lingering, systemd stops user services when the last session closes.
+- name: Require lingering
+  ansible.builtin.assert:
+    that: orca_linger.stdout | trim == 'yes'
+    fail_msg: >-
+      Lingering is off for {{ ansible_facts['user_id'] }}, so the Orca server would stop at logout.
+      Run `sudo loginctl enable-linger {{ ansible_facts['user_id'] }}` (the podman_docker role does this).
+    quiet: true
+
+- name: Create the systemd user unit folder
+  ansible.builtin.file:
+    path: "{{ ansible_facts['env']['HOME'] }}/.config/systemd/user"
+    state: directory
+    mode: "0755"
+
+- name: Install orca-server.service
+  ansible.builtin.template:
+    src: orca-server.service.j2
+    dest: "{{ ansible_facts['env']['HOME'] }}/.config/systemd/user/orca-server.service"
+    mode: "0644"
+  notify: Restart orca server
+
+# In check mode on a fresh host the unit file isn't there yet.
+- name: Enable and start orca-server.service
+  ansible.builtin.systemd_service:
+    name: orca-server.service
+    scope: user
+    enabled: true
+    state: started
+    daemon_reload: true
+  when: not ansible_check_mode
+
+- name: Apply pending service restarts
+  ansible.builtin.meta: flush_handlers
+
+- name: Print a mobile pairing link
+  ansible.builtin.command:
+    argv: >-
+      {{ [orca_bin, 'pair', '--mobile', '--address', orca_pairing_address]
+         + (['--rotate'] if orca_pair_rotate | bool else []) }}
+  register: orca_pair_out
+  # The server takes a few seconds to answer after a (re)start.
+  retries: 10
+  delay: 3
+  until: orca_pair_out.rc == 0
+  changed_when: orca_pair_rotate | bool
+  when: orca_pair | bool and not ansible_check_mode
+
+# Only the link: Ansible escapes the QR code's colour codes. For a QR code,
+# run the pair command on the host over `ssh -t`.
+- name: Show the pairing link (paste it into Orca Mobile)
+  ansible.builtin.debug:
+    msg: >-
+      {{ orca_pair_out.stdout_lines | select('match', '^(orca://|The client will connect)') | list
+         + ['QR code: ssh -t <host> ' ~ orca_bin ~ ' pair --mobile --address ' ~ orca_pairing_address] }}
+  when: orca_pair | bool and not ansible_check_mode

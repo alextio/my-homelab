@@ -1,0 +1,9 @@
+---
+- name: Restart orca server
+  ansible.builtin.systemd_service:
+    name: orca-server.service
+    scope: user
+    state: restarted
+    daemon_reload: true
+  # In check mode on a fresh host the unit file isn't there yet.
+  when: orca_service | bool and not ansible_check_mode

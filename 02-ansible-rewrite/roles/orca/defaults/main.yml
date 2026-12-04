@@ -1,0 +1,41 @@
+---
+# Orca server (https://github.com/stablyai/orca): orcad, its Node runtime and
+# the orca-ide CLI, without the desktop app. Linux only.
+# renovate: datasource=github-releases depName=stablyai/orca extractVersion=^v(?<version>.+)$
+orca_version: "1.4.287"
+# One per <system>_<architecture>. Filled in by scripts/bump-release.sh.
+orca_sha256:
+  linux_x86_64: "a3a0240109ff4d968b5916eb83ae33b7bac2922179357e68fcfe3556b6ab1e15"
+  linux_aarch64: "2c0c04b3137693d1f3c54b202b00f2b88e1fa8fb0d14eb7612323a5bd7a540fa"
+
+# Run `orca-ide serve` as the orca-server.service systemd user service. Needs
+# lingering. Off by default, like t3code_service.
+orca_service: false
+
+# Interface the server listens on. 127.0.0.1 keeps it local (reach it over an
+# SSH forward). A LAN or Tailscale address makes it reachable by anything that
+# can reach that address; a pairing link is then the only lock, and a paired
+# phone can open terminals as this user.
+orca_bind: "127.0.0.1"
+orca_port: 6768
+# Address the phone dials, put into the pairing link.
+orca_pairing_address: "{{ orca_bind }}"
+# Terminals the phone opens start here.
+orca_working_dir: "{{ ansible_facts['env']['HOME'] }}"
+
+# Print a mobile pairing link after the service step. An unused offer is
+# reused; -e orca_pair_rotate=true replaces it. Whoever uses the link first
+# can open terminals here.
+orca_pair: true
+orca_pair_rotate: false
+
+# Folders put first on the service's PATH (and so on the PATH of terminals
+# and agents it starts).
+orca_service_path_dirs:
+  - "{{ ansible_facts['env']['HOME'] }}/.local/bin"
+
+# orcad checks these before its stored opt-in, so they win over the
+# Settings > Privacy toggle. Set in the orca-ide wrapper.
+orca_privacy_env:
+  DO_NOT_TRACK: "1"
+  ORCA_TELEMETRY_DISABLED: "1"

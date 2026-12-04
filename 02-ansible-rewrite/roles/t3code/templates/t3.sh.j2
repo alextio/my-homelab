@@ -1,0 +1,7 @@
+#!/bin/sh
+# Managed by Ansible (roles/t3code). Runs t3 with telemetry off.
+{% for name, value in t3code_privacy_env | dictsort %}
+{{ name }}={{ value | string | quote }}
+export {{ name }}
+{% endfor %}
+exec {{ t3code_launcher | quote }} "$@"

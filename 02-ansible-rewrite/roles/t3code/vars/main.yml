@@ -1,0 +1,6 @@
+---
+# The install script's own launcher goes here; ~/.local/bin/t3 is this role's
+# wrapper around it, which adds t3code_privacy_env.
+t3code_launcher_dir: "{{ ansible_facts['env']['HOME'] }}/.local/opt/t3code/bin"
+t3code_launcher: "{{ t3code_launcher_dir }}/t3"
+t3code_bin: "{{ ansible_facts['env']['HOME'] }}/.local/bin/t3"

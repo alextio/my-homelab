@@ -1,0 +1,15 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  become_user: tester
+  gather_facts: false
+  tasks:
+    # As the user logs in: the PATH rule.
+    - name: Check the commands are on PATH in an interactive shell
+      ansible.builtin.command: bash -ic 'command -v docker docker-compose'
+      changed_when: false
+
+    - name: Check docker reaches the rootless Podman socket
+      ansible.builtin.command: bash -ic 'docker version --format "{{ '{{' }} .Server.Os {{ '}}' }}"'
+      changed_when: false

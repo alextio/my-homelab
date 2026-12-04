@@ -1,0 +1,9 @@
+---
+- name: Restart tailscaled
+  ansible.builtin.systemd_service:
+    name: tailscaled.service
+    scope: "{{ 'user' if tailscale_mode == 'userspace' else 'system' }}"
+    state: restarted
+    daemon_reload: true
+  become: "{{ tailscale_mode == 'system' }}"
+  when: not ansible_check_mode

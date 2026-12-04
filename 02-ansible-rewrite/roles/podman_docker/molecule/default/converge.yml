@@ -1,0 +1,9 @@
+---
+# The role needs sudo, so it runs as root, like the podman_docker playbook.
+- name: Converge
+  hosts: all
+  become: true
+  roles:
+    - role: podman_docker
+      vars:
+        podman_docker_users: [tester]

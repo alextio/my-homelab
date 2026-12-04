@@ -1,0 +1,20 @@
+---
+- name: Verify
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Check tailscaled is running
+      ansible.builtin.systemd_service:
+        name: tailscaled.service
+      register: tailscale_verify_unit
+      failed_when: tailscale_verify_unit.status.ActiveState != 'active'
+
+    - name: Check the tailscale command runs
+      ansible.builtin.command: tailscale version
+      changed_when: false
+
+    - name: Check log uploads are off
+      ansible.builtin.systemd_service:
+        name: tailscaled.service
+      register: tailscale_verify_unit_env
+      failed_when: "'TS_NO_LOGS_NO_SUPPORT=true' not in tailscale_verify_unit_env.status.Environment | default('')"
