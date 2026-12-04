@@ -1,0 +1,15 @@
+---
+# renovate: datasource=golang-version depName=go
+go_version: "1.27.4"
+# One per <system>_<architecture>, as Ansible reports them. Filled in by
+# scripts/bump-release.sh.
+go_sha256:
+  linux_x86_64: "7226736c2339719cda28fbf3a54d71aa63bcefe376e98cef00034268dab24840"
+  linux_aarch64: "3392582988a273a87ab5043ee1b2c9c17a2c3c00580bf9326c47a2e0aaaeac92"
+  darwin_x86_64: "2b799377704ef12db39bd254995d5c348c9cc8d86562ca817724390e56c38f43"
+  darwin_arm64: "91a44a2b8a716600ad94a4f143e156116620db8828086a6e3602291be9bd0bb4"
+# Go keeps telemetry counters locally and uploads nothing unless you opt in.
+# go_telemetry turns the local counters off too; it's a stored setting
+# (`go telemetry`), as Go has no environment switch for it.
+go_privacy_env: {}
+go_telemetry: "off"

@@ -1,0 +1,14 @@
+---
+- name: Install just
+  ansible.builtin.import_role:
+    name: release_install
+  vars:
+    release_install_name: just
+    release_install_version: "{{ just_version }}"
+    release_install_url: "{{ just_url }}"
+    release_install_sha256: "{{ just_sha256[just_target] }}"
+    release_install_links:
+      just: just
+    release_install_completion:
+      just: [--completions, bash]
+    release_install_environment: "{{ just_privacy_env }}"

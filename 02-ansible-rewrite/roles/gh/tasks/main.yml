@@ -1,0 +1,49 @@
+---
+- name: Install gh
+  ansible.builtin.import_role:
+    name: release_install
+  vars:
+    release_install_name: gh
+    release_install_version: "{{ gh_version }}"
+    release_install_url: "{{ gh_url }}"
+    release_install_sha256: "{{ gh_sha256[gh_target] }}"
+    release_install_links:
+      gh: gh_{{ gh_version }}_{{ gh_asset }}/bin/gh
+    release_install_completion:
+      gh: [completion, -s, bash]
+    release_install_environment: "{{ gh_privacy_env }}"
+
+# Extensions come from the GitHub API, which gh only calls when logged in.
+- name: Check whether gh is logged in
+  ansible.builtin.command: "{{ gh_bin }} auth status"
+  register: gh_auth
+  changed_when: false
+  failed_when: false
+  check_mode: false
+  when: gh_extensions | length > 0
+
+- name: Skip the extensions until gh is logged in
+  ansible.builtin.debug:
+    msg: "gh isn't logged in, so its extensions weren't installed. Run `gh auth login`, then this role again."
+  when: gh_extensions | length > 0 and gh_auth.rc != 0
+
+- name: Manage gh extensions
+  when: gh_extensions | length > 0 and gh_auth.rc == 0
+  block:
+    - name: List the installed gh extensions
+      ansible.builtin.command: "{{ gh_bin }} extension list"
+      register: gh_extension_list
+      changed_when: false
+      check_mode: false
+
+    - name: Install gh extensions
+      ansible.builtin.command: "{{ gh_bin }} extension install {{ item }}"
+      loop: "{{ gh_extensions }}"
+      when: item not in gh_extension_list.stdout
+      changed_when: true
+
+    - name: Upgrade gh extensions
+      ansible.builtin.command: "{{ gh_bin }} extension upgrade --all"
+      register: gh_extension_upgrade
+      changed_when: "'upgraded' in (gh_extension_upgrade.stdout + gh_extension_upgrade.stderr) | lower"
+      when: not ansible_check_mode

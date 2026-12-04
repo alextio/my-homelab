@@ -1,0 +1,12 @@
+---
+# renovate: datasource=github-releases depName=opentofu/opentofu extractVersion=^v(?<version>.+)$
+tofu_version: "1.13.11"
+# One per <system>_<architecture>, as Ansible reports them. Filled in by
+# scripts/bump-release.sh.
+tofu_sha256:
+  linux_x86_64: "a1a6709a90d0e83a8ad8108df9a1aeec7e9d33127670e5a4ccbe244125a79e44"
+  linux_aarch64: "f161e2190a1b1c743748bc73acb2a0d9f139e01334d10fbf5213ced0cf7484aa"
+  darwin_x86_64: "d0710fc9792e7a5ff5b4d5e04a60c509c0bcb36cb85dbcb7c762e63a8c64597b"
+  darwin_arm64: "c8ee182ccaef2385133724d5267143aa209908f959abfa90be327348f21d9c4e"
+# OpenTofu sends no telemetry; it dropped Terraform's checkpoint calls.
+tofu_privacy_env: {}

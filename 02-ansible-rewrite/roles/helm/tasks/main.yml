@@ -1,0 +1,14 @@
+---
+- name: Install helm
+  ansible.builtin.import_role:
+    name: release_install
+  vars:
+    release_install_name: helm
+    release_install_version: "{{ helm_version }}"
+    release_install_url: "{{ helm_url }}"
+    release_install_sha256: "{{ helm_sha256[helm_target] }}"
+    release_install_links:
+      helm: "{{ helm_asset }}/helm"
+    release_install_completion:
+      helm: [completion, bash]
+    release_install_environment: "{{ helm_privacy_env }}"

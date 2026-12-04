@@ -1,0 +1,26 @@
+---
+- name: Install tofu
+  ansible.builtin.import_role:
+    name: release_install
+  vars:
+    release_install_name: tofu
+    release_install_version: "{{ tofu_version }}"
+    release_install_url: "{{ tofu_url }}"
+    release_install_sha256: "{{ tofu_sha256[tofu_target] }}"
+    release_install_links:
+      tofu: tofu
+    release_install_environment: "{{ tofu_privacy_env }}"
+
+- name: Create the bash completion folder
+  ansible.builtin.file:
+    path: "{{ ansible_facts['env']['HOME'] }}/.local/share/bash-completion/completions"
+    state: directory
+    mode: "0755"
+
+# tofu completes itself: bash asks `tofu` for the candidates.
+- name: Write tofu's bash completion
+  ansible.builtin.copy:
+    content: |
+      complete -C {{ (ansible_facts['env']['HOME'] ~ '/.local/bin/tofu') | quote }} tofu
+    dest: "{{ ansible_facts['env']['HOME'] }}/.local/share/bash-completion/completions/tofu"
+    mode: "0644"

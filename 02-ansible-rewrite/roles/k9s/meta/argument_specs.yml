@@ -1,0 +1,14 @@
+---
+argument_specs:
+  main:
+    short_description: Install k9s from its release files
+    options:
+      k9s_version:
+        type: str
+        description: Release to install.
+      k9s_sha256:
+        type: dict
+        description: sha256 of the release file per <system>_<architecture>.
+      k9s_privacy_env:
+        type: dict
+        description: Environment the commands always run with, to keep telemetry off.

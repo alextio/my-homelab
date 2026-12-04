@@ -1,0 +1,12 @@
+---
+# renovate: datasource=github-releases depName=derailed/k9s extractVersion=^v(?<version>.+)$
+k9s_version: "0.51.0"
+# One per <system>_<architecture>, as Ansible reports them. Filled in by
+# scripts/bump-release.sh.
+k9s_sha256:
+  linux_x86_64: "c3752ad51a5a4015a113819c4eeb6e55a4d0e4b8e652494797532f6fc8161dd7"
+  linux_aarch64: "3ee05c82e5f9198928a4e86133608ba6a2c10a2244d6a7789e820f78319d640c"
+  darwin_x86_64: "7e8802c57c45a0cd389e8fc38472243fe4cf48d8ad5957e189ce370e19e5eda0"
+  darwin_arm64: "9b8c0e8f461e5d33aeee43a67f5ef4aff646a008a786887b8266cbb153c610cc"
+# k9s sends no telemetry (checked December 2026).
+k9s_privacy_env: {}

@@ -1,0 +1,8 @@
+# Managed by Ansible (roles/go). Commands from `go install`; appended, so they
+# can't replace a system command.
+gobin="${GOBIN:-${GOPATH:-$HOME/go}/bin}"
+case ":$PATH:" in
+  *":$gobin:"*) ;;
+  *) export PATH="$PATH:$gobin" ;;
+esac
+unset gobin

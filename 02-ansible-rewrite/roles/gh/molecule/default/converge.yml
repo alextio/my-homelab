@@ -1,0 +1,9 @@
+---
+- name: Converge
+  hosts: all
+  become: true
+  become_user: tester
+  roles:
+    - role: gh
+      vars:
+        gh_extensions: []

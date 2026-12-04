@@ -1,0 +1,14 @@
+---
+- name: Install kind
+  ansible.builtin.import_role:
+    name: release_install
+  vars:
+    release_install_name: kind
+    release_install_version: "{{ kind_version }}"
+    release_install_url: "{{ kind_url }}"
+    release_install_sha256: "{{ kind_sha256[kind_target] }}"
+    release_install_links:
+      kind: kind
+    release_install_completion:
+      kind: [completion, bash]
+    release_install_environment: "{{ kind_privacy_env }}"

@@ -1,0 +1,14 @@
+---
+- name: Install k9s
+  ansible.builtin.import_role:
+    name: release_install
+  vars:
+    release_install_name: k9s
+    release_install_version: "{{ k9s_version }}"
+    release_install_url: "{{ k9s_url }}"
+    release_install_sha256: "{{ k9s_sha256[k9s_target] }}"
+    release_install_links:
+      k9s: k9s
+    release_install_completion:
+      k9s: [completion, bash]
+    release_install_environment: "{{ k9s_privacy_env }}"
