@@ -1,40 +1,16 @@
 ---
 - name: Require Linux
   ansible.builtin.assert:
-    that:
-      - ansible_facts['system'] == 'Linux'
-      - tailscale_mode in ['userspace', 'system']
-      - tailscale_mode == 'system' or tailscale_advertise_routes | length == 0
-    fail_msg: >-
-      This role sets up Tailscale on Linux, in userspace or system mode. Subnet
-      routes need system mode, because userspace networking can't forward packets.
+    that: ansible_facts['system'] == 'Linux'
+    fail_msg: This role sets up Tailscale on Linux, as a systemd user service.
     quiet: true
 
-# Root tasks name become_user too: a play that becomes another user (as
-# Molecule's converge does) would otherwise pass that user down.
-- name: Set up Tailscale as the user, in userspace mode
+- name: Set up tailscaled as a user service
   ansible.builtin.include_tasks: userspace.yml
-  when: tailscale_mode == 'userspace'
-
-- name: Set up Tailscale as root, in system mode
-  ansible.builtin.include_tasks:
-    file: system.yml
-    apply:
-      become: true
-      become_user: root
-  when: tailscale_mode == 'system'
 
 - name: Apply pending daemon restarts
   ansible.builtin.meta: flush_handlers
 
-- name: Log in or update settings as the user
+- name: Log in or update settings
   ansible.builtin.include_tasks: login.yml
-  when: not ansible_check_mode and tailscale_mode == 'userspace'
-
-- name: Log in or update settings as root
-  ansible.builtin.include_tasks:
-    file: login.yml
-    apply:
-      become: true
-      become_user: root
-  when: not ansible_check_mode and tailscale_mode == 'system'
+  when: not ansible_check_mode

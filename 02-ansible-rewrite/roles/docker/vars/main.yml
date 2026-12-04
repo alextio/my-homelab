@@ -1,2 +1,0 @@
----
-docker_daemon_config: "{{ ansible_facts['env']['HOME'] }}/.config/docker/daemon.json"

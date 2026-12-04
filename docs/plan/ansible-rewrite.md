@@ -429,7 +429,8 @@ leaves the host ready to join the tailnet. **No playbook uses it yet.** It
 gets written and tested with Molecule now, and added to a group's playbook
 once the open questions below are settled.
 
-**Two modes, set per host with `tailscale_mode`:**
+**Two modes.** Only `userspace` is built; `system` is left out for now
+(see Open questions), so there's no `tailscale_mode` yet.
 
 | | `system` | `userspace` (default) |
 |---|---|---|
@@ -452,8 +453,7 @@ route for others (the subnet router for `192.168.4.0/22`) uses `system`.
   prints the `tailscale up` command to run by hand, as the dev container's
   start script does.
 - **Settings:** `tailscale_up_args` (hostname, `--ssh`, `--accept-dns`,
-  `--accept-routes`), plus `tailscale_advertise_routes` for a subnet router,
-  in `host_vars`. Once logged in, the role re-applies changed settings with
+  `--accept-routes`) in `host_vars`. Subnet routes wait for system mode. Once logged in, the role re-applies changed settings with
   `tailscale set`, and never logs in again.
 
 **Telemetry:** tailscaled uploads its logs to Tailscale by default.
@@ -462,7 +462,6 @@ tailscaled's source: "disable log uploads; this also disables any
 technical support").
 
 **Molecule:** userspace mode is tested fully in CI, apart from logging in.
-For system mode, CI checks the install and that the service starts.
 
 **Galaxy:** `artis3n.tailscale` (151 stars, maintained) was checked in
 December 2026 and not adopted. It installs only from the apt repository
@@ -537,10 +536,10 @@ comes back, these are the recommendations:
   `claude_code` before `t3code`, so each keeps its own tag.
 - **`orca_service` defaults to false,** like `t3code_service`; coder-1
   turns both on in `host_vars`. The dev container and hp get the CLIs only.
-- **`DOCKER_HOST` moved** out of the shell role's `00-common.sh` into the
-  `docker` role's `shell.d/docker.sh`. `00-common.sh` set it to rootless
-  Docker's socket unconditionally, and since it loads first,
-  `podman-docker.sh` never replaced it on coder-1.
+- **`DOCKER_HOST` left** the shell role's `00-common.sh`. It set it to
+  rootless Docker's socket unconditionally, and since it loads first,
+  `podman-docker.sh` never replaced it on coder-1. Only `podman_docker`
+  sets it now.
 - **ssh_config:** the tmux `RemoteCommand` is a separate `<host>-tmux`
   entry. In the old template, `Match exec` ended the `Host` block, so every
   later host got the `RemoteCommand`, which breaks `ssh host cmd` (and
@@ -553,9 +552,10 @@ comes back, these are the recommendations:
   role if it's still wanted), `package-bws-skill.yml` (its target,
   `03-argocd-kubernetes/.claude/skills`, no longer exists), and
   `group_vars/all`'s unused `current_username`.
-- **Not in a playbook yet:** `tailscale` (as decided) and `docker`. The old
-  docker playbook ran on every host; which hosts need rootless Docker with
-  NVIDIA is an open question below.
+- **Not in a playbook yet:** `tailscale` (as decided).
+- **Left out for now:** the `docker` role (rootless Docker; the old docker
+  playbook ran on every host) and Tailscale's system mode. Both were built,
+  then dropped before merging, to come back later: see Open questions.
 - **No Molecule scenario:** `macos_settings` (macOS only) and
   `argocd_bootstrap` (needs a cluster). Both rely on `--check`.
 
@@ -604,8 +604,12 @@ comes back, these are the recommendations:
 
 ## Open questions
 
-- **Rootless Docker:** which hosts get the `docker` role (hp?), and do they
-  all have NVIDIA GPUs (`docker_nvidia`)?
+- **Rootless Docker (left out for now):** which hosts need a `docker` role
+  (hp?), and do they all have NVIDIA GPUs?
+- **Tailscale system mode (left out for now):** the root daemon with a tun
+  device, for a subnet router or exit node. Its Molecule scenario needs the
+  apt repository set up without gpg or python3-debian (a plain `.sources`
+  file works).
 
 - **Tailscale per host** (before adding the role to any playbook): which
   hosts join, which mode each uses, and which

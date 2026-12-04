@@ -4,9 +4,7 @@ argument_specs:
     short_description: Install Tailscale and run tailscaled, ready to join the tailnet
     options:
       tailscale_version: {type: str, description: Release to install.}
-      tailscale_sha256: {type: dict, description: sha256 of the static release per <system>_<architecture> (userspace mode).}
-      tailscale_mode: {type: str, choices: [userspace, system], description: Userspace (no sudo) or system (root daemon with a tun device).}
+      tailscale_sha256: {type: dict, description: sha256 of the static release per <system>_<architecture>.}
       tailscale_authkey: {type: str, no_log: true, description: Auth key to log in with; empty to log in by hand.}
       tailscale_up_args: {type: list, elements: str, description: Flags for tailscale up and tailscale set.}
-      tailscale_advertise_routes: {type: list, elements: str, description: Subnets to route (system mode).}
       tailscale_privacy_env: {type: dict, description: tailscaled's environment; turns log uploads off.}

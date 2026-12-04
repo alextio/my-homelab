@@ -42,8 +42,7 @@ Each recipe is a plain `ansible-playbook playbooks/<playbook>.yml --limit
 | `nodejs` | nvm, Node.js and global npm packages |
 | `pi`, `claude_code` | Coding agents |
 | `t3code`, `orca` | Agent servers, optionally as systemd user services |
-| `tailscale` | Tailscale, userspace or system mode (not in a playbook yet) |
-| `docker` | Rootless Docker for the user (not in a playbook yet) |
+| `tailscale` | Tailscale as a user service, userspace networking (not in a playbook yet) |
 | `podman_docker` | Rootless Podman as a Docker drop-in |
 | `shell`, `git_config`, `ssh_config`, `vscode_settings`, `macos_settings` | Config files |
 | `argocd_bootstrap` | Argo CD on a fresh cluster |

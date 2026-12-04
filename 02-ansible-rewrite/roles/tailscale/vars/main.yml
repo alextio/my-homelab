@@ -3,18 +3,11 @@
 tailscale_target: "{{ ansible_facts['system'] | lower }}_{{ ansible_facts['architecture'] }}"
 tailscale_asset: "{{ {'linux_x86_64': 'amd64', 'linux_aarch64': 'arm64'}[tailscale_target] }}"
 tailscale_url: https://pkgs.tailscale.com/stable/tailscale_{{ tailscale_version }}_{{ tailscale_asset }}.tgz
-# Userspace mode
 tailscale_dest: "{{ ansible_facts['env']['HOME'] }}/.local/opt/tailscale/{{ tailscale_version }}/tailscale_{{ tailscale_version }}_{{ tailscale_asset }}"
 tailscale_state_dir: "{{ ansible_facts['env']['HOME'] }}/.local/share/tailscale"
 tailscale_socket: "{{ tailscale_state_dir }}/tailscaled.sock"
-# The CLI for either mode; in system mode it talks to the root daemon's socket.
-tailscale_cli: >-
-  {{ [tailscale_dest ~ '/tailscale', '--socket=' ~ tailscale_socket]
-     if tailscale_mode == 'userspace' else ['tailscale'] }}
-tailscale_set_args: >-
-  {{ tailscale_up_args
-     + (['--advertise-routes=' ~ tailscale_advertise_routes | join(',')] if tailscale_advertise_routes else []) }}
+# The CLI, pointed at the user daemon's socket.
+tailscale_cli: ["{{ tailscale_dest }}/tailscale", "--socket={{ tailscale_socket }}"]
+tailscale_set_args: "{{ tailscale_up_args }}"
 # Remembers the flags last applied, so `tailscale set` runs only on a change.
-tailscale_applied_file: >-
-  {{ tailscale_state_dir ~ '/ansible-set-args' if tailscale_mode == 'userspace'
-     else '/var/lib/tailscale/ansible-set-args' }}
+tailscale_applied_file: "{{ tailscale_state_dir }}/ansible-set-args"

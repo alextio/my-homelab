@@ -1,4 +1,0 @@
----
-# System mode: the apt package and the root tailscaled.service.
-scenario:
-  name: system
