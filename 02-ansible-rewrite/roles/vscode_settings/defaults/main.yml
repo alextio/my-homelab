@@ -1,0 +1,8 @@
+---
+# VS Code's user settings folder.
+vscode_settings_dir: >-
+  {{ ansible_facts['env']['HOME'] ~ ('/Library/Application Support/Code/User'
+     if ansible_facts['system'] == 'Darwin' else '/.config/Code/User') }}
+# VS Code's own telemetry is a setting (telemetry.telemetryLevel) in
+# files/settings.json; this role installs no tool.
+vscode_settings_privacy_env: {}

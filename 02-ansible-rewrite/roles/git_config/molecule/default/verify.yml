@@ -1,0 +1,18 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  become_user: tester
+  gather_facts: false
+  tasks:
+    # As the user logs in: the PATH rule.
+    - name: Check the commands are on PATH in an interactive shell
+      ansible.builtin.command: bash -ic 'command -v git'
+      changed_when: false
+
+    - name: Check git reads the config
+      community.general.git_config_info:
+        name: user.name
+        scope: global
+      register: git_config_verify
+      failed_when: git_config_verify.config_value != 'Molecule'

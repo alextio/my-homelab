@@ -1,0 +1,7 @@
+---
+argument_specs:
+  main:
+    short_description: Write VS Code's user settings and keybindings
+    options:
+      vscode_settings_dir: {type: str, description: VS Code's user settings folder.}
+      vscode_settings_privacy_env: {type: dict, description: Empty; nothing installed.}

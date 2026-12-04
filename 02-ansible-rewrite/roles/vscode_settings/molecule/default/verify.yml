@@ -1,0 +1,13 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  become_user: tester
+  gather_facts: false
+  tasks:
+
+    - name: Check the settings are in place
+      ansible.builtin.stat:
+        path: .config/Code/User/settings.json
+      register: vscode_settings_verify
+      failed_when: not vscode_settings_verify.stat.exists

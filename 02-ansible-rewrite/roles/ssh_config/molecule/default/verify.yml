@@ -1,0 +1,13 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  become_user: tester
+  gather_facts: false
+  tasks:
+
+    - name: Check ssh reads the config
+      ansible.builtin.command: ssh -G codeberg
+      register: ssh_config_verify
+      changed_when: false
+      failed_when: "'hostname codeberg.org' not in ssh_config_verify.stdout"

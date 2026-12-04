@@ -1,0 +1,35 @@
+# Managed by Ansible (roles/git_config).
+[user]
+	name = {{ git_config_name }}
+	email = {{ git_config_email }}
+
+[core]
+	editor = {{ git_config_editor }}
+	autocrlf = input
+	excludesfile = ~/.gitignore_global
+{% if git_config_hooks_path %}
+	hooksPath = {{ git_config_hooks_path }}
+{% endif %}
+
+[init]
+	defaultBranch = {{ git_config_default_branch }}
+
+[pull]
+	rebase = {{ git_config_pull_rebase | string | lower }}
+
+[push]
+	autoSetupRemote = true
+
+[credential]
+	helper = {{ git_config_credential_helper }}
+
+[credential "https://{{ git_config_gitlab_host }}/"]
+	username = oauth2
+
+[color]
+	ui = auto
+
+[alias]
+{% for alias, command in git_config_aliases.items() %}
+	{{ alias }} = {{ command }}
+{% endfor %}

@@ -1,0 +1,17 @@
+# Managed by Ansible (roles/shell). Shared by bash and zsh: keep it POSIX
+# (no shopt or setopt, no prompt escapes).
+
+# PATH. ~/.local/bin is where every role puts its commands.
+export PATH="$HOME/homebrew/bin:$PATH"
+export PATH="$HOME/bin:$HOME/.local/scripts:$HOME/.local/bin:$PATH"
+{% if ansible_facts['system'] == 'Linux' %}
+
+export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+
+# A fixed path for the agent socket, so tmux sessions find it.
+{% if ansible_facts['distribution'] == 'Ubuntu' %}
+export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/openssh_agent"
+{% else %}
+export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/ssh-agent.socket"
+{% endif %}
+{% endif %}

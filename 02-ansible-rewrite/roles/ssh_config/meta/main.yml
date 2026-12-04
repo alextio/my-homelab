@@ -1,0 +1,15 @@
+---
+galaxy_info:
+  author: homelab
+  description: Write ~/.ssh/config from the inventory
+  license: proprietary
+  min_ansible_version: "2.17"
+  platforms:
+    - name: Debian
+      versions: [trixie]
+    - name: Ubuntu
+      versions: [noble]
+    - name: MacOSX
+      versions: [all]
+  galaxy_tags: [ssh]
+dependencies: []

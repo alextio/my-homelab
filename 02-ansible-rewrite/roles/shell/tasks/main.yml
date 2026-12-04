@@ -1,0 +1,45 @@
+---
+# backup: the rc files may have hand edits worth keeping.
+- name: Write the bash rc files
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "{{ ansible_facts['env']['HOME'] }}/.{{ item }}"
+    mode: "0644"
+    backup: true
+  loop: [bashrc, bash_profile]
+  when: ansible_facts['system'] != 'Darwin'
+
+- name: Write .zshrc
+  ansible.builtin.template:
+    src: zshrc.j2
+    dest: "{{ ansible_facts['env']['HOME'] }}/.zshrc"
+    mode: "0644"
+    backup: true
+  when: ansible_facts['system'] == 'Darwin'
+
+- name: Create ~/.config/shell.d
+  ansible.builtin.file:
+    path: "{{ ansible_facts['env']['HOME'] }}/.config/shell.d"
+    state: directory
+    mode: "0755"
+
+# Shared by bash and zsh; loaded in file name order.
+- name: Write the shared shell snippets
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "{{ ansible_facts['env']['HOME'] }}/.config/shell.d/{{ item }}"
+    mode: "0644"
+  loop: [00-common.sh, 10-aliases.sh]
+
+- name: Create the scripts folder
+  ansible.builtin.file:
+    path: "{{ shell_scripts_dir }}"
+    state: directory
+    mode: "0755"
+
+- name: Install the helper scripts
+  ansible.builtin.copy:
+    src: "{{ item }}"
+    dest: "{{ shell_scripts_dir }}/{{ item | basename }}"
+    mode: "0755"
+  with_fileglob: "files/*.sh"
