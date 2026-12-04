@@ -1,0 +1,7 @@
+---
+- name: Converge
+  hosts: all
+  become: true
+  become_user: tester
+  roles:
+    - role: ansible_lint

@@ -1,0 +1,19 @@
+---
+# A uv tool: its own virtual environment under ~/.local/share/uv/tools, with
+# its commands linked into ~/.local/bin.
+- name: List the installed uv tools
+  ansible.builtin.command: "{{ pre_commit_uv }} tool list --show-with"
+  register: pre_commit_uv_tools
+  changed_when: false
+  # In a dry run on a fresh host, uv isn't installed yet.
+  failed_when: false
+  check_mode: false
+
+- name: Install pre-commit
+  ansible.builtin.command:
+    argv: >-
+      {{ [pre_commit_uv, 'tool', 'install', '--force', 'pre-commit==' ~ pre_commit_version]
+         + (['--with'] | product(pre_commit_with) | flatten) }}
+  environment: "{{ pre_commit_privacy_env }}"
+  when: pre_commit_listed not in pre_commit_uv_tools.stdout_lines
+  changed_when: true

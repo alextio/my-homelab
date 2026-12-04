@@ -1,0 +1,9 @@
+---
+- name: Converge
+  hosts: all
+  become: true
+  become_user: tester
+  roles:
+    - role: nodejs
+      vars:
+        nodejs_npm_packages: [cowsay]

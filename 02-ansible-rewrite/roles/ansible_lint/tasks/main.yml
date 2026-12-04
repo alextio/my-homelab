@@ -1,0 +1,20 @@
+---
+# A uv tool: its own virtual environment under ~/.local/share/uv/tools, with
+# its commands linked into ~/.local/bin.
+- name: List the installed uv tools
+  ansible.builtin.command: "{{ ansible_lint_uv }} tool list --show-with"
+  register: ansible_lint_uv_tools
+  changed_when: false
+  # In a dry run on a fresh host, uv isn't installed yet.
+  failed_when: false
+  check_mode: false
+
+- name: Install ansible-lint
+  ansible.builtin.command:
+    argv: >-
+      {{ [ansible_lint_uv, 'tool', 'install', '--force', 'ansible-lint==' ~ ansible_lint_version]
+         + (['--python', ansible_lint_python] if ansible_lint_python | default('') | length > 0 else [])
+         + (['--with'] | product(ansible_lint_with) | flatten) }}
+  environment: "{{ ansible_lint_privacy_env }}"
+  when: ansible_lint_listed not in ansible_lint_uv_tools.stdout_lines
+  changed_when: true

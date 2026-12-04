@@ -1,0 +1,11 @@
+---
+claude_code_npm_package: "@anthropic-ai/claude-code"
+# Non-interactive shells skip the rc files, so load nvm explicitly.
+claude_code_nvm: export NVM_DIR="$HOME/.nvm"; . "$NVM_DIR/nvm.sh";
+claude_code_settings: "{{ ansible_facts['env']['HOME'] }}/.claude/settings.json"
+# Settings env this role owns: the privacy switches, plus no auto-updates
+# for a pinned npm release (it would update itself to a native release,
+# which crashes there).
+claude_code_settings_env: >-
+  {{ claude_code_privacy_env
+     | combine({'DISABLE_AUTOUPDATER': '1'} if claude_code_npm_version | length > 0 else {}) }}

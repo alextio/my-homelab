@@ -1,0 +1,7 @@
+---
+# Derived values; edit defaults/main.yml instead.
+molecule_uv: "{{ ansible_facts['env']['HOME'] }}/.local/bin/uv"
+# How `uv tool list --show-with` prints this tool once it's installed.
+molecule_listed: >-
+  molecule v{{ molecule_version }}{{ (' [with: ' ~ (molecule_with | map('regex_replace', '[\\[<>=!~;].*$', '') | join(', ')) ~ ']')
+  if molecule_with | length > 0 else '' }}

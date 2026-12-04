@@ -1,0 +1,11 @@
+# Managed by Ansible (roles/bws). Exports BWS_ACCESS_TOKEN for the bws CLI.
+{% if ansible_facts['system'] == 'Darwin' %}
+BWS_ACCESS_TOKEN="$(security find-generic-password -a "$USER" -s {{ bws_keychain_service }} -w 2>/dev/null)"
+{% else %}
+BWS_ACCESS_TOKEN="$(cat {{ bws_token_file | quote }} 2>/dev/null)"
+{% endif %}
+if [ -n "$BWS_ACCESS_TOKEN" ]; then
+  export BWS_ACCESS_TOKEN
+else
+  unset BWS_ACCESS_TOKEN
+fi

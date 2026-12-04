@@ -1,0 +1,14 @@
+---
+argument_specs:
+  main:
+    short_description: Install Claude Code and the global CLAUDE.md
+    options:
+      claude_code_npm_version:
+        type: str
+        description: Empty for the native installer; a version for a pinned npm release.
+      claude_code_installer_url:
+        type: str
+        description: Anthropic's install script.
+      claude_code_privacy_env:
+        type: dict
+        description: Telemetry switches for settings.json's env. Empty keeps telemetry on.

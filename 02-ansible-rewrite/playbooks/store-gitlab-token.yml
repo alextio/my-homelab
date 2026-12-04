@@ -1,0 +1,33 @@
+---
+# Procedure: check a GitLab access token and store it in git's credential
+# helper (roles/git_config sets the helper and the oauth2 user).
+#   just run store-gitlab-token macbook
+- name: Store a GitLab access token
+  hosts: all
+  gather_facts: false
+  vars_prompt:
+    - name: gitlab_token
+      prompt: GitLab HTTPS access token
+      private: true
+  vars_files:
+    - ../roles/git_config/defaults/main.yml
+  tasks:
+    - name: Check the token with GitLab
+      ansible.builtin.uri:
+        url: https://{{ git_config_gitlab_host }}/api/v4/personal_access_tokens/self
+        headers:
+          PRIVATE-TOKEN: "{{ gitlab_token }}"
+        status_code: 200
+      no_log: true
+
+    # stdin keeps the token out of the process list.
+    - name: Store the token in git's credential helper  # noqa: command-instead-of-module
+      ansible.builtin.command:
+        cmd: git credential approve
+        stdin: |
+          protocol=https
+          host={{ git_config_gitlab_host }}
+          username=oauth2
+          password={{ gitlab_token }}
+      no_log: true
+      changed_when: true

@@ -1,0 +1,11 @@
+---
+argument_specs:
+  main:
+    short_description: Install a uv-managed Python as python3
+    options:
+      python_version:
+        type: str
+        description: Python version for uv python install.
+      python_privacy_env:
+        type: dict
+        description: Empty; Python has no telemetry.

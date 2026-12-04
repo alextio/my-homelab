@@ -1,0 +1,41 @@
+---
+# Log in by hand afterwards: run `pi`, then /login.
+- name: Read the Node.js version
+  ansible.builtin.shell:
+    cmd: "{{ pi_nvm }} node --version"
+    executable: /bin/bash
+  register: pi_node
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Require a new enough Node.js, at least {{ pi_node_min_version }}
+  ansible.builtin.assert:
+    that:
+      - pi_node.rc == 0
+      - pi_node.stdout | trim | regex_replace('^v', '') is version(pi_node_min_version, '>=')
+    fail_msg: >-
+      Pi needs Node.js {{ pi_node_min_version }} or newer from nvm (found:
+      {{ pi_node.stdout | default('none', true) | trim }}). Check nodejs_default_version.
+    quiet: true
+  # On a fresh host the nodejs role installs nothing during a dry run.
+  when: not ansible_check_mode
+
+- name: Read the installed pi version
+  ansible.builtin.shell:
+    cmd: "{{ pi_nvm }} npm ls -g --depth=0 --json {{ pi_package }}"
+    executable: /bin/bash
+  register: pi_installed
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Install pi
+  ansible.builtin.shell:
+    cmd: "{{ pi_nvm }} npm install -g --ignore-scripts {{ pi_package }}@{{ pi_version }}"
+    executable: /bin/bash
+  environment: "{{ pi_privacy_env }}"
+  when: >-
+    pi_installed.rc != 0 or
+    ((pi_installed.stdout | from_json).dependencies | default({}))[pi_package].version | default('') != pi_version
+  changed_when: true

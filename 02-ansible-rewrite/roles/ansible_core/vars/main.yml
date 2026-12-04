@@ -1,0 +1,9 @@
+---
+# Derived values; edit defaults/main.yml instead.
+ansible_core_uv: "{{ ansible_facts['env']['HOME'] }}/.local/bin/uv"
+# How `uv tool list --show-with` prints this tool once it's installed.
+ansible_core_listed: >-
+  ansible-core v{{ ansible_core_version }}{{ (' [with: ' ~ (ansible_core_with | map('regex_replace', '[\\[<>=!~;].*$', '') | join(', ')) ~ ']')
+  if ansible_core_with | length > 0 else '' }}
+ansible_core_commands: [ansible, ansible-config, ansible-console, ansible-doc, ansible-galaxy,
+                        ansible-inventory, ansible-playbook, ansible-pull, ansible-vault]
