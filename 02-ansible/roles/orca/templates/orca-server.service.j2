@@ -1,0 +1,19 @@
+# Managed by Ansible (roles/orca).
+# --supervise restarts the server itself; after repeated failures it exits 0,
+# so systemd only restarts it after a crash of the supervisor.
+# --no-pairing: no pairing link in the journal at every start; pair with
+#   orca-ide pair --mobile --address {{ orca_pairing_address }}
+[Unit]
+Description=Orca server (orca-ide serve)
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory={{ orca_working_dir }}
+Environment="PATH={{ (orca_service_path_dirs + ['/usr/local/sbin', '/usr/local/bin', '/usr/sbin', '/usr/bin', '/sbin', '/bin']) | join(':') }}"
+ExecStart={{ orca_bin }} serve --supervise --bind {{ orca_bind }} --port {{ orca_port }} --pairing-address {{ orca_pairing_address }} --no-pairing
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=default.target

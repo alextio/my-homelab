@@ -1,0 +1,8 @@
+#!/bin/sh
+# Managed by Ansible (roles/orca).
+# Telemetry off for every Orca run here; orcad checks these before its
+# stored opt-in, so they win over the Settings > Privacy toggle.
+DO_NOT_TRACK=1
+ORCA_TELEMETRY_DISABLED=1
+export DO_NOT_TRACK ORCA_TELEMETRY_DISABLED
+exec "{{ orca_dest }}/bin/orca-ide" "$@"

@@ -1,0 +1,7 @@
+---
+orca_arch: "{{ {'x86_64': 'x64', 'aarch64': 'arm64'}[ansible_facts['architecture']] }}"
+orca_url: >-
+  https://github.com/stablyai/orca/releases/download/v{{ orca_version }}/orca-server-linux-{{ orca_arch }}.tar.gz
+orca_share: "{{ ansible_facts['env']['HOME'] }}/.local/share/orca-server"
+orca_dest: "{{ orca_share }}/{{ orca_version }}"
+orca_bin: "{{ ansible_facts['env']['HOME'] }}/.local/bin/orca-ide"
