@@ -1,0 +1,94 @@
+---
+# Installs the Orca server (https://github.com/stablyai/orca) into
+# ~/.local/share/orca-server/<version>, pinned and checksum-verified, with a
+# ~/.local/bin/orca-ide wrapper that turns telemetry off. With orca_service, it
+# then runs the server as a systemd user service (service.yml).
+- name: Require Linux
+  ansible.builtin.assert:
+    that: ansible_facts['system'] == 'Linux'
+    fail_msg: The Orca server release is Linux-only; on a Mac, the desktop app runs its own server.
+
+- name: Read the installed Orca version
+  ansible.builtin.slurp:
+    src: "{{ orca_dest }}/VERSION"
+  register: orca_version_file
+  failed_when: false
+  check_mode: false
+
+- name: Decide whether to install
+  ansible.builtin.set_fact:
+    orca_install: >-
+      {{ 'content' not in orca_version_file
+         or ('orca ' ~ orca_version) not in (orca_version_file.content | b64decode).splitlines() }}
+
+- name: Install the Orca server
+  when: orca_install | bool
+  notify: Restart orca server
+  block:
+    - name: Create the staging directory
+      ansible.builtin.file:
+        path: "{{ orca_share }}/.part/root"
+        state: directory
+        mode: "0755"
+
+    # Skipped in check mode: the staging directory isn't created there.
+    - name: Download the Orca server release
+      ansible.builtin.get_url:
+        url: "{{ orca_url }}"
+        dest: "{{ orca_share }}/.part/orca-server.tar.gz"
+        checksum: "sha256:{{ orca_sha256[orca_arch] }}"
+        mode: "0644"
+      when: not ansible_check_mode
+
+    - name: Unpack the release
+      ansible.builtin.unarchive:
+        src: "{{ orca_share }}/.part/orca-server.tar.gz"
+        dest: "{{ orca_share }}/.part/root"
+        remote_src: true
+        extra_opts: [--strip-components=1]
+      when: not ansible_check_mode
+
+    - name: Remove a partial install of this version
+      ansible.builtin.file:
+        path: "{{ orca_dest }}"
+        state: absent
+
+    - name: Move the release into place
+      ansible.builtin.command:
+        argv: [mv, "{{ orca_share }}/.part/root", "{{ orca_dest }}"]
+      changed_when: true
+      when: not ansible_check_mode
+
+  always:
+    - name: Remove the staging directory
+      ansible.builtin.file:
+        path: "{{ orca_share }}/.part"
+        state: absent
+
+# Always through the wrapper, never the versioned orca-ide directly.
+- name: Install the orca-ide wrapper
+  ansible.builtin.template:
+    src: orca-ide.j2
+    dest: "{{ orca_bin }}"
+    mode: "0755"
+    backup: true
+  notify: Restart orca server
+
+- name: Find older Orca versions
+  ansible.builtin.find:
+    paths: "{{ orca_share }}"
+    file_type: directory
+    excludes: ["{{ orca_version }}", .part]
+  register: orca_old_versions
+
+- name: Remove older Orca versions
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: absent
+  loop: "{{ orca_old_versions.files }}"
+  loop_control:
+    label: "{{ item.path }}"
+
+- name: Run the Orca server as a service
+  ansible.builtin.include_tasks: service.yml
+  when: orca_service | bool

@@ -1,0 +1,11 @@
+---
+# Installs the Orca server via roles/orca. Version, checksums and
+# service settings are in roles/orca/defaults/main.yml.
+- name: Orca Server Setup
+  hosts: "{{ target_hosts | default('localhost') }}"
+  gather_facts: true
+  gather_subset:
+    - min
+    - default_ipv4
+  roles:
+    - orca

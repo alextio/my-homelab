@@ -1,0 +1,37 @@
+---
+# Pinned Orca server release (https://github.com/stablyai/orca/releases): orcad,
+# its Node runtime and the orca-ide CLI, without the desktop app. To update,
+# bump orca_version and both digests from the release's orca-server-sha256sums.txt;
+# the service restarts on the new version.
+orca_version: "1.4.287"
+orca_sha256:
+  x64: "a3a0240109ff4d968b5916eb83ae33b7bac2922179357e68fcfe3556b6ab1e15"
+  arm64: "2c0c04b3137693d1f3c54b202b00f2b88e1fa8fb0d14eb7612323a5bd7a540fa"
+
+# Run `orca-ide serve` as the orca-server.service systemd user service, so it
+# keeps running after logout and starts at boot. Needs lingering
+# (`sudo loginctl enable-linger <user>`; the podman_docker role does this).
+orca_service: true
+
+# Interface the server listens on. 127.0.0.1 keeps it local (reach it over an
+# SSH forward). A LAN or Tailscale address makes it reachable by anything that
+# can reach that address; a pairing link is then the only lock, and a paired
+# phone can open terminals as this user.
+orca_bind: "127.0.0.1"
+orca_port: 6768
+# Address the phone dials, put into the pairing link.
+orca_pairing_address: "{{ orca_bind }}"
+# Terminals the phone opens start here.
+orca_working_dir: "{{ ansible_facts['env']['HOME'] }}"
+
+# Print a mobile pairing link and QR code after the service step. An unused
+# offer is reused, so reruns print the same one; -e orca_pair_rotate=true
+# replaces it. Whoever uses the link first can open terminals here. Skip with
+# -e orca_pair=false.
+orca_pair: true
+orca_pair_rotate: false
+
+# Directories put first on the service's PATH (and so on the PATH of terminals
+# and agents it starts); systemd starts it with only the system directories.
+orca_service_path_dirs:
+  - "{{ ansible_facts['env']['HOME'] }}/.local/bin"

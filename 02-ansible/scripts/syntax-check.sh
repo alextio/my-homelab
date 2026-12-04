@@ -5,6 +5,10 @@
 # Without .vault_pass (CI), a dummy password stands in: encrypted vars just
 # stay opaque, which is enough for a syntax check.
 set -euo pipefail
+# Git sets these for hooks (GIT_DIR in a linked worktree); left set, the
+# git clone ansible-galaxy makes for a git-sourced collection checks out
+# the version in this repo instead, and fails.
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
 cd "$(dirname "$0")/.."
 
 export ANSIBLE_ROLES_PATH=${ANSIBLE_ROLES_PATH:-roles:.ansible/roles}

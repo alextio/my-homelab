@@ -20,3 +20,9 @@ t3_providers:
 # that's plain JavaScript, so it's pinned from npm, without auto-updates and
 # without seven months of fixes. Remove this on new hardware.
 claude_code_npm_version: "2.1.112"
+
+# roles/orca: listen on the LAN address, so the phone reaches it at
+# home and over Tailscale (through the subnet router). As with t3, anyone on
+# the LAN can reach port 6768; pairing is the only lock, and a paired phone
+# can open terminals as `user` (who has sudo).
+orca_bind: "{{ ansible_host }}"
