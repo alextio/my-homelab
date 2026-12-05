@@ -1,0 +1,26 @@
+name: pr-body
+
+# Every PR names its issue (Closes #N, Part of #N, or "No issue: <why>"),
+# so the roadmap in GitHub issues stays current. Runs on every PR (no path
+# filter), so it can be a required check.
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+
+jobs:
+  pr-body:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: ci
+      # The body goes through env, not ${{ }} in the script, so it can't
+      # inject shell.
+      - env:
+          BODY: ${{ github.event.pull_request.body }}
+        run: |
+          printf '%s\n' "$BODY" > "$RUNNER_TEMP/body"
+          ci/check-pr-body.sh "$RUNNER_TEMP/body"

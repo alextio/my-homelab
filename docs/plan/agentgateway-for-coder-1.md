@@ -1,8 +1,8 @@
 # No API tokens on coder-1
 
+Issue: #32
 Status: idea
-Depends on: agentgateway proxy running again (new hardware); see
-[README.md](README.md#later).
+Depends on: agentgateway proxy running again (new hardware), #31.
 
 ## Why
 

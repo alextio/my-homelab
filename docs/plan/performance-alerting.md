@@ -1,5 +1,6 @@
 # Performance alerting
 
+Issue: #20
 Status: planned
 
 ## Why

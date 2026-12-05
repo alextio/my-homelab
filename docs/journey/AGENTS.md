@@ -38,7 +38,9 @@ is the worked example.
    changes, live AdGuard rewrites).
 7. **`## Still to do`**: open follow-ups, TODOs left in the code (with file
    path), and known breakage found along the way, even if it predates the
-   work.
+   work. Open an issue for each (see [../plan/AGENTS.md](../plan/AGENTS.md))
+   and link it in the bullet (`#N`); `ci/check-journey-todo.sh`
+   (pre-commit) fails a bullet without one.
 
 ## Rules
 
