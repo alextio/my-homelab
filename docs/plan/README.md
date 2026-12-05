@@ -5,6 +5,11 @@ Finished work moves to [docs/journey/](../journey/).
 
 ## Now
 
+- **Performance alerts.** Turn on Alertmanager with a notification
+  receiver, then alert on performance spikes (CPU pressure, steal time,
+  throttling, disk latency, Traefik p99) on top of the chart's default
+  rules, so problems reach the phone instead of waiting in Grafana.
+  Design: [performance-alerting.md](performance-alerting.md).
 - **Finish coder-1 setup.** Install the homelab CA and the remaining default
   tools (Python with uv, Go, Rust, Chromium with Playwright). T3 Code,
   Node, pi and Claude Code are done.
@@ -18,10 +23,14 @@ Finished work moves to [docs/journey/](../journey/).
 
 ## Next
 
+- **Performance tools on the k3s nodes.** An Ansible playbook that
+  installs `sysstat`, `linux-tools` (`perf`), `bpfcc-tools` and
+  `bpftrace`, so ad hoc profiling (the 60-second checklist, flame graphs,
+  `runqlat`, `biolatency`) works on any node without manual setup.
 - **Certificate expiry alert.** Alert on
   `certmanager_certificate_expiration_timestamp_seconds`, so a dead webhook
   or a rotated token shows up before every certificate expires on the same
-  day.
+  day. Needs Alertmanager (Performance alerts).
   from: [Let's Encrypt via DuckDNS](../journey/20261120-lets-encrypt-via-duckdns.md)
 - **Move Dex off `dex.lan`.** Then remove `homelab-root-ca` from client
   devices. Keep the CA for in-cluster use (bitwarden-sdk-server).
@@ -37,6 +46,17 @@ Finished work moves to [docs/journey/](../journey/).
 
 ## Later
 
+- **Continuous profiling.** Grafana Pyroscope with the Alloy eBPF
+  profiler (or Parca), so every pod has flame graphs in Grafana. Its
+  agent is a privileged DaemonSet (root on every node): pin the image and
+  give it its own namespace, and put the UI behind oauth2-proxy and a
+  NetworkPolicy. Waits on Performance alerts and the node tools.
+- **Load tests and performance exercises.** Use k6 against a non-critical
+  service and watch p99 latency. Practise finding problems: a low CPU
+  limit causing throttling, `stress-ng` on the Proxmox host raising steal
+  time in the VMs, `fio` on `local-path`. Write each one up in
+  `docs/journey/`. Keep runs short: one host also serves the LAN's DNS
+  (AdGuard). Waits on Performance alerts.
 - **No API tokens on coder-1.** Point Claude Code and pi at agentgateway
   instead. Waits on the agentgateway proxy, which waits on new hardware.
   Design: [agentgateway-for-coder-1.md](agentgateway-for-coder-1.md).
