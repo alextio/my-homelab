@@ -15,6 +15,7 @@ just run dev_servers coder-1 pnpm    # apply one role (its tag) to one host
 just run workstations                # on the Mac, for the Mac
 just local-check just,pnpm           # dry run of roles on this machine
 just local just,pnpm                 # apply roles (folder names) here
+just local just coder-1,hp           # the same roles on other hosts
 ```
 
 Each recipe is a plain `ansible-playbook playbooks/<playbook>.yml --limit
@@ -29,7 +30,7 @@ Each recipe is a plain `ansible-playbook playbooks/<playbook>.yml --limit
 | `podman_docker.yml` | coder-1 | Rootless Podman as a Docker drop-in (sudo) |
 | `k3s_cluster.yml` | k3s servers and agents | k3s, the Bitwarden token Secret, Argo CD on a fresh cluster (sudo) |
 | `dns.yml` | adguard-1 | AdGuard Home (sudo) |
-| `localhost.yml` | the machine running Ansible | The roles named in `roles_to_run` (`just local just,pnpm`); not in `site.yml` |
+| `localhost.yml` | the machine running Ansible, or `target_hosts` | The roles named in `roles_to_run` (`just local just,pnpm [hosts]`); not in `site.yml` |
 | `site.yml` | everything | The playbooks above in turn |
 | `store-bws-token.yml` | one host | Stores a bws access token (keychain or a 0600 file) |
 | `store-gitlab-token.yml` | one host | Stores a GitLab token in git's credential helper |
