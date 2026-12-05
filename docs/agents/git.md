@@ -58,15 +58,15 @@ Never rely on git's defaults or the current state (upstream, `push.default`, the
 
 ## Branches
 
-- **Never push to `main`.** Work on a branch. Branch protection on `main` (admins included) refuses the push anyway.
+`main` is protected by the ruleset and merge settings in [.github/settings/](../../.github/settings/): changes only through a PR, squash-merge only, the squash commit takes the PR title and body, and `pr-title`, `pr-body` and `gitleaks` must pass.
+
 - **Branch every PR off `main`.** Don't open a PR whose base is another PR's branch. PRs are squash-merged, so the other PR's commits never reach `main`, and the stacked PR then conflicts with the squashed copy wherever both touch the same lines. If new work depends on an unmerged PR, add it to that PR, or wait for it to merge and branch off the new `main`.
 
 ## Pull requests
 
 - **Open the PR yourself** once the change is done; you don't need to be asked.
 - **Never merge a PR.** The user merges. In `03-argocd-kubernetes`, merging deploys (Argo CD syncs `main`), so merging is the user's go/no-go. `.claude/settings.json` denies `gh pr merge`. That is a guardrail, not a boundary: the `gh` token can still merge through `gh api`, so don't look for a way around it.
-- PRs are squash-merged and the branch is deleted on merge. The squash commit takes the PR title, so the PR title follows the commit format above. The `pr-title` workflow checks it with the same script as the commit-msg hook.
-- **Hooks run on commit and on push.** Fast checks run on every commit. The slow ones run on `git push`, only when the push changes their directory: for 02, ansible-lint and the playbook syntax check; for 03, the render, kubeconform and repo rules. These are the same checks CI runs. No CI check is required on `main`, so the pre-push hook is the gate: don't skip it with `--no-verify`. To run the push checks without pushing, use `pre-commit run --hook-stage pre-push --all-files`. The dev container's `install-pre-commit.sh` installs the hooks. Outside it, run `pre-commit install` once. `.pre-commit-config.yaml` at the root holds the hooks for every directory, scoped with `files:`.
-- **Fill in `.github/pull_request_template.md`** (Issue, Why, What, Verified). The `pr-body` workflow fails a PR whose body has no `Closes #N`, `Part of #N` or `No issue: <why>` line. `gh pr create --body` doesn't use it, so copy its sections into the body. Its Verified comment says what to paste for each directory.
+- **Hooks run on commit and on push.** Fast checks run on every commit. The slow ones run on `git push`, only when the push changes their directory: for 02, ansible-lint and the playbook syntax check; for 03, the render, kubeconform and repo rules. These are the same checks CI runs. The 02 and 03 checks aren't required on `main`, so for them the pre-push hook is the gate: don't skip it with `--no-verify`. To run the push checks without pushing, use `pre-commit run --hook-stage pre-push --all-files`. The dev container's `install-pre-commit.sh` installs the hooks. Outside it, run `pre-commit install` once. `.pre-commit-config.yaml` at the root holds the hooks for every directory, scoped with `files:`.
+- **Fill in `.github/pull_request_template.md`** (Issue, Why, What, Verified). The `pr-body` check fails a PR whose body has no `Closes #N`, `Part of #N` or `No issue: <why>` line. `gh pr create --body` doesn't use it, so copy its sections into the body. Its Verified comment says what to paste for each directory.
 - **Watch CI after opening a PR** (`.github/workflows/`; `ansible.yml` and `k8s.yml` only run when their directory changes), and fix failures before handing back. Don't hand back a PR with red checks without saying why.
 - **Don't apply or run against live infrastructure** (`tofu apply`, playbooks without `--check`) as part of a PR; that still needs explicit confirmation (see [01-opentofu/AGENTS.md](../../01-opentofu/AGENTS.md)).

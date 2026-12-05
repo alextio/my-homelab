@@ -29,7 +29,7 @@ gh api repos/alextio/my-homelab --jq '{allow_squash_merge,allow_merge_commit,all
 
 - no deletion, no force-push, linear history
 - changes only through a pull request, squash-merge only
-- required checks: `pr-title` and `gitleaks` (both run on every PR).
+- required checks: `pr-title`, `pr-body` and `gitleaks` (all run on every PR).
   `integration_id` 15368 is GitHub Actions, so only an Actions job can
   satisfy them. Don't add a path-filtered workflow (`ansible`, `k8s`)
   here: on a PR that doesn't touch its paths it never reports, and the

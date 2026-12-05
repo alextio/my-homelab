@@ -98,6 +98,6 @@ Report what you found and recommend one of these: use the role, wrap it with a f
 
 ## CI and pull requests
 
-`main` is protected: work on a branch and open a PR (see the root `AGENTS.md` for the full workflow). CI (`.github/workflows/ansible.yml` at the repo root) runs `--syntax-check` on every playbook, `ansible-lint` and a check that every `vault.yml` is encrypted; `gitleaks.yml` scans the whole repo. It has no LAN access and no vault password, so it never runs a play. Paste local `--check --diff` output into the PR body when a change affects hosts.
+CI (`.github/workflows/ansible.yml` at the repo root) runs `--syntax-check` on every playbook, `ansible-lint` and a check that every `vault.yml` is encrypted; `gitleaks.yml` scans the whole repo. It has no LAN access and no vault password, so it never runs a play. Paste local `--check --diff` output into the PR body when a change affects hosts.
 
 The pre-push hook runs ansible-lint and `scripts/syntax-check.sh` (the same checks as CI) when a push changes `02-ansible/`; `pre-commit run --hook-stage pre-push --all-files` runs them without pushing. Existing lint violations are baselined in `.ansible-lint-ignore`; don't add new lines there to silence a new finding. Fix it instead, and delete a line when you fix the violation it covers.
