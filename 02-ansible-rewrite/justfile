@@ -13,6 +13,14 @@ run playbook host="all" tags="all" *args:
 check playbook host="all" tags="all" *args:
     ansible-playbook playbooks/{{playbook}}.yml --limit {{host}} --tags {{tags}} --check --diff {{args}}
 
+# Run roles by folder name, here or on hosts: just install just,pnpm [coder-1,hp]
+install roles hosts="localhost" *args:
+    ansible-playbook playbooks/install.yml -e roles_to_run={{roles}} -e target_hosts={{hosts}} {{args}}
+
+# Dry run with diff: just install-check just,pnpm [coder-1,hp]
+install-check roles hosts="localhost" *args:
+    ansible-playbook playbooks/install.yml -e roles_to_run={{roles}} -e target_hosts={{hosts}} --check --diff {{args}}
+
 # List a playbook's tags: just tags dev_servers
 tags playbook:
     ansible-playbook playbooks/{{playbook}}.yml --list-tags
