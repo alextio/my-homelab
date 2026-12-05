@@ -24,7 +24,34 @@ env:
   ANSIBLE_FORCE_COLOR: "1"
 
 jobs:
+  # Whether this push changed 02-ansible-rewrite (Markdown aside) or this
+  # workflow. The paths filter above runs on every push to a PR that
+  # touches the directory at all, so the jobs below skip themselves when
+  # this push didn't. See ci/changed-since-push.sh.
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      run: ${{ steps.diff.outputs.run }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: diff
+        working-directory: .
+        env:
+          BEFORE: ${{ github.event.before }}
+          # On pull_request, github.sha is GitHub's temporary merge commit.
+          AFTER: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          run=$(ci/changed-since-push.sh \
+            02-ansible-rewrite/ \
+            ':(exclude,glob)02-ansible-rewrite/**/*.md' \
+            .github/workflows/ansible-rewrite.yml)
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+
   lint:
+    needs: changes
+    if: needs.changes.outputs.run == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -44,12 +71,16 @@ jobs:
       - run: scripts/syntax-check.sh
 
   vault:
+    needs: changes
+    if: needs.changes.outputs.run == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - run: scripts/check-vault-encrypted.sh
 
   scenarios:
+    needs: changes
+    if: needs.changes.outputs.run == 'true'
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.list.outputs.matrix }}
