@@ -1,0 +1,9 @@
+---
+# renovate: datasource=pypi depName=molecule
+molecule_version: "26.12.0"
+molecule_python: "3.13"
+# Extra packages installed into the same environment.
+molecule_with:
+  - "molecule-plugins[docker]"
+# Molecule sends no telemetry.
+molecule_privacy_env: {}

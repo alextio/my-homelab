@@ -1,0 +1,25 @@
+---
+argument_specs:
+  main:
+    short_description: Install nvm, Node.js and global npm packages
+    options:
+      nodejs_nvm_version:
+        type: str
+        description: nvm release.
+      nodejs_nvm_sha256:
+        type: dict
+        description: sha256 of nvm's install.sh, under the key any.
+      nodejs_versions:
+        type: list
+        elements: str
+        description: Node.js versions for nvm install.
+      nodejs_default_version:
+        type: str
+        description: nvm's default alias.
+      nodejs_npm_packages:
+        type: list
+        elements: str
+        description: Global npm packages.
+      nodejs_privacy_env:
+        type: dict
+        description: Empty; Node.js and npm have no telemetry.

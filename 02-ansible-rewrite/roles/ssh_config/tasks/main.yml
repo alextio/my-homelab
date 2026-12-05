@@ -1,0 +1,13 @@
+---
+- name: Create ~/.ssh
+  ansible.builtin.file:
+    path: "{{ ansible_facts['env']['HOME'] }}/.ssh"
+    state: directory
+    mode: "0700"
+
+- name: Write ~/.ssh/config
+  ansible.builtin.template:
+    src: ssh_config.j2
+    dest: "{{ ansible_facts['env']['HOME'] }}/.ssh/config"
+    mode: "0600"
+    backup: true

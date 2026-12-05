@@ -1,0 +1,15 @@
+---
+# A uv-managed Python. --default also links python, python3 and python3.X
+# into ~/.local/bin.
+- name: Install Python {{ python_version }}
+  ansible.builtin.command:
+    argv:
+      - "{{ ansible_facts['env']['HOME'] }}/.local/bin/uv"
+      - python
+      - install
+      - "{{ python_version }}"
+      - --default
+      - --preview-features
+      - python-install-default
+  register: python_install
+  changed_when: "'Installed' in python_install.stderr"

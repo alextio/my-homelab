@@ -1,0 +1,22 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  become_user: tester
+  gather_facts: false
+  tasks:
+    # As the user logs in: the PATH rule.
+    - name: Check the commands are on PATH in an interactive shell
+      ansible.builtin.command: bash -ic 'command -v orca-ide'
+      changed_when: false
+
+    - name: Check the Orca server is running
+      ansible.builtin.systemd_service:
+        name: orca-server.service
+        scope: user
+      register: orca_verify_unit
+      failed_when: orca_verify_unit.status.ActiveState != 'active'
+
+    - name: Check orca-ide runs with telemetry off
+      ansible.builtin.command: grep -qx ORCA_TELEMETRY_DISABLED=1 /home/tester/.local/bin/orca-ide
+      changed_when: false

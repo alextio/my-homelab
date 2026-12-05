@@ -1,0 +1,77 @@
+---
+- name: Read the Tailscale status
+  ansible.builtin.command:
+    argv: "{{ tailscale_cli + ['status', '--json'] }}"
+  register: tailscale_status
+  changed_when: false
+  # Exit code 1 while logged out; the JSON is still printed.
+  failed_when: tailscale_status.stdout is not search('BackendState')
+  retries: 5
+  delay: 2
+  until: tailscale_status.stdout is search('BackendState')
+
+- name: Remember the login state
+  ansible.builtin.set_fact:
+    tailscale_backend: "{{ (tailscale_status.stdout | from_json).BackendState }}"
+
+- name: Log in with the auth key
+  when: tailscale_backend == 'NeedsLogin' and tailscale_authkey | length > 0
+  block:
+    # A file keeps the key out of the process list.
+    - name: Write the auth key to a private file
+      ansible.builtin.copy:
+        content: "{{ tailscale_authkey }}"
+        dest: "{{ tailscale_applied_file | dirname }}/authkey"
+        mode: "0600"
+      no_log: true
+
+    - name: Log in to the tailnet
+      ansible.builtin.command:
+        argv: >-
+          {{ tailscale_cli + ['up', '--auth-key=file:' ~ (tailscale_applied_file | dirname) ~ '/authkey']
+             + tailscale_set_args }}
+      changed_when: true
+      no_log: true
+
+    - name: Remember the flags applied at login
+      ansible.builtin.copy:
+        content: "{{ tailscale_set_args | to_json }}\n"
+        dest: "{{ tailscale_applied_file }}"
+        mode: "0600"
+
+  always:
+    - name: Remove the auth key file
+      ansible.builtin.file:
+        path: "{{ tailscale_applied_file | dirname }}/authkey"
+        state: absent
+
+- name: Say how to log in by hand
+  ansible.builtin.debug:
+    msg: >-
+      Tailscale is running but not logged in. Log in with:
+      {{ (tailscale_cli + ['up'] + tailscale_set_args) | map('quote') | join(' ') }}
+  when: tailscale_backend == 'NeedsLogin' and tailscale_authkey | length == 0
+
+- name: Read the flags applied last time
+  ansible.builtin.slurp:
+    src: "{{ tailscale_applied_file }}"
+  register: tailscale_applied
+  failed_when: false
+  when: tailscale_backend == 'Running'
+
+# Never logs in again; only changes settings.
+- name: Apply changed settings
+  ansible.builtin.command:
+    argv: "{{ tailscale_cli + ['set'] + tailscale_set_args }}"
+  changed_when: true
+  when:
+    - tailscale_backend == 'Running'
+    - tailscale_set_args | length > 0
+    - (tailscale_applied.content | default('') | b64decode | trim) != (tailscale_set_args | to_json)
+
+- name: Remember the flags applied
+  ansible.builtin.copy:
+    content: "{{ tailscale_set_args | to_json }}\n"
+    dest: "{{ tailscale_applied_file }}"
+    mode: "0600"
+  when: tailscale_backend == 'Running'

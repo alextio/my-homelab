@@ -1,0 +1,14 @@
+---
+- name: Create VS Code's settings folder
+  ansible.builtin.file:
+    path: "{{ vscode_settings_dir }}"
+    state: directory
+    mode: "0755"
+
+- name: Write VS Code's settings and keybindings
+  ansible.builtin.copy:
+    src: "{{ item }}"
+    dest: "{{ vscode_settings_dir }}/{{ item }}"
+    mode: "0644"
+    backup: true
+  loop: [settings.json, keybindings.json]

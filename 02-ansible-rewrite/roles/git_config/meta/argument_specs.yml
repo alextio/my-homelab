@@ -1,0 +1,15 @@
+---
+argument_specs:
+  main:
+    short_description: Write the global .gitconfig
+    options:
+      git_config_user_name: {type: str, description: user.name; empty keeps the current one.}
+      git_config_user_email: {type: str, description: user.email; empty keeps the current one.}
+      git_config_editor: {type: str, description: core.editor.}
+      git_config_default_branch: {type: str, description: init.defaultBranch.}
+      git_config_pull_rebase: {type: bool, description: pull.rebase.}
+      git_config_credential_helper: {type: str, description: credential.helper.}
+      git_config_gitlab_host: {type: str, description: GitLab host whose HTTPS login uses oauth2.}
+      git_config_aliases: {type: dict, description: Git aliases.}
+      git_config_hooks_path: {type: str, description: core.hooksPath; empty leaves it unset.}
+      git_config_privacy_env: {type: dict, description: Empty; git has no telemetry.}

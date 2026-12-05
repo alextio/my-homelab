@@ -1,0 +1,18 @@
+---
+argument_specs:
+  main:
+    short_description: Install ansible-core as a uv tool
+    options:
+      ansible_core_version:
+        type: str
+        description: Release to install from PyPI.
+      ansible_core_python:
+        type: str
+        description: Python version for the tool's environment.
+      ansible_core_with:
+        type: list
+        elements: str
+        description: Extra packages for the same environment.
+      ansible_core_privacy_env:
+        type: dict
+        description: Environment for the install. Empty; the tool has no telemetry.

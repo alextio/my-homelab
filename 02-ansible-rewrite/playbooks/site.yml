@@ -1,0 +1,13 @@
+---
+# Everything: each group's playbook in turn. Run one group with
+# `just run <group>`, or limit this with --limit/--tags.
+- name: Workstations
+  ansible.builtin.import_playbook: workstations.yml
+- name: Dev servers
+  ansible.builtin.import_playbook: dev_servers.yml
+- name: Podman hosts
+  ansible.builtin.import_playbook: podman_docker.yml
+- name: The k3s cluster
+  ansible.builtin.import_playbook: k3s_cluster.yml
+- name: DNS
+  ansible.builtin.import_playbook: dns.yml

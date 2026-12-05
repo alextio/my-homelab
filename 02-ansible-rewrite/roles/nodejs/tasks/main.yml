@@ -1,0 +1,93 @@
+---
+- name: Read the installed nvm version
+  ansible.builtin.shell:
+    cmd: "{{ nodejs_nvm }} nvm --version"
+    executable: /bin/bash
+  register: nodejs_nvm_installed
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Install nvm {{ nodejs_nvm_version }}
+  when: nodejs_nvm_installed.stdout | trim != nodejs_nvm_version
+  block:
+    - name: Download nvm's install script
+      ansible.builtin.get_url:
+        url: "{{ nodejs_nvm_url }}"
+        dest: "{{ ansible_facts['env']['HOME'] }}/.nvm-install.sh"
+        checksum: "sha256:{{ nodejs_nvm_sha256.any }}"
+        mode: "0644"
+
+    - name: Run nvm's install script
+      ansible.builtin.command: bash "{{ ansible_facts['env']['HOME'] }}/.nvm-install.sh"
+      environment:
+        NVM_DIR: "{{ nodejs_nvm_dir }}"
+        # Don't edit .bashrc or .profile; nodejs.sh loads nvm.
+        PROFILE: /dev/null
+      changed_when: true
+
+  always:
+    - name: Remove nvm's install script
+      ansible.builtin.file:
+        path: "{{ ansible_facts['env']['HOME'] }}/.nvm-install.sh"
+        state: absent
+
+- name: Install Node.js versions
+  ansible.builtin.shell:
+    cmd: "{{ nodejs_nvm }} nvm install {{ item | quote }}"
+    executable: /bin/bash
+  loop: "{{ nodejs_versions }}"
+  register: nodejs_install
+  changed_when: "'is already installed' not in nodejs_install.stdout + nodejs_install.stderr"
+  # On a fresh host nvm isn't installed during a dry run.
+  when: not ansible_check_mode or nodejs_nvm_installed.rc == 0
+
+- name: Read nvm's default Node.js version
+  ansible.builtin.shell:
+    cmd: "{{ nodejs_nvm }} nvm alias default"
+    executable: /bin/bash
+  register: nodejs_alias
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Set nvm's default Node.js version
+  ansible.builtin.shell:
+    cmd: "{{ nodejs_nvm }} nvm alias default {{ nodejs_default_version | quote }}"
+    executable: /bin/bash
+  changed_when: true
+  when: not nodejs_alias.stdout.startswith('default -> ' ~ nodejs_default_version ~ ' ')
+
+- name: List the global npm packages
+  ansible.builtin.shell:
+    cmd: "{{ nodejs_nvm }} npm ls -g --depth=0 --json"
+    executable: /bin/bash
+  register: nodejs_npm_list
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Install global npm packages
+  ansible.builtin.shell:
+    cmd: "{{ nodejs_nvm }} npm install -g {{ item | quote }}"
+    executable: /bin/bash
+  loop: "{{ nodejs_npm_packages }}"
+  # The name without a version: @scope/name@1.2 -> @scope/name.
+  when: >-
+    nodejs_npm_list.rc != 0 or
+    (item | regex_replace('(.)@.*$', '\\1')) not in
+    ((nodejs_npm_list.stdout | from_json).dependencies | default({}))
+  changed_when: true
+
+- name: Create ~/.config/shell.d
+  ansible.builtin.file:
+    path: "{{ ansible_facts['env']['HOME'] }}/.config/shell.d"
+    state: directory
+    mode: "0755"
+
+# Puts node, npm and global packages on PATH (nvm's default version).
+- name: Load nvm in interactive shells
+  ansible.builtin.template:
+    src: nvm.sh.j2
+    dest: "{{ ansible_facts['env']['HOME'] }}/.config/shell.d/nvm.sh"
+    mode: "0644"

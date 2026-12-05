@@ -1,0 +1,6 @@
+---
+- name: Reload key remapping
+  ansible.builtin.shell: |
+    launchctl bootout gui/{{ ansible_facts['user_uid'] }}/com.local.KeyRemapping 2>/dev/null || true
+    launchctl bootstrap gui/{{ ansible_facts['user_uid'] }} "{{ ansible_facts['env']['HOME'] }}/Library/LaunchAgents/com.local.KeyRemapping.plist"
+  changed_when: true

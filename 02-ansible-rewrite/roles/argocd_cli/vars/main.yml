@@ -1,0 +1,6 @@
+---
+# Derived values; edit defaults/main.yml instead.
+argocd_cli_target: "{{ ansible_facts['system'] | lower }}_{{ ansible_facts['architecture'] }}"
+argocd_cli_asset: >-
+  {{ {'linux_x86_64': 'linux-amd64', 'linux_aarch64': 'linux-arm64', 'darwin_x86_64': 'darwin-amd64', 'darwin_arm64': 'darwin-arm64'}[argocd_cli_target] }}
+argocd_cli_url: https://github.com/argoproj/argo-cd/releases/download/v{{ argocd_cli_version }}/argocd-{{ argocd_cli_asset }}

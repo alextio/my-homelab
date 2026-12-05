@@ -1,0 +1,6 @@
+---
+# Derived values; edit defaults/main.yml instead.
+k9s_target: "{{ ansible_facts['system'] | lower }}_{{ ansible_facts['architecture'] }}"
+k9s_asset: >-
+  {{ {'linux_x86_64': 'Linux_amd64', 'linux_aarch64': 'Linux_arm64', 'darwin_x86_64': 'Darwin_amd64', 'darwin_arm64': 'Darwin_arm64'}[k9s_target] }}
+k9s_url: https://github.com/derailed/k9s/releases/download/v{{ k9s_version }}/k9s_{{ k9s_asset }}.tar.gz

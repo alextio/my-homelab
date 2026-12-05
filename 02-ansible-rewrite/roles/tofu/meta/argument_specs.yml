@@ -1,0 +1,14 @@
+---
+argument_specs:
+  main:
+    short_description: Install OpenTofu from its release files
+    options:
+      tofu_version:
+        type: str
+        description: Release to install.
+      tofu_sha256:
+        type: dict
+        description: sha256 of the release file per <system>_<architecture>.
+      tofu_privacy_env:
+        type: dict
+        description: Environment the commands always run with, to keep telemetry off.

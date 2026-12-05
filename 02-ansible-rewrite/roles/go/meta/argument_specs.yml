@@ -1,0 +1,18 @@
+---
+argument_specs:
+  main:
+    short_description: Install Go from its release files
+    options:
+      go_version:
+        type: str
+        description: Release to install.
+      go_sha256:
+        type: dict
+        description: sha256 of the release file per <system>_<architecture>.
+      go_privacy_env:
+        type: dict
+        description: Environment the commands always run with, to keep telemetry off.
+      go_telemetry:
+        type: str
+        choices: ["off", local, "on"]
+        description: Go's telemetry mode.

@@ -1,0 +1,15 @@
+---
+# daemon-reload picks up the PATH drop-in; `t3 service restart` re-reads
+# service.env. Command tasks don't run in check mode.
+- name: Reload the user systemd
+  ansible.builtin.systemd_service:
+    daemon_reload: true
+    scope: user
+  listen: Restart t3 service
+  when: t3code_service | bool and not ansible_check_mode
+
+- name: Restart the t3 server
+  ansible.builtin.command: "{{ t3code_bin }} service restart"
+  listen: Restart t3 service
+  changed_when: true
+  when: t3code_service | bool

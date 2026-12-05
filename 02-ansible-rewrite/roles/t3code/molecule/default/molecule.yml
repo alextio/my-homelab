@@ -1,0 +1,5 @@
+---
+# Shared settings are in molecule/base.yml at the top of 02-ansible-rewrite
+# (`molecule -c ../../molecule/base.yml test`, as `just molecule <role>` runs it).
+scenario:
+  name: default

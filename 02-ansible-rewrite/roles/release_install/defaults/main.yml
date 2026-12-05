@@ -1,0 +1,21 @@
+---
+# Inputs are described in meta/argument_specs.yml. A tool role sets
+# release_install_name, _version, _url and _sha256 when it imports this role.
+
+# auto: from the URL (.tar.gz or .tgz, .tar.xz, .zip, anything else is a
+# bare binary).
+release_install_format: auto
+# A bare binary is saved under this name in the version folder.
+release_install_file: "{{ release_install_name }}"
+# Command name -> path inside the version folder, put in release_install_bin_dir.
+release_install_links: {}
+# Command name -> arguments that make it print its bash completion.
+release_install_completion: {}
+# Environment variables the command always runs with (a tool's privacy
+# switches). When set, each command gets a small wrapper script that exports
+# them instead of a symlink.
+release_install_environment: {}
+
+release_install_root: "{{ ansible_facts['env']['HOME'] }}/.local/opt"
+release_install_bin_dir: "{{ ansible_facts['env']['HOME'] }}/.local/bin"
+release_install_completion_dir: "{{ ansible_facts['env']['HOME'] }}/.local/share/bash-completion/completions"

@@ -1,0 +1,34 @@
+---
+- name: Install bws
+  ansible.builtin.import_role:
+    name: release_install
+  vars:
+    release_install_name: bws
+    release_install_version: "{{ bws_version }}"
+    release_install_url: "{{ bws_url }}"
+    release_install_sha256: "{{ bws_sha256[bws_target] }}"
+    release_install_links:
+      bws: bws
+    release_install_completion:
+      bws: [completions, bash]
+    release_install_environment: "{{ bws_privacy_env }}"
+
+# Creates a secret and prints the UUID an ExternalSecret needs.
+- name: Install bws_upsert_secret.sh
+  ansible.builtin.copy:
+    src: bws_upsert_secret.sh
+    dest: "{{ ansible_facts['env']['HOME'] }}/.local/bin/bws_upsert_secret.sh"
+    mode: "0755"
+
+- name: Create ~/.config/shell.d
+  ansible.builtin.file:
+    path: "{{ ansible_facts['env']['HOME'] }}/.config/shell.d"
+    state: directory
+    mode: "0755"
+
+# Store the token first with playbooks/store-bws-token.yml.
+- name: Export BWS_ACCESS_TOKEN in interactive shells
+  ansible.builtin.template:
+    src: bws.sh.j2
+    dest: "{{ ansible_facts['env']['HOME'] }}/.config/shell.d/bws.sh"
+    mode: "0644"

@@ -1,0 +1,6 @@
+---
+# Derived values; edit defaults/main.yml instead.
+kubectl_target: "{{ ansible_facts['system'] | lower }}_{{ ansible_facts['architecture'] }}"
+kubectl_asset: >-
+  {{ {'linux_x86_64': 'linux/amd64', 'linux_aarch64': 'linux/arm64', 'darwin_x86_64': 'darwin/amd64', 'darwin_arm64': 'darwin/arm64'}[kubectl_target] }}
+kubectl_url: https://dl.k8s.io/release/v{{ kubectl_version }}/bin/{{ kubectl_asset }}/kubectl

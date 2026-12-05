@@ -1,0 +1,7 @@
+---
+# Derived values; edit defaults/main.yml instead.
+nodejs_nvm_target: any
+nodejs_nvm_url: https://raw.githubusercontent.com/nvm-sh/nvm/v{{ nodejs_nvm_version }}/install.sh
+nodejs_nvm_dir: "{{ ansible_facts['env']['HOME'] }}/.nvm"
+# Non-interactive shells skip the rc files, so load nvm explicitly.
+nodejs_nvm: export NVM_DIR="{{ nodejs_nvm_dir }}"; . "$NVM_DIR/nvm.sh";

@@ -1,0 +1,34 @@
+---
+# Rootless Podman as a Docker drop-in on Debian 13, for the users in
+# podman_docker_users. Needs sudo (the playbook runs it with become).
+podman_docker_packages:
+  - podman
+  # `docker` wrapper script and docker man pages
+  - podman-docker
+  # Rootless support Debian doesn't pull in with podman: subuid mapping,
+  # pasta networking, and a user D-Bus for `systemctl --user`.
+  - uidmap
+  - passt
+  - dbus-user-session
+
+# Users who get a rootless Podman API socket (with linger) and DOCKER_HOST.
+# Rootless only: there's no rootful socket or /run/docker.sock.
+podman_docker_users:
+  - user
+
+# Where short names like `nginx` resolve. Docker only knows docker.io.
+podman_docker_unqualified_search_registries:
+  - docker.io
+
+# Docker's Compose binary, rather than Debian's docker-compose package, which
+# is years behind. `podman compose` and `docker compose` run it against each
+# user's rootless socket.
+# renovate: datasource=github-releases depName=docker/compose extractVersion=^v(?<version>.+)$
+podman_docker_compose_version: "5.8.0"
+# Filled in by `scripts/bump-release.sh podman_docker <version> podman_docker_compose`.
+podman_docker_compose_sha256:
+  linux_x86_64: "b8840f5008c447f41fce0a57ae3adeab42c89b1eb6e6012524bcabbfb4ffbaf6"
+  linux_aarch64: "1a9c918b2fb49b9c87f0018c64b5abd0d30715155e98dc939779fbaee6c414d3"
+
+# Podman and Compose send no telemetry.
+podman_docker_privacy_env: {}

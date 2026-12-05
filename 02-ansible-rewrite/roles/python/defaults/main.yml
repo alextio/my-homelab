@@ -1,0 +1,5 @@
+---
+# Python minor version; uv picks its newest patch release.
+python_version: "3.13"
+# Python sends no telemetry; nothing to turn off.
+python_privacy_env: {}

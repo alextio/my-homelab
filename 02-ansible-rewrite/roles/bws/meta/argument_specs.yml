@@ -1,0 +1,20 @@
+---
+argument_specs:
+  main:
+    short_description: Install the Bitwarden Secrets Manager CLI
+    options:
+      bws_version:
+        type: str
+        description: Release to install.
+      bws_sha256:
+        type: dict
+        description: sha256 of the release file per <system>_<architecture>.
+      bws_privacy_env:
+        type: dict
+        description: Environment bws always runs with.
+      bws_keychain_service:
+        type: str
+        description: macOS keychain item that holds the access token.
+      bws_token_file:
+        type: str
+        description: Linux file that holds the access token.

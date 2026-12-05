@@ -1,0 +1,58 @@
+---
+# The script unpacks the release into ~/.t3/runtime/versions/<version> and
+# writes a launcher. It never edits rc files. It's the vendor's script, run
+# without a pinned checksum.
+- name: Read the installed t3 version
+  ansible.builtin.command: "{{ t3code_launcher }} --version"
+  register: t3code_installed
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Install t3
+  # `t3 --version` prints "t3 v0.1.11"; compare the whole version.
+  when: (t3code_installed.stdout | default('') | regex_search('[0-9]+\\.[0-9]+\\.[0-9]+')) != t3code_version
+  block:
+    - name: Create the launcher folder
+      ansible.builtin.file:
+        path: "{{ t3code_launcher_dir }}"
+        state: directory
+        mode: "0755"
+
+    - name: Download the t3 install script
+      ansible.builtin.get_url:
+        url: https://t3.codes/install.sh
+        dest: "{{ t3code_launcher_dir }}/install.sh"
+        mode: "0644"
+      # In check mode on a fresh host the folder isn't there.
+      when: not ansible_check_mode
+
+    - name: Run the t3 install script
+      ansible.builtin.command: sh "{{ t3code_launcher_dir }}/install.sh"
+      environment: "{{ t3code_privacy_env | combine({'T3CODE_VERSION': t3code_version, 'T3CODE_INSTALL_BIN_DIR': t3code_launcher_dir}) }}"
+      changed_when: true
+      notify: Restart t3 service
+
+  always:
+    - name: Remove the t3 install script
+      ansible.builtin.file:
+        path: "{{ t3code_launcher_dir }}/install.sh"
+        state: absent
+
+- name: Create ~/.local/bin
+  ansible.builtin.file:
+    path: "{{ ansible_facts['env']['HOME'] }}/.local/bin"
+    state: directory
+    mode: "0755"
+
+# follow: false replaces an old launcher or link instead of writing through it.
+- name: Install the t3 wrapper
+  ansible.builtin.template:
+    src: t3.sh.j2
+    dest: "{{ t3code_bin }}"
+    mode: "0755"
+    follow: false
+
+- name: Run the t3 server as a service
+  ansible.builtin.include_tasks: service.yml
+  when: t3code_service | bool

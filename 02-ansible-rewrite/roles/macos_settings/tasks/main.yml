@@ -1,0 +1,19 @@
+---
+- name: Require macOS
+  ansible.builtin.assert:
+    that: ansible_facts['system'] == 'Darwin'
+    fail_msg: macos_settings only applies to macOS.
+    quiet: true
+
+- name: Create ~/Library/LaunchAgents
+  ansible.builtin.file:
+    path: "{{ ansible_facts['env']['HOME'] }}/Library/LaunchAgents"
+    state: directory
+    mode: "0755"
+
+- name: Install the key remapping LaunchAgent
+  ansible.builtin.template:
+    src: com.local.KeyRemapping.plist.j2
+    dest: "{{ ansible_facts['env']['HOME'] }}/Library/LaunchAgents/com.local.KeyRemapping.plist"
+    mode: "0644"
+  notify: Reload key remapping

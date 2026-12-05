@@ -1,0 +1,16 @@
+---
+- name: Install uv
+  ansible.builtin.import_role:
+    name: release_install
+  vars:
+    release_install_name: uv
+    release_install_version: "{{ uv_version }}"
+    release_install_url: "{{ uv_url }}"
+    release_install_sha256: "{{ uv_sha256[uv_target] }}"
+    release_install_links:
+      uv: uv-{{ uv_triple }}/uv
+      uvx: uv-{{ uv_triple }}/uvx
+    release_install_completion:
+      uv: [generate-shell-completion, bash]
+      uvx: [--generate-shell-completion, bash]
+    release_install_environment: "{{ uv_privacy_env }}"

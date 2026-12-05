@@ -1,0 +1,17 @@
+---
+# nvm, from its install script (pinned, checksum-verified; it writes no rc
+# file: PROFILE=/dev/null).
+# renovate: datasource=github-releases depName=nvm-sh/nvm extractVersion=^v(?<version>.+)$
+nodejs_nvm_version: "0.40.3"
+# Filled in by `scripts/bump-release.sh nodejs <version> nodejs_nvm`.
+nodejs_nvm_sha256:
+  any: "2d8359a64a3cb07c02389ad88ceecd43f2fa469c06104f92f98df5b6f315275f"
+# Node.js versions for nvm to install, and the one new shells use.
+nodejs_versions:
+  - "lts/*"
+nodejs_default_version: "lts/*"
+# Global npm packages for the default Node.js. Add @<version> to pin one.
+nodejs_npm_packages:
+  - "@devcontainers/cli"
+# Node.js and npm send no telemetry; nothing to turn off.
+nodejs_privacy_env: {}

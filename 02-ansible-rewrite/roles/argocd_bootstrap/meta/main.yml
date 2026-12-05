@@ -1,0 +1,14 @@
+---
+galaxy_info:
+  author: homelab
+  description: Install Argo CD on a fresh cluster
+  license: proprietary
+  min_ansible_version: "2.17"
+  platforms:
+    - name: Debian
+      versions: [trixie]
+    - name: Ubuntu
+      versions: [noble]
+  galaxy_tags: [kubernetes, argocd, gitops]
+dependencies:
+  - role: helm

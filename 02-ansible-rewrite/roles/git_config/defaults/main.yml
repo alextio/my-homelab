@@ -1,0 +1,22 @@
+---
+# Name and email: empty keeps what's already in git's global config.
+git_config_user_name: ""
+git_config_user_email: ""
+git_config_editor: vim
+git_config_default_branch: main
+git_config_pull_rebase: true
+git_config_credential_helper: "{{ 'osxkeychain' if ansible_facts['system'] == 'Darwin' else 'store' }}"
+# HTTPS logins for this GitLab use the oauth2 user; store a token with
+# playbooks/store-gitlab-token.yml.
+git_config_gitlab_host: gitpapl1.uth.tmc.edu
+git_config_aliases:
+  st: status
+  co: checkout
+  br: branch
+  lg: log --oneline --graph --decorate --all
+  undo-commit: reset --soft HEAD~1
+# A global hooks folder replaces every repository's own hooks (pre-commit
+# refuses to install then). Empty: not set.
+git_config_hooks_path: ""
+# Nothing to turn off: git sends no telemetry.
+git_config_privacy_env: {}

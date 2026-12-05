@@ -1,0 +1,18 @@
+---
+argument_specs:
+  main:
+    short_description: Install ansible-lint as a uv tool
+    options:
+      ansible_lint_version:
+        type: str
+        description: Release to install from PyPI.
+      ansible_lint_python:
+        type: str
+        description: Python version for the tool's environment.
+      ansible_lint_with:
+        type: list
+        elements: str
+        description: Extra packages for the same environment.
+      ansible_lint_privacy_env:
+        type: dict
+        description: Environment for the install. Empty; the tool has no telemetry.

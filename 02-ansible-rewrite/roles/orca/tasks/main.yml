@@ -1,0 +1,35 @@
+---
+- name: Require Linux
+  ansible.builtin.assert:
+    that: ansible_facts['system'] == 'Linux'
+    fail_msg: The Orca server release is Linux only; on a Mac, the desktop app runs its own server.
+    quiet: true
+
+- name: Check whether this Orca version is installed
+  ansible.builtin.stat:
+    path: "{{ ansible_facts['env']['HOME'] }}/.local/opt/orca/{{ orca_version }}/.release_install"
+  register: orca_installed
+
+# Always through the wrapper, which turns telemetry off.
+- name: Install the Orca server
+  ansible.builtin.import_role:
+    name: release_install
+  vars:
+    release_install_name: orca
+    release_install_version: "{{ orca_version }}"
+    release_install_url: "{{ orca_url }}"
+    release_install_sha256: "{{ orca_sha256[orca_target] }}"
+    release_install_links:
+      orca-ide: orca-server-{{ orca_version }}-{{ orca_asset }}/bin/orca-ide
+    release_install_environment: "{{ orca_privacy_env }}"
+
+- name: Restart the Orca server on a new version
+  ansible.builtin.debug:
+    msg: Orca {{ orca_version }} installed.
+  changed_when: true
+  when: not orca_installed.stat.exists
+  notify: Restart orca server
+
+- name: Run the Orca server as a service
+  ansible.builtin.include_tasks: service.yml
+  when: orca_service | bool

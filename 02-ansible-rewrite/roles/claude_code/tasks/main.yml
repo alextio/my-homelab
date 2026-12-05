@@ -1,0 +1,39 @@
+---
+- name: Create ~/.claude
+  ansible.builtin.file:
+    path: "{{ ansible_facts['env']['HOME'] }}/.claude"
+    state: directory
+    mode: "0755"
+
+- name: Write the global CLAUDE.md
+  ansible.builtin.template:
+    src: CLAUDE.md.j2
+    dest: "{{ ansible_facts['env']['HOME'] }}/.claude/CLAUDE.md"
+    mode: "0644"
+    backup: true
+
+- name: Install a pinned Claude Code from npm
+  ansible.builtin.include_tasks: npm.yml
+  when: claude_code_npm_version | length > 0
+
+- name: Install Claude Code with Anthropic's installer
+  ansible.builtin.include_tasks: native.yml
+  when: claude_code_npm_version | length == 0
+
+- name: Read ~/.claude/settings.json
+  ansible.builtin.slurp:
+    src: "{{ claude_code_settings }}"
+  register: claude_code_settings_file
+  failed_when: false
+  when: claude_code_settings_env | length > 0
+
+- name: Set Claude Code's environment in settings.json
+  ansible.builtin.copy:
+    content: >-
+      {{ (claude_code_settings_file.content | default('e30=') | b64decode | from_json)
+         | combine({'env': claude_code_settings_env}, recursive=true)
+         | to_nice_json(indent=2) }}
+    dest: "{{ claude_code_settings }}"
+    mode: "0644"
+    backup: true
+  when: claude_code_settings_env | length > 0

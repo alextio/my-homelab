@@ -1,0 +1,17 @@
+---
+argument_specs:
+  main:
+    short_description: Install pnpm from its standalone release files
+    options:
+      pnpm_version:
+        type: str
+        description: pnpm release to install.
+      pnpm_sha256:
+        type: dict
+        description: sha256 of the release file per <system>_<architecture>.
+      pnpm_home:
+        type: str
+        description: PNPM_HOME, where global packages go.
+      pnpm_privacy_env:
+        type: dict
+        description: Environment pnpm always runs with. Empty; pnpm has no telemetry.

@@ -1,0 +1,6 @@
+---
+# Derived values; edit defaults/main.yml instead.
+helm_target: "{{ ansible_facts['system'] | lower }}_{{ ansible_facts['architecture'] }}"
+helm_asset: >-
+  {{ {'linux_x86_64': 'linux-amd64', 'linux_aarch64': 'linux-arm64', 'darwin_x86_64': 'darwin-amd64', 'darwin_arm64': 'darwin-arm64'}[helm_target] }}
+helm_url: https://get.helm.sh/helm-v{{ helm_version }}-{{ helm_asset }}.tar.gz

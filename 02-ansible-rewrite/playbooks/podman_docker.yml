@@ -1,0 +1,8 @@
+---
+# Rootless Podman as a Docker drop-in. Needs sudo on the host.
+- name: Configure Podman hosts
+  hosts: podman_docker
+  gather_facts: true
+  become: true
+  roles:
+    - {role: podman_docker, tags: [podman_docker]}

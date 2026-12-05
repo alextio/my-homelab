@@ -1,0 +1,164 @@
+---
+# Installs one release file into <root>/<name>/<version>, checks its sha256,
+# puts its commands in ~/.local/bin and removes older versions. Needs no sudo
+# and no unzip or xz: .zip and .tar.xz are unpacked with the host's Python.
+- name: Check whether this version is installed, {{ release_install_name ~ ' ' ~ release_install_version }}
+  ansible.builtin.stat:
+    path: "{{ release_install_marker }}"
+  register: release_install_installed
+
+- name: Install {{ release_install_name ~ ' ' ~ release_install_version }}
+  when: not release_install_installed.stat.exists
+  block:
+    - name: Create the staging folder
+      ansible.builtin.file:
+        path: "{{ release_install_part }}/root"
+        state: directory
+        mode: "0755"
+
+    # The steps that need the download are skipped in check mode, where the
+    # staging folder isn't created.
+    - name: Download {{ release_install_url | basename }}
+      ansible.builtin.get_url:
+        url: "{{ release_install_url }}"
+        dest: >-
+          {{ release_install_part ~ ('/root/' ~ release_install_file
+             if release_install_kind == 'binary' else '/download') }}
+        checksum: "sha256:{{ release_install_sha256 }}"
+        mode: "0755"
+      when: not ansible_check_mode
+
+    - name: Unpack the .tar.gz
+      ansible.builtin.unarchive:
+        src: "{{ release_install_part }}/download"
+        dest: "{{ release_install_part }}/root"
+        remote_src: true
+      when: release_install_kind == 'tar.gz' and not ansible_check_mode
+
+    - name: Unpack the .zip or .tar.xz with the host's Python
+      ansible.builtin.command:
+        argv:
+          - "{{ ansible_facts['python']['executable'] }}"
+          - -m
+          - "{{ 'zipfile' if release_install_kind == 'zip' else 'tarfile' }}"
+          - -e
+          - "{{ release_install_part }}/download"
+          - "{{ release_install_part }}/root"
+      changed_when: true
+      when: release_install_kind in ['zip', 'tar.xz'] and not ansible_check_mode
+
+    # zipfile drops the file modes.
+    - name: Make the commands executable
+      ansible.builtin.file:
+        path: "{{ release_install_part }}/root/{{ item.value }}"
+        mode: "0755"
+      loop: "{{ release_install_links | dict2items }}"
+      loop_control:
+        label: "{{ item.key }}"
+      when: release_install_kind == 'zip' and not ansible_check_mode
+
+    - name: Mark the install as complete
+      ansible.builtin.copy:
+        content: |
+          {{ release_install_url }}
+          sha256:{{ release_install_sha256 }}
+        dest: "{{ release_install_part }}/root/.release_install"
+        mode: "0644"
+      when: not ansible_check_mode
+
+    - name: Remove a partial install of this version
+      ansible.builtin.file:
+        path: "{{ release_install_dest }}"
+        state: absent
+
+    - name: Move the release into place
+      ansible.builtin.command:
+        argv: [mv, "{{ release_install_part }}/root", "{{ release_install_dest }}"]
+      changed_when: true
+      when: not ansible_check_mode
+
+  always:
+    - name: Remove the staging folder
+      ansible.builtin.file:
+        path: "{{ release_install_part }}"
+        state: absent
+
+- name: Create {{ release_install_bin_dir }}
+  ansible.builtin.file:
+    path: "{{ release_install_bin_dir }}"
+    state: directory
+    mode: "0755"
+
+# force: replaces an older file or wrapper, and lets check mode link to a
+# version that isn't there yet.
+- name: Link the commands into {{ release_install_bin_dir }}
+  ansible.builtin.file:
+    src: "{{ release_install_dest }}/{{ item.value }}"
+    dest: "{{ release_install_bin_dir }}/{{ item.key }}"
+    state: link
+    force: true
+  loop: "{{ release_install_links | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+  when: release_install_environment | length == 0
+
+# follow: false replaces a symlink instead of writing through it.
+- name: Write wrappers that set the tool's environment
+  ansible.builtin.template:
+    src: wrapper.sh.j2
+    dest: "{{ release_install_bin_dir }}/{{ item.key }}"
+    mode: "0755"
+    follow: false
+  loop: "{{ release_install_links | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+  when: release_install_environment | length > 0
+
+- name: Find the installed versions of {{ release_install_name }}
+  ansible.builtin.find:
+    paths: "{{ release_install_dir }}"
+    patterns: .release_install
+    hidden: true
+    recurse: true
+    depth: 2
+  register: release_install_versions
+
+# Only folders this role made (they have the marker), so nothing else under
+# the root is touched.
+- name: Remove older versions of {{ release_install_name }}
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop: >-
+    {{ release_install_versions.files | map(attribute='path') | map('dirname')
+       | reject('equalto', release_install_dest) | list }}
+
+- name: Generate bash completion
+  ansible.builtin.command:
+    argv: "{{ [release_install_bin_dir ~ '/' ~ item.key] + item.value }}"
+  environment: "{{ release_install_environment }}"
+  loop: "{{ release_install_completion | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+  register: release_install_completion_out
+  changed_when: false
+  check_mode: false
+  # In check mode a new version isn't there to run yet.
+  when: release_install_installed.stat.exists or not ansible_check_mode
+
+- name: Create the bash completion folder
+  ansible.builtin.file:
+    path: "{{ release_install_completion_dir }}"
+    state: directory
+    mode: "0755"
+  when: release_install_completion | length > 0
+
+- name: Write bash completion
+  ansible.builtin.copy:
+    content: "{{ item.stdout }}\n"
+    dest: "{{ release_install_completion_dir }}/{{ item.item.key }}"
+    mode: "0644"
+  loop: "{{ release_install_completion_out.results }}"
+  loop_control:
+    label: "{{ item.item.key }}"
+  when: item is not skipped

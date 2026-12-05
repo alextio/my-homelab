@@ -1,0 +1,22 @@
+---
+# Installs Argo CD with Helm on a fresh cluster, once. When Argo CD is
+# already running, it manages itself (from Git), so later runs leave it alone.
+# Runs as root on a k3s server.
+# renovate: datasource=helm depName=argo-cd registryUrl=https://argoproj.github.io/argo-helm
+argocd_bootstrap_chart_version: "10.11.6"
+argocd_bootstrap_chart_repo: https://argoproj.github.io/argo-helm
+argocd_bootstrap_namespace: argocd
+argocd_bootstrap_release_name: argocd
+argocd_bootstrap_kubeconfig: /etc/rancher/k3s/k3s.yaml
+# Helm values for the first install only. Example: serve plain HTTP, for a
+# cluster with no ingress yet (reach the UI with kubectl port-forward).
+argocd_bootstrap_values:
+  configs:
+    params:
+      server.insecure: true
+  dex:
+    enabled: false
+# Install python3-kubernetes with apt, which the kubernetes.core modules need.
+argocd_bootstrap_install_python_client: true
+# Nothing to turn off: Helm and Argo CD send no telemetry.
+argocd_bootstrap_privacy_env: {}

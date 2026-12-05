@@ -1,0 +1,35 @@
+---
+# pnpm's standalone release: the pnpm binary plus the dist/ folder it reads
+# at runtime, so the command is a link into the version folder.
+- name: Install pnpm
+  ansible.builtin.import_role:
+    name: release_install
+  vars:
+    release_install_name: pnpm
+    release_install_version: "{{ pnpm_version }}"
+    release_install_url: "{{ pnpm_url }}"
+    release_install_sha256: "{{ pnpm_sha256[pnpm_target] }}"
+    release_install_links:
+      pnpm: pnpm
+    release_install_completion:
+      pnpm: [completion, bash]
+    release_install_environment: "{{ pnpm_privacy_env }}"
+
+- name: Create PNPM_HOME/bin
+  ansible.builtin.file:
+    path: "{{ pnpm_home }}/bin"
+    state: directory
+    mode: "0755"
+
+- name: Create ~/.config/shell.d
+  ansible.builtin.file:
+    path: "{{ ansible_facts['env']['HOME'] }}/.config/shell.d"
+    state: directory
+    mode: "0755"
+
+# `pnpm add -g` refuses to run unless PNPM_HOME/bin is on PATH.
+- name: Put pnpm's global commands on PATH
+  ansible.builtin.template:
+    src: pnpm.sh.j2
+    dest: "{{ ansible_facts['env']['HOME'] }}/.config/shell.d/pnpm.sh"
+    mode: "0644"

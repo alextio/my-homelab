@@ -1,0 +1,6 @@
+# Managed by Ansible (roles/pnpm). Global packages' commands.
+export PNPM_HOME="{{ pnpm_home }}"
+case ":$PATH:" in
+  *":$PNPM_HOME/bin:"*) ;;
+  *) export PATH="$PNPM_HOME/bin:$PATH" ;;
+esac

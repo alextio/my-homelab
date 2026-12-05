@@ -1,0 +1,14 @@
+---
+argument_specs:
+  main:
+    short_description: Install just from its release files
+    options:
+      just_version:
+        type: str
+        description: Release to install.
+      just_sha256:
+        type: dict
+        description: sha256 of the release file per <system>_<architecture>.
+      just_privacy_env:
+        type: dict
+        description: Environment the commands always run with, to keep telemetry off.

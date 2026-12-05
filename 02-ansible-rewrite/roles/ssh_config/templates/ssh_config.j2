@@ -1,0 +1,46 @@
+# Managed by Ansible (roles/ssh_config). Manual changes are overwritten.
+# The first value found for each option wins: specific hosts first, then *.
+
+{% for host in groups['all'] | sort %}
+{% set hv = hostvars[host] %}
+{% if hv.ansible_host is defined and hv.ansible_connection | default('ssh') == 'ssh' %}
+Host {{ host }}
+    HostName {{ hv.ansible_host }}
+{% if hv.ansible_user is defined %}
+    User {{ hv.ansible_user }}
+{% endif %}
+{% if hv.ssh_config_proxy_jump is defined %}
+    ProxyJump {{ hv.ssh_config_proxy_jump }}
+{% endif %}
+{% for port in hv.ssh_config_local_forwards | default([]) %}
+    LocalForward {{ port }} localhost:{{ port }}
+{% endfor %}
+{% if ssh_config_tmux %}
+
+# Interactive: attaches to (or starts) tmux session "main".
+Host {{ host }}-tmux
+    HostName {{ hv.ansible_host }}
+{% if hv.ansible_user is defined %}
+    User {{ hv.ansible_user }}
+{% endif %}
+{% if hv.ssh_config_proxy_jump is defined %}
+    ProxyJump {{ hv.ssh_config_proxy_jump }}
+{% endif %}
+    RemoteCommand tmux new -A -s main
+    RequestTTY yes
+{% endif %}
+
+{% endif %}
+{% endfor %}
+Host codeberg
+    HostName codeberg.org
+    User git
+
+Host *
+    StrictHostKeyChecking accept-new
+    AddKeysToAgent yes
+    IdentityFile {{ ssh_config_identity_file }}
+    # Keep connections open so Ansible's next tasks reuse them.
+    ControlMaster auto
+    ControlPath ~/.ssh/ansible-%r@%h:%p
+    ControlPersist 60s

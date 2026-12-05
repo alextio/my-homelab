@@ -1,0 +1,14 @@
+---
+- name: Install kubectl
+  ansible.builtin.import_role:
+    name: release_install
+  vars:
+    release_install_name: kubectl
+    release_install_version: "{{ kubectl_version }}"
+    release_install_url: "{{ kubectl_url }}"
+    release_install_sha256: "{{ kubectl_sha256[kubectl_target] }}"
+    release_install_links:
+      kubectl: kubectl
+    release_install_completion:
+      kubectl: [completion, bash]
+    release_install_environment: "{{ kubectl_privacy_env }}"

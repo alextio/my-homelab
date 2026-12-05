@@ -1,0 +1,41 @@
+name: renovate-checksums
+
+# Renovate bumps a release tool's <role>_version but can't compute the
+# release files' checksums, so the role would fail. This fills them in
+# (02-ansible-rewrite/scripts/bump-changed.sh) and pushes a commit to the
+# same PR. Only for Renovate's branches in this repo.
+on:
+  pull_request:
+    paths: ["02-ansible-rewrite/roles/*/defaults/main.yml"]
+
+permissions:
+  contents: write
+
+jobs:
+  checksums:
+    if: startsWith(github.head_ref, 'renovate/') && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    env:
+      HEAD_REF: ${{ github.head_ref }}
+      BASE_REF: ${{ github.base_ref }}
+    steps:
+      # A commit pushed with GITHUB_TOKEN doesn't start other workflows; with
+      # a RENOVATE_CHECKSUMS_TOKEN secret (a fine-grained token with contents
+      # write) the ansible-rewrite checks run on the new commit too.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref }}
+          fetch-depth: 0
+          token: ${{ secrets.RENOVATE_CHECKSUMS_TOKEN || github.token }}
+      - uses: astral-sh/setup-uv@v6
+      - run: uv tool install --python 3.13 ansible-core==2.22.1
+      - name: fill in the checksums
+        working-directory: 02-ansible-rewrite
+        run: scripts/bump-changed.sh "origin/$BASE_REF"
+      - name: commit and push
+        run: |
+          if git diff --quiet; then echo "checksums already up to date"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "chore(deps): fill in release checksums"
+          git push origin "HEAD:refs/heads/$HEAD_REF"

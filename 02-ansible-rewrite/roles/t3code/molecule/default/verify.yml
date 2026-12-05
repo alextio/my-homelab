@@ -1,0 +1,22 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  become_user: tester
+  gather_facts: false
+  tasks:
+    # As the user logs in: the PATH rule.
+    - name: Check the commands are on PATH in an interactive shell
+      ansible.builtin.command: bash -ic 'command -v t3'
+      changed_when: false
+
+    - name: Check the t3 service is running
+      ansible.builtin.systemd_service:
+        name: t3code.service
+        scope: user
+      register: t3code_verify_unit
+      failed_when: t3code_verify_unit.status.ActiveState != 'active'
+
+    - name: Check the service runs with telemetry off
+      ansible.builtin.command: grep -qx T3CODE_TELEMETRY_ENABLED=false /home/tester/.t3/service.env
+      changed_when: false

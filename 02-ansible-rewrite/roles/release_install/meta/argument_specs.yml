@@ -1,0 +1,56 @@
+---
+argument_specs:
+  main:
+    short_description: Install a pinned, checksum-verified release file
+    description:
+      - Downloads one file, checks its sha256 and unpacks it into
+        release_install_root/<name>/<version>.
+      - Puts the release's commands in release_install_bin_dir, as symlinks or,
+        with release_install_environment, as wrapper scripts.
+      - Removes older versions it installed. Needs no sudo.
+    options:
+      release_install_name:
+        type: str
+        required: true
+        description: Folder name under release_install_root, usually the tool's name.
+      release_install_version:
+        type: str
+        required: true
+        description: Version folder name. A new value means a new install.
+      release_install_url:
+        type: str
+        required: true
+        description: The release file to download.
+      release_install_sha256:
+        type: str
+        required: true
+        description: The file's sha256. The download fails if it doesn't match.
+      release_install_format:
+        type: str
+        default: auto
+        choices: [auto, tar.gz, tar.xz, zip, binary]
+        description: How to unpack the file. auto reads the URL's extension.
+      release_install_file:
+        type: str
+        description: For a bare binary, the name it's saved as. Defaults to release_install_name.
+      release_install_links:
+        type: dict
+        default: {}
+        description: Command name -> path inside the version folder.
+      release_install_completion:
+        type: dict
+        default: {}
+        description: Command name -> list of arguments that print its bash completion.
+      release_install_environment:
+        type: dict
+        default: {}
+        description: Environment for every run of the commands, written into wrapper scripts.
+      release_install_root:
+        type: str
+        description: Where versions are installed. Defaults to ~/.local/opt.
+      release_install_bin_dir:
+        type: str
+        description: Where the commands go. Defaults to ~/.local/bin.
+      release_install_completion_dir:
+        type: str
+        description: Where bash completion files go.

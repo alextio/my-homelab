@@ -1,0 +1,8 @@
+---
+# ~/.ssh/config on the machine you work from, with a Host entry for every
+# inventory host that has an ansible_host.
+# Also add <host>-tmux, which attaches to a tmux session named main.
+ssh_config_tmux: true
+ssh_config_identity_file: ~/.ssh/id_ed25519
+# Nothing to turn off: this role installs no tool.
+ssh_config_privacy_env: {}

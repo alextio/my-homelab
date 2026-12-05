@@ -1,0 +1,7 @@
+---
+# Derived values; edit defaults/main.yml instead.
+ansible_lint_uv: "{{ ansible_facts['env']['HOME'] }}/.local/bin/uv"
+# How `uv tool list --show-with` prints this tool once it's installed.
+ansible_lint_listed: >-
+  ansible-lint v{{ ansible_lint_version }}{{ (' [with: ' ~ (ansible_lint_with | map('regex_replace', '[\\[<>=!~;].*$', '') | join(', ')) ~ ']')
+  if ansible_lint_with | length > 0 else '' }}

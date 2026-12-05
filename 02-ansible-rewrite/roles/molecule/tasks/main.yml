@@ -1,0 +1,20 @@
+---
+# A uv tool: its own virtual environment under ~/.local/share/uv/tools, with
+# its commands linked into ~/.local/bin.
+- name: List the installed uv tools
+  ansible.builtin.command: "{{ molecule_uv }} tool list --show-with"
+  register: molecule_uv_tools
+  changed_when: false
+  # In a dry run on a fresh host, uv isn't installed yet.
+  failed_when: false
+  check_mode: false
+
+- name: Install molecule
+  ansible.builtin.command:
+    argv: >-
+      {{ [molecule_uv, 'tool', 'install', '--force', 'molecule==' ~ molecule_version]
+         + (['--python', molecule_python] if molecule_python | default('') | length > 0 else [])
+         + (['--with'] | product(molecule_with) | flatten) }}
+  environment: "{{ molecule_privacy_env }}"
+  when: molecule_listed not in molecule_uv_tools.stdout_lines
+  changed_when: true

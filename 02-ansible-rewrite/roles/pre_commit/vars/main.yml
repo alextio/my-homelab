@@ -1,0 +1,7 @@
+---
+# Derived values; edit defaults/main.yml instead.
+pre_commit_uv: "{{ ansible_facts['env']['HOME'] }}/.local/bin/uv"
+# How `uv tool list --show-with` prints this tool once it's installed.
+pre_commit_listed: >-
+  pre-commit v{{ pre_commit_version }}{{ (' [with: ' ~ (pre_commit_with | map('regex_replace', '[\\[<>=!~;].*$', '') | join(', ')) ~ ']')
+  if pre_commit_with | length > 0 else '' }}

@@ -1,0 +1,10 @@
+---
+# Derived values; edit defaults/main.yml instead.
+gh_target: "{{ ansible_facts['system'] | lower }}_{{ ansible_facts['architecture'] }}"
+gh_asset: >-
+  {{ {'linux_x86_64': 'linux_amd64', 'linux_aarch64': 'linux_arm64',
+      'darwin_x86_64': 'macOS_amd64', 'darwin_arm64': 'macOS_arm64'}[gh_target] }}
+# gh publishes only .zip files for macOS.
+gh_ext: "{{ 'zip' if gh_target.startswith('darwin') else 'tar.gz' }}"
+gh_url: https://github.com/cli/cli/releases/download/v{{ gh_version }}/gh_{{ gh_version }}_{{ gh_asset }}.{{ gh_ext }}
+gh_bin: "{{ ansible_facts['env']['HOME'] }}/.local/bin/gh"

@@ -1,0 +1,14 @@
+---
+argument_specs:
+  main:
+    short_description: Install the T3 Code CLI and optionally run its server
+    options:
+      t3code_version: {type: str, description: Release to install.}
+      t3code_service: {type: bool, description: Run the server as a systemd user service.}
+      t3code_service_env: {type: dict, description: Entries for ~/.t3/service.env.}
+      t3code_pair: {type: bool, description: Print a pairing link after the service step.}
+      t3code_pair_ttl: {type: str, description: How long the pairing token lasts.}
+      t3code_pair_label: {type: str, description: Name shown in the server's connections list.}
+      t3code_pair_scopes: {type: list, elements: str, description: Scopes for the token; empty for t3's default.}
+      t3code_service_path_dirs: {type: list, elements: str, description: Folders put first on the service's PATH.}
+      t3code_privacy_env: {type: dict, description: Telemetry switches for the wrapper and the service.}

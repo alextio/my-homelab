@@ -1,0 +1,13 @@
+---
+# Helm 3: kubernetes.core's helm modules don't support Helm 4 yet.
+# renovate: datasource=github-releases depName=helm/helm extractVersion=^v(?<version>.+)$
+helm_version: "3.22.1"
+# One per <system>_<architecture>, as Ansible reports them. Filled in by
+# scripts/bump-release.sh.
+helm_sha256:
+  linux_x86_64: "896cf63684a42a723d61c980369d6e588330927deb13676ca0d85006dd6da0ea"
+  linux_aarch64: "4c29e286b279d170fa048ddfc3e4e83dcd069ca9c52102766ba672d7149e694d"
+  darwin_x86_64: "cf850a81b908f8eef0331e6b18776da2767bcac639ca84472311dad20008495c"
+  darwin_arm64: "e73da8a0b0d5193774fdff17ce6319c7436bb22ee229b45fd64f3c40368c753a"
+# Helm sends no telemetry (checked December 2026).
+helm_privacy_env: {}

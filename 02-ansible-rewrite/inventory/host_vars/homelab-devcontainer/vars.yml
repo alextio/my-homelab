@@ -1,0 +1,4 @@
+---
+# The dev container's image has no system Python; post-create installs a
+# uv-managed one.
+ansible_python_interpreter: /home/vscode/.local/bin/python3

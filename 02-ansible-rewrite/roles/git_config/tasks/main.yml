@@ -1,0 +1,19 @@
+---
+- name: Read the current git user
+  community.general.git_config_info:
+    name: "{{ item }}"
+    scope: global
+  loop: [user.name, user.email]
+  register: git_config_current
+  # git may not be installed yet.
+  failed_when: false
+
+- name: Write .gitconfig
+  ansible.builtin.template:
+    src: gitconfig.j2
+    dest: "{{ ansible_facts['env']['HOME'] }}/.gitconfig"
+    mode: "0644"
+    backup: true
+  vars:
+    git_config_name: "{{ git_config_user_name or git_config_current.results[0].config_value | default('') }}"
+    git_config_email: "{{ git_config_user_email or git_config_current.results[1].config_value | default('') }}"

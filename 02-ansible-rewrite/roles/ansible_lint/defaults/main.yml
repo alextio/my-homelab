@@ -1,0 +1,8 @@
+---
+# renovate: datasource=pypi depName=ansible-lint
+ansible_lint_version: "26.11.1"
+ansible_lint_python: "3.13"
+# Extra packages installed into the same environment.
+ansible_lint_with: []
+# ansible-lint sends no telemetry.
+ansible_lint_privacy_env: {}

@@ -1,0 +1,38 @@
+---
+- name: Install go
+  ansible.builtin.import_role:
+    name: release_install
+  vars:
+    release_install_name: go
+    release_install_version: "{{ go_version }}"
+    release_install_url: "{{ go_url }}"
+    release_install_sha256: "{{ go_sha256[go_target] }}"
+    release_install_links:
+      go: go/bin/go
+      gofmt: go/bin/gofmt
+    release_install_environment: "{{ go_privacy_env }}"
+
+- name: Read Go's telemetry mode
+  ansible.builtin.command: "{{ ansible_facts['env']['HOME'] }}/.local/bin/go telemetry"
+  register: go_telemetry_mode
+  changed_when: false
+  check_mode: false
+  when: not ansible_check_mode
+
+- name: Set Go's telemetry mode to {{ go_telemetry }}
+  ansible.builtin.command: "{{ ansible_facts['env']['HOME'] }}/.local/bin/go telemetry {{ go_telemetry }}"
+  changed_when: true
+  when: not ansible_check_mode and go_telemetry_mode.stdout | trim != go_telemetry
+
+- name: Create ~/.config/shell.d
+  ansible.builtin.file:
+    path: "{{ ansible_facts['env']['HOME'] }}/.config/shell.d"
+    state: directory
+    mode: "0755"
+
+# `go install` puts commands in $GOBIN, else $GOPATH/bin, else ~/go/bin.
+- name: Put the go install folder on PATH
+  ansible.builtin.template:
+    src: go.sh.j2
+    dest: "{{ ansible_facts['env']['HOME'] }}/.config/shell.d/go.sh"
+    mode: "0644"

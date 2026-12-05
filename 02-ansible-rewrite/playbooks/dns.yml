@@ -1,0 +1,64 @@
+---
+# AdGuard Home with bcook254.adguardhome. Needs sudo on the host.
+- name: Configure DNS
+  hosts: dns
+  gather_facts: true
+  become: true
+  tags: [adguardhome]
+  pre_tasks:
+    # The role installs the binary and config but never creates the systemd
+    # unit it later stops and starts. Load its install tasks first (public:
+    # exposes its variables here) so the unit can use them, and so the
+    # adguardhome user exists before the unit names it.
+    - name: Install AdGuard Home
+      ansible.builtin.include_role:
+        name: bcook254.adguardhome
+        tasks_from: install.yml
+        public: true
+
+    - name: Install the AdGuard Home systemd unit
+      ansible.builtin.template:
+        src: templates/adguardhome.service.j2
+        dest: /etc/systemd/system/{{ adguardhome_daemon }}.service
+        owner: root
+        group: root
+        mode: "0644"
+      register: dns_unit
+
+    - name: Reload systemd after a unit change
+      ansible.builtin.systemd_service:
+        daemon_reload: true
+      when: dns_unit is changed  # noqa: no-handler
+
+    # systemd-resolved's stub listener holds 127.0.0.53:53, which conflicts
+    # with AdGuard Home binding 0.0.0.0:53.
+    - name: Create resolved.conf.d
+      ansible.builtin.file:
+        path: /etc/systemd/resolved.conf.d
+        state: directory
+        mode: "0755"
+
+    - name: Turn off systemd-resolved's stub listener
+      ansible.builtin.copy:
+        dest: /etc/systemd/resolved.conf.d/adguardhome.conf
+        content: |
+          [Resolve]
+          DNSStubListener=no
+        owner: root
+        group: root
+        mode: "0644"
+      register: dns_resolved
+
+    - name: Restart systemd-resolved after a change
+      ansible.builtin.systemd_service:
+        name: systemd-resolved
+        state: restarted
+      when: dns_resolved is changed  # noqa: no-handler
+
+    # The unit may be stuck in the start-limit state from earlier failures.
+    - name: Clear a failed AdGuard Home unit
+      ansible.builtin.command: systemctl reset-failed {{ adguardhome_daemon }}
+      changed_when: false
+      failed_when: false
+  roles:
+    - role: bcook254.adguardhome

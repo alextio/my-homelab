@@ -1,0 +1,104 @@
+---
+# Runs the t3 server as t3code.service, the systemd user service that
+# `t3 service install` creates.
+- name: Require Linux for the t3 service
+  ansible.builtin.assert:
+    that: ansible_facts['system'] == 'Linux'
+    fail_msg: t3code_service runs a systemd user service, so it's Linux only.
+    quiet: true
+
+- name: Check lingering
+  ansible.builtin.command: loginctl show-user {{ ansible_facts['user_id'] }} --property=Linger --value
+  register: t3code_linger
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+# Without lingering, systemd stops user services when the last session closes.
+- name: Require lingering
+  ansible.builtin.assert:
+    that: t3code_linger.stdout | trim == 'yes'
+    fail_msg: >-
+      Lingering is off for {{ ansible_facts['user_id'] }}, so the t3 service would stop at logout.
+      Run `sudo loginctl enable-linger {{ ansible_facts['user_id'] }}` (the podman_docker role does this).
+    quiet: true
+
+# Empty when nvm isn't installed (for example a dry run on a fresh host).
+- name: Find nvm's default Node.js bin folder
+  ansible.builtin.shell:
+    cmd: >-
+      export NVM_DIR="$HOME/.nvm"; [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh" &&
+      dirname "$(nvm which default)"
+    executable: /bin/bash
+  register: t3code_node_bin
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Create the t3code.service drop-in folder
+  ansible.builtin.file:
+    path: "{{ ansible_facts['env']['HOME'] }}/.config/systemd/user/t3code.service.d"
+    state: directory
+    mode: "0755"
+
+# A drop-in, because `t3 service install` rewrites t3code.service, and
+# service.env can't set PATH.
+- name: Put the provider CLIs on the service's PATH
+  ansible.builtin.template:
+    src: t3code-path.conf.j2
+    dest: "{{ ansible_facts['env']['HOME'] }}/.config/systemd/user/t3code.service.d/10-path.conf"
+    mode: "0644"
+  vars:
+    t3code_path_dirs: >-
+      {{ t3code_service_path_dirs
+         + ([t3code_node_bin.stdout | trim] if t3code_node_bin.rc == 0 and t3code_node_bin.stdout | trim else []) }}
+  notify: Restart t3 service
+
+# One line per key, so settings t3 writes itself (e.g. `t3 up --lan`) stay.
+- name: Set service.env entries
+  ansible.builtin.lineinfile:
+    path: "{{ ansible_facts['env']['HOME'] }}/.t3/service.env"
+    regexp: "^{{ item.key }}="
+    line: "{{ item.key }}={{ item.value }}"
+    create: true
+    mode: "0600"
+  loop: "{{ t3code_privacy_env | combine(t3code_service_env) | dict2items }}"
+  notify: Restart t3 service
+
+- name: Read the t3 service status
+  ansible.builtin.command: "{{ t3code_bin }} status --json"
+  register: t3code_status
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+# Also moves an installed service to a new t3code_version.
+- name: Install and start the t3 service
+  ansible.builtin.command: "{{ t3code_bin }} service install"
+  when: >-
+    t3code_status.rc != 0 or
+    not (t3code_status.stdout | from_json).service.installed or
+    (t3code_status.stdout | from_json).service.installedVersion != t3code_version
+  changed_when: true
+
+# Pairing needs the server running with the current service.env.
+- name: Apply pending service restarts
+  ansible.builtin.meta: flush_handlers
+
+- name: Mint a pairing token
+  ansible.builtin.command:
+    argv: >-
+      {{ [t3code_bin, 'pair', '--ttl', t3code_pair_ttl, '--label', t3code_pair_label]
+         + (['--scope'] | product(t3code_pair_scopes) | flatten) }}
+  register: t3code_pair_out
+  # The server listens a few seconds after a restart.
+  retries: 5
+  delay: 3
+  until: t3code_pair_out.rc == 0
+  changed_when: true
+  when: t3code_pair | bool
+
+- name: Show the pairing link (open it, or scan the QR code in the T3 Code app)
+  ansible.builtin.debug:
+    msg: "{{ t3code_pair_out.stdout_lines }}"
+  when: t3code_pair | bool and not ansible_check_mode

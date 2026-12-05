@@ -1,0 +1,12 @@
+---
+# renovate: datasource=github-releases depName=casey/just
+just_version: "1.59.0"
+# One per <system>_<architecture>, as Ansible reports them. Filled in by
+# scripts/bump-release.sh.
+just_sha256:
+  linux_x86_64: "409044617b6f06517c1035e55ca38c8c856ff8b650e41bc2aa1ef82d5903a23e"
+  linux_aarch64: "23871b1702bfd550fb5f901778fd4290ecf2ee034a45a889fbe96d89b188086d"
+  darwin_x86_64: "036ead9df9bc31dbae9934ae3b4236ed124d0bafcffd33439460ae084d5c9cb7"
+  darwin_arm64: "6574cea774ed4cae12e24b6aa11857de33e80dab4667cf628fd5840df96a2a9d"
+# just sends no telemetry.
+just_privacy_env: {}

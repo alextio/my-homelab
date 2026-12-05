@@ -1,0 +1,47 @@
+---
+# A uv tool: its own virtual environment under ~/.local/share/uv/tools, with
+# its commands linked into ~/.local/bin.
+- name: List the installed uv tools
+  ansible.builtin.command: "{{ ansible_core_uv }} tool list --show-with"
+  register: ansible_core_uv_tools
+  changed_when: false
+  # In a dry run on a fresh host, uv isn't installed yet.
+  failed_when: false
+  check_mode: false
+
+- name: Install ansible-core
+  ansible.builtin.command:
+    argv: >-
+      {{ [ansible_core_uv, 'tool', 'install', '--force', 'ansible-core==' ~ ansible_core_version]
+         + (['--python', ansible_core_python] if ansible_core_python | default('') | length > 0 else [])
+         + (['--with'] | product(ansible_core_with) | flatten) }}
+  environment: "{{ ansible_core_privacy_env }}"
+  when: ansible_core_listed not in ansible_core_uv_tools.stdout_lines
+  changed_when: true
+
+- name: Create the bash completion folder
+  ansible.builtin.file:
+    path: "{{ ansible_facts['env']['HOME'] }}/.local/share/bash-completion/completions"
+    state: directory
+    mode: "0755"
+
+- name: Generate bash completion for the ansible commands
+  ansible.builtin.command:
+    argv:
+      - "{{ ansible_facts['env']['HOME'] }}/.local/share/uv/tools/ansible-core/bin/register-python-argcomplete"
+      - "{{ item }}"
+  loop: "{{ ansible_core_commands }}"
+  register: ansible_core_completion
+  changed_when: false
+  check_mode: false
+  when: "'argcomplete' in ansible_core_with and not ansible_check_mode"
+
+- name: Write bash completion for the ansible commands
+  ansible.builtin.copy:
+    content: "{{ item.stdout }}\n"
+    dest: "{{ ansible_facts['env']['HOME'] }}/.local/share/bash-completion/completions/{{ item.item }}"
+    mode: "0644"
+  loop: "{{ ansible_core_completion.results }}"
+  loop_control:
+    label: "{{ item.item }}"
+  when: item is not skipped

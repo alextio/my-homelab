@@ -1,0 +1,7 @@
+---
+# Derived values; edit defaults/main.yml instead.
+uv_target: "{{ ansible_facts['system'] | lower }}_{{ ansible_facts['architecture'] }}"
+uv_triple: >-
+  {{ {'linux_x86_64': 'x86_64-unknown-linux-gnu', 'linux_aarch64': 'aarch64-unknown-linux-gnu',
+      'darwin_x86_64': 'x86_64-apple-darwin', 'darwin_arm64': 'aarch64-apple-darwin'}[uv_target] }}
+uv_url: https://github.com/astral-sh/uv/releases/download/{{ uv_version }}/uv-{{ uv_triple }}.tar.gz

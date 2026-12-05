@@ -1,0 +1,9 @@
+---
+# The only role that writes .bashrc, .bash_profile and .zshrc. Other roles
+# put their environment in ~/.config/shell.d/<role>.sh, which both rc files
+# load at the end. Bash on Linux, zsh on macOS.
+
+# Helper scripts from files/, put on PATH.
+shell_scripts_dir: "{{ ansible_facts['env']['HOME'] }}/.local/scripts"
+# Nothing to turn off: this role installs no tool.
+shell_privacy_env: {}

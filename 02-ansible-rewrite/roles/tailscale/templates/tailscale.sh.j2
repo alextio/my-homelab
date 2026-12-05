@@ -1,0 +1,3 @@
+#!/bin/sh
+# Managed by Ansible (roles/tailscale). The CLI for this user's tailscaled.
+exec {{ (tailscale_dest ~ '/tailscale') | quote }} --socket={{ tailscale_socket | quote }} "$@"

@@ -1,0 +1,13 @@
+---
+# Derived values; edit defaults/main.yml instead.
+podman_docker_compose_target: "{{ ansible_facts['system'] | lower }}_{{ ansible_facts['architecture'] }}"
+podman_docker_compose_asset: "{{ {'linux_x86_64': 'x86_64', 'linux_aarch64': 'aarch64'}[podman_docker_compose_target] }}"
+podman_docker_compose_url: >-
+  https://github.com/docker/compose/releases/download/v{{ podman_docker_compose_version }}/docker-compose-linux-{{ podman_docker_compose_asset }}
+# Where `podman compose` and `docker compose` look for the plugin.
+podman_docker_compose_dir: /usr/local/lib/docker/cli-plugins
+# In check mode on a fresh host the packages, and the files and units they
+# ship, don't exist yet; tasks that need them are skipped.
+podman_docker_ready: >-
+  {{ not ansible_check_mode
+     or podman_docker_packages | difference(ansible_facts['packages'].keys()) | length == 0 }}

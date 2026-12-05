@@ -1,0 +1,95 @@
+---
+- name: Check lingering
+  ansible.builtin.command: loginctl show-user {{ ansible_facts['user_id'] }} --property=Linger --value
+  register: tailscale_linger
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Require lingering
+  ansible.builtin.assert:
+    that: tailscale_linger.stdout | trim == 'yes'
+    fail_msg: >-
+      Lingering is off for {{ ansible_facts['user_id'] }}, so tailscaled would stop at logout.
+      Run `sudo loginctl enable-linger {{ ansible_facts['user_id'] }}`.
+    quiet: true
+
+- name: Check whether this Tailscale version is installed
+  ansible.builtin.stat:
+    path: "{{ ansible_facts['env']['HOME'] }}/.local/opt/tailscale/{{ tailscale_version }}/.release_install"
+  register: tailscale_installed
+
+# No links: the tailscale command is the wrapper below.
+- name: Install Tailscale
+  ansible.builtin.import_role:
+    name: release_install
+  vars:
+    release_install_name: tailscale
+    release_install_version: "{{ tailscale_version }}"
+    release_install_url: "{{ tailscale_url }}"
+    release_install_sha256: "{{ tailscale_sha256[tailscale_target] }}"
+
+- name: Restart tailscaled on a new version
+  ansible.builtin.debug:
+    msg: Tailscale {{ tailscale_version }} installed.
+  changed_when: true
+  when: not tailscale_installed.stat.exists
+  notify: Restart tailscaled
+
+# The node key lives here: whoever copies it is this node.
+- name: Create the state folder
+  ansible.builtin.file:
+    path: "{{ tailscale_state_dir }}"
+    state: directory
+    mode: "0700"
+
+# The daemon's socket isn't the default /var/run one, so every call needs
+# --socket.
+- name: Install the tailscale wrapper
+  ansible.builtin.template:
+    src: tailscale.sh.j2
+    dest: "{{ ansible_facts['env']['HOME'] }}/.local/bin/tailscale"
+    mode: "0755"
+    follow: false
+
+- name: Create the systemd user unit folder
+  ansible.builtin.file:
+    path: "{{ ansible_facts['env']['HOME'] }}/.config/systemd/user"
+    state: directory
+    mode: "0755"
+
+- name: Install tailscaled.service
+  ansible.builtin.template:
+    src: tailscaled-user.service.j2
+    dest: "{{ ansible_facts['env']['HOME'] }}/.config/systemd/user/tailscaled.service"
+    mode: "0644"
+  notify: Restart tailscaled
+
+- name: Enable and start tailscaled
+  ansible.builtin.systemd_service:
+    name: tailscaled.service
+    scope: user
+    enabled: true
+    state: started
+    daemon_reload: true
+  when: not ansible_check_mode
+
+- name: Write tailscale's bash completion
+  ansible.builtin.command: "{{ ansible_facts['env']['HOME'] }}/.local/bin/tailscale completion bash"
+  register: tailscale_completion
+  changed_when: false
+  check_mode: false
+  when: not ansible_check_mode or tailscale_installed.stat.exists
+
+- name: Create the bash completion folder
+  ansible.builtin.file:
+    path: "{{ ansible_facts['env']['HOME'] }}/.local/share/bash-completion/completions"
+    state: directory
+    mode: "0755"
+
+- name: Install tailscale's bash completion
+  ansible.builtin.copy:
+    content: "{{ tailscale_completion.stdout }}\n"
+    dest: "{{ ansible_facts['env']['HOME'] }}/.local/share/bash-completion/completions/tailscale"
+    mode: "0644"
+  when: tailscale_completion is not skipped

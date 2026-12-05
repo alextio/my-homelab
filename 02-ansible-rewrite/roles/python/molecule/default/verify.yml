@@ -1,0 +1,17 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  become_user: tester
+  gather_facts: false
+  tasks:
+    # As the user logs in: the PATH rule.
+    - name: Check the commands are on PATH in an interactive shell
+      ansible.builtin.command: bash -ic 'command -v python3'
+      changed_when: false
+
+    - name: Check python3 is uv's Python {{ '3.13' }}
+      ansible.builtin.command: bash -ic 'python3 --version'
+      register: python_verify
+      changed_when: false
+      failed_when: "'Python 3.13' not in python_verify.stdout"

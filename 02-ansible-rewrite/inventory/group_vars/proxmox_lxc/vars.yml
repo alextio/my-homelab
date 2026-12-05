@@ -1,0 +1,3 @@
+---
+# Proxmox containers log in as root.
+ansible_user: root

@@ -5,6 +5,12 @@ Finished work moves to [docs/journey/](../journey/).
 
 ## Now
 
+- **Rewrite 02-ansible with standard Ansible structure.** One role per
+  tool, a shared `release_install` role for pinned, checksum-verified
+  downloads, YAML inventory, thin playbooks per host group, run with
+  `--limit`/`--tags`, and Molecule tests, built next to the current tree
+  in `02-ansible-rewrite/` and switched over host by host.
+  Design: [ansible-rewrite.md](ansible-rewrite.md).
 - **Performance alerts.** Turn on Alertmanager with a notification
   receiver, then alert on performance spikes (CPU pressure, steal time,
   throttling, disk latency, Traefik p99) on top of the chart's default
@@ -46,6 +52,11 @@ Finished work moves to [docs/journey/](../journey/).
 
 ## Later
 
+- **Dev container setup as a playbook.** Replace the post-create install
+  scripts with one `devcontainer.yml` that uses the same roles as the
+  dev servers, so versions and checksums live in one place. Waits on the
+  02-ansible rewrite and its role tests.
+  Design: [ansible-rewrite.md](ansible-rewrite.md#later-the-dev-container-runs-a-playbook).
 - **Continuous profiling.** Grafana Pyroscope with the Alloy eBPF
   profiler (or Parca), so every pod has flame graphs in Grafana. Its
   agent is a privileged DaemonSet (root on every node): pin the image and

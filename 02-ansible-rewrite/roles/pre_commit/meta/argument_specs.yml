@@ -1,0 +1,15 @@
+---
+argument_specs:
+  main:
+    short_description: Install pre-commit as a uv tool
+    options:
+      pre_commit_version:
+        type: str
+        description: Release to install from PyPI.
+      pre_commit_with:
+        type: list
+        elements: str
+        description: Extra packages for the same environment.
+      pre_commit_privacy_env:
+        type: dict
+        description: Environment for the install. Empty; the tool has no telemetry.

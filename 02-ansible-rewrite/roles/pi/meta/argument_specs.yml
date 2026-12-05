@@ -1,0 +1,17 @@
+---
+argument_specs:
+  main:
+    short_description: Install the Pi coding agent under nvm's Node.js
+    options:
+      pi_version:
+        type: str
+        description: Release from npm.
+      pi_package:
+        type: str
+        description: npm package name.
+      pi_node_min_version:
+        type: str
+        description: Lowest Node.js version pi runs on.
+      pi_privacy_env:
+        type: dict
+        description: Environment for the install.

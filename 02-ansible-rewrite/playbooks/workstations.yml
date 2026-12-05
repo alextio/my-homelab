@@ -1,0 +1,41 @@
+---
+# The Mac. Run it on the Mac itself: `just run workstations`.
+- name: Configure workstations
+  hosts: workstations
+  gather_facts: true
+  pre_tasks:
+    # The inventory's `macbook` is whatever machine runs Ansible
+    # (ansible_connection: local), so make sure that's the Mac.
+    - name: Require macOS
+      ansible.builtin.assert:
+        that: ansible_facts['system'] == 'Darwin'
+        fail_msg: workstations.yml configures the Mac; run it there, not from {{ ansible_facts['system'] }}.
+        quiet: true
+      tags: [always]
+  roles:
+    - {role: shell, tags: [shell]}
+    - {role: git_config, tags: [git_config]}
+    - {role: ssh_config, tags: [ssh_config]}
+    - {role: vscode_settings, tags: [vscode_settings]}
+    - {role: macos_settings, tags: [macos_settings]}
+    - {role: uv, tags: [uv]}
+    - {role: python, tags: [python]}
+    - {role: pre_commit, tags: [pre_commit]}
+    - {role: ansible_core, tags: [ansible_core]}
+    - {role: ansible_lint, tags: [ansible_lint]}
+    - {role: molecule, tags: [molecule]}
+    - {role: just, tags: [just]}
+    - {role: nodejs, tags: [nodejs]}
+    - {role: pnpm, tags: [pnpm]}
+    - {role: go, tags: [go]}
+    - {role: gh, tags: [gh]}
+    - {role: bws, tags: [bws]}
+    - {role: kubectl, tags: [kubectl]}
+    - {role: helm, tags: [helm]}
+    - {role: k9s, tags: [k9s]}
+    - {role: kind, tags: [kind]}
+    - {role: tofu, tags: [tofu]}
+    - {role: argocd_cli, tags: [argocd_cli]}
+    - {role: pi, tags: [pi]}
+    - {role: claude_code, tags: [claude_code]}
+    - {role: t3code, tags: [t3code]}

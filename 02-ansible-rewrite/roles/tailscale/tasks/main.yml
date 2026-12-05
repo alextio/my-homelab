@@ -1,0 +1,16 @@
+---
+- name: Require Linux
+  ansible.builtin.assert:
+    that: ansible_facts['system'] == 'Linux'
+    fail_msg: This role sets up Tailscale on Linux, as a systemd user service.
+    quiet: true
+
+- name: Set up tailscaled as a user service
+  ansible.builtin.include_tasks: userspace.yml
+
+- name: Apply pending daemon restarts
+  ansible.builtin.meta: flush_handlers
+
+- name: Log in or update settings
+  ansible.builtin.include_tasks: login.yml
+  when: not ansible_check_mode

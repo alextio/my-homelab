@@ -1,0 +1,18 @@
+---
+argument_specs:
+  main:
+    short_description: Install the GitHub CLI from its release files
+    options:
+      gh_version:
+        type: str
+        description: Release to install.
+      gh_sha256:
+        type: dict
+        description: sha256 of the release file per <system>_<architecture>.
+      gh_privacy_env:
+        type: dict
+        description: Environment the commands always run with, to keep telemetry off.
+      gh_extensions:
+        type: list
+        elements: str
+        description: Extensions (owner/repo) to install and keep up to date.

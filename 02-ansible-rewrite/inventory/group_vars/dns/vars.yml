@@ -1,0 +1,43 @@
+---
+# AdGuard Home (playbooks/dns.yml, the bcook254.adguardhome role).
+
+# Traefik's MetalLB IP; every *.lan name resolves here.
+# Keep in sync with 03-argocd-kubernetes/apps/traefik/values.yaml.
+dns_traefik_ip: 192.168.6.200
+# agentgateway's MetalLB IP. It terminates its own TLS, so its names bypass
+# Traefik. Keep in sync with 03-argocd-kubernetes/apps/agentgateway/gateway.yaml.
+dns_agentgateway_ip: 192.168.6.202
+
+# The role writes `domain:` unquoted into AdGuardHome.yaml, and a bare `*` is
+# a YAML alias, so wildcard domains carry their own inner quotes.
+adguardhome_rewrites:
+  # Every *.lan name goes to Traefik, which routes by Host header.
+  - domain: '"*.lan"'
+    answer: "{{ dns_traefik_ip }}"
+  # Let's Encrypt names (03-argocd-kubernetes/apps/traefik/
+  # certificate-wildcard-duckdns.yaml) also go to Traefik.
+  - domain: '"*.alextio.duckdns.org"'
+    answer: "{{ dns_traefik_ip }}"
+  # agentgateway terminates its own TLS; exact names win over the wildcards.
+  - domain: agentgateway.lan
+    answer: "{{ dns_agentgateway_ip }}"
+  - domain: agentgateway.alextio.duckdns.org
+    answer: "{{ dns_agentgateway_ip }}"
+
+# The role binds DNS and the web UI to 127.0.0.1 by default, which doesn't
+# serve the LAN.
+adguardhome_dnshosts:
+  - 0.0.0.0
+adguardhome_webhost: 0.0.0.0
+adguardhome_webport: 80
+adguardhome_local_domain_name: lan
+
+# Web UI login, pre-hashed (bcrypt): the role re-salts a plain password on
+# every run, which would show as a change each time. To (re)create the hash:
+#   read -rs "PW?AdGuard admin password: "; echo
+#   HASH=$(htpasswd -bnBC 10 "" "$PW" | tr -d ':\n')
+#   printf 'vault_adguard_admin_hashed_password: "%s"\n' "$HASH" \
+#     | ansible-vault encrypt --output inventory/group_vars/dns/vault.yml -
+adguardhome_users:
+  - username: admin
+    hashed_password: "{{ vault_adguard_admin_hashed_password }}"

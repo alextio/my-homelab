@@ -1,0 +1,14 @@
+---
+- name: Install argocd
+  ansible.builtin.import_role:
+    name: release_install
+  vars:
+    release_install_name: argocd
+    release_install_version: "{{ argocd_cli_version }}"
+    release_install_url: "{{ argocd_cli_url }}"
+    release_install_sha256: "{{ argocd_cli_sha256[argocd_cli_target] }}"
+    release_install_links:
+      argocd: argocd
+    release_install_completion:
+      argocd: [completion, bash]
+    release_install_environment: "{{ argocd_cli_privacy_env }}"

@@ -54,6 +54,26 @@ repos:
         files: ^02-ansible/
         pass_filenames: false
         stages: [pre-push]
+      - id: ansible-rewrite-vault-encrypted
+        name: 02-ansible-rewrite vault.yml files are encrypted
+        entry: bash -c 'cd 02-ansible-rewrite && scripts/check-vault-encrypted.sh'
+        language: system
+        files: ^02-ansible-rewrite/.*vault\.ya?ml$
+        pass_filenames: false
+      - id: ansible-rewrite-lint
+        name: 02-ansible-rewrite yamllint and ansible-lint
+        entry: bash -c 'unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE; cd 02-ansible-rewrite && yamllint --strict . && ansible-lint'
+        language: system
+        files: ^02-ansible-rewrite/.*\.(ya?ml|j2)$
+        pass_filenames: false
+        stages: [pre-push]
+      - id: ansible-rewrite-syntax-check
+        name: 02-ansible-rewrite syntax-check every playbook
+        entry: 02-ansible-rewrite/scripts/syntax-check.sh
+        language: script
+        files: ^02-ansible-rewrite/
+        pass_filenames: false
+        stages: [pre-push]
       # CI's validate job: render, kubeconform, repo rules. Needs helm,
       # kubectl and uv (which brings pyyaml), and network access to pull
       # charts and schemas; it takes about a minute.

@@ -1,0 +1,23 @@
+---
+# k3s.orchestration (k3s-io/k3s-ansible) settings. Servers and agents come
+# from OpenTofu's ansible_groups: k3s_server and k3s_agent.
+# renovate: datasource=github-releases depName=k3s-io/k3s
+k3s_version: "v1.36.5+k3s1"
+server_group: k3s_server
+agent_group: k3s_agent
+api_endpoint: "{{ hostvars[groups['k3s_server'][0]]['ansible_host'] }}"
+# Don't write KUBECONFIG into the user's shell config.
+user_kubectl: false
+# The config file can hold the cluster token: owner-only.
+k3s_server_config_mode: "0600"
+server_config_yaml: |
+  disable: ["traefik", "servicelb"]
+  write-kubeconfig-mode: "0600"
+# The join token. Undefined: the collection reads it from the first server.
+# To pin it, copy /var/lib/rancher/k3s/server/token into the vault as
+# vault_k3s_token and uncomment:
+# token: "{{ vault_k3s_token }}"
+
+# roles/argocd_bootstrap: its chart version (in the role's defaults) is for
+# the first install only. After that, Argo CD manages itself from
+# 03-argocd-kubernetes (apps/argocd), which is the source of truth.

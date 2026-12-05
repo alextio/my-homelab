@@ -1,0 +1,20 @@
+---
+# Galaxy content, all pinned. Install with `just deps` (into .ansible/).
+roles:
+  # Minor version tracks the AdGuard Home release (107.77.x -> 0.107.77).
+  - name: bcook254.adguardhome
+    version: 107.77.0
+
+collections:
+  - name: https://github.com/k3s-io/k3s-ansible.git
+    type: git
+    version: 1.3.0
+  # k3s.orchestration's dependencies, pinned here.
+  - name: ansible.posix
+    version: 2.2.2
+  - name: ansible.utils
+    version: 6.1.1
+  - name: community.general
+    version: 14.1.0
+  - name: kubernetes.core
+    version: 6.6.0

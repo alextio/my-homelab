@@ -1,0 +1,6 @@
+---
+# Derived values; edit defaults/main.yml instead.
+just_target: "{{ ansible_facts['system'] | lower }}_{{ ansible_facts['architecture'] }}"
+just_asset: >-
+  {{ {'linux_x86_64': 'x86_64-unknown-linux-musl', 'linux_aarch64': 'aarch64-unknown-linux-musl', 'darwin_x86_64': 'x86_64-apple-darwin', 'darwin_arm64': 'aarch64-apple-darwin'}[just_target] }}
+just_url: https://github.com/casey/just/releases/download/{{ just_version }}/just-{{ just_version }}-{{ just_asset }}.tar.gz

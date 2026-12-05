@@ -1,0 +1,11 @@
+---
+galaxy_info:
+  author: homelab
+  description: Apply macOS settings
+  license: proprietary
+  min_ansible_version: "2.17"
+  platforms:
+    - name: MacOSX
+      versions: [all]
+  galaxy_tags: [macos]
+dependencies: []

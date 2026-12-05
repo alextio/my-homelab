@@ -1,0 +1,7 @@
+---
+# renovate: datasource=pypi depName=pre-commit
+pre_commit_version: "4.7.0"
+# Extra packages installed into the same environment.
+pre_commit_with: []
+# pre-commit sends no telemetry.
+pre_commit_privacy_env: {}

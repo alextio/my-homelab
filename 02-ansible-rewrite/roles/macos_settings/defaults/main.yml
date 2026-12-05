@@ -1,0 +1,4 @@
+---
+# macOS only. Swaps the key in the Src/Dst pair in the plist template at login.
+# Nothing to turn off: this role installs no tool.
+macos_settings_privacy_env: {}

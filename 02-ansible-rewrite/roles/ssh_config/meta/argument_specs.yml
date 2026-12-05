@@ -1,0 +1,8 @@
+---
+argument_specs:
+  main:
+    short_description: Write ~/.ssh/config from the inventory
+    options:
+      ssh_config_tmux: {type: bool, description: Add a <host>-tmux entry for each host.}
+      ssh_config_identity_file: {type: str, description: Default key.}
+      ssh_config_privacy_env: {type: dict, description: Empty; nothing installed.}

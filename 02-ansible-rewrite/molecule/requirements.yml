@@ -1,0 +1,7 @@
+---
+# For Molecule's docker driver; CI installs these before the scenarios.
+collections:
+  - name: community.docker
+    version: 5.4.1
+  - name: ansible.posix
+    version: 2.2.2

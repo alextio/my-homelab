@@ -1,0 +1,13 @@
+---
+argument_specs:
+  main:
+    short_description: Install Argo CD on a fresh cluster with Helm
+    options:
+      argocd_bootstrap_chart_version: {type: str, description: argo-cd chart version.}
+      argocd_bootstrap_chart_repo: {type: str, description: Chart repository.}
+      argocd_bootstrap_namespace: {type: str, description: Namespace for Argo CD.}
+      argocd_bootstrap_release_name: {type: str, description: Helm release name.}
+      argocd_bootstrap_kubeconfig: {type: str, description: Kubeconfig on the host.}
+      argocd_bootstrap_values: {type: dict, description: Helm values for the first install.}
+      argocd_bootstrap_install_python_client: {type: bool, description: Install python3-kubernetes with apt.}
+      argocd_bootstrap_privacy_env: {type: dict, description: Empty; nothing to turn off.}

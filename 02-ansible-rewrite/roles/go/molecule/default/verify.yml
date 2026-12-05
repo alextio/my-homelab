@@ -1,0 +1,24 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  become_user: tester
+  gather_facts: false
+  tasks:
+    # As the user logs in: the PATH rule.
+    - name: Check the commands are on PATH in an interactive shell
+      ansible.builtin.command: bash -ic 'command -v go gofmt'
+      changed_when: false
+
+    - name: Check Go's telemetry is off
+      ansible.builtin.command: bash -ic 'go telemetry'
+      register: go_verify_telemetry
+      changed_when: false
+      failed_when: go_verify_telemetry.stdout | trim != 'off'
+
+    - name: Check go install's folder is on PATH
+      ansible.builtin.command: bash -ic 'case ":$PATH:" in *":$HOME/go/bin:"*) ;; *) exit 1 ;; esac'
+      args:
+        # Leave $PATH and $HOME for bash, not the module's environment.
+        expand_argument_vars: false
+      changed_when: false
