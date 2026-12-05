@@ -1,0 +1,24 @@
+---
+# The machine Ansible runs on: any roles, named by their folder in roles/.
+#   just local just,pnpm
+#   ansible-playbook playbooks/localhost.yml -e roles_to_run=just,pnpm
+# It runs as you, without sudo, so leave out the roles that need it
+# (podman_docker, k3s, dns). release_install is a helper for other roles.
+- name: Configure localhost
+  hosts: localhost
+  connection: local
+  gather_facts: true
+  pre_tasks:
+    - name: Require a list of roles
+      ansible.builtin.assert:
+        that: roles_to_run is defined and roles_to_run | length > 0
+        fail_msg: Name the roles to run, e.g. -e roles_to_run=just,pnpm
+        quiet: true
+  tasks:
+    - name: Run each named role
+      ansible.builtin.include_role:
+        name: "{{ localhost_role }}"
+      # A comma-separated string from -e key=value, or a list from JSON.
+      loop: "{{ roles_to_run.split(',') if roles_to_run is string else roles_to_run }}"
+      loop_control:
+        loop_var: localhost_role
