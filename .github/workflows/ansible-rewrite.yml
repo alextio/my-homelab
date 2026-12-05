@@ -1,14 +1,20 @@
 name: ansible-rewrite
 
-# 02-ansible-rewrite: lint, syntax check, vault check, and Molecule for every
-# role scenario. Becomes the `ansible` workflow when the rewrite replaces
-# 02-ansible.
+# 02-ansible-rewrite: lint, syntax check, vault check, and Molecule for the
+# role scenarios a change can affect (ci/molecule-matrix.sh). Becomes the
+# `ansible` workflow when the rewrite replaces 02-ansible.
 on:
   pull_request:
-    paths: ["02-ansible-rewrite/**", ".github/workflows/ansible-rewrite.yml"]
+    paths: ["02-ansible-rewrite/**", ".github/workflows/ansible-rewrite.yml", "ci/molecule-matrix.sh"]
   push:
     branches: [main]
-    paths: ["02-ansible-rewrite/**", ".github/workflows/ansible-rewrite.yml"]
+    paths: ["02-ansible-rewrite/**", ".github/workflows/ansible-rewrite.yml", "ci/molecule-matrix.sh"]
+  # Pushes run only the scenarios of the roles they change (see
+  # ci/molecule-matrix.sh). Once a week, test every role, to catch a role
+  # broken by a change the script didn't link to it.
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -46,7 +52,8 @@ jobs:
           run=$(ci/changed-since-push.sh \
             02-ansible-rewrite/ \
             ':(exclude,glob)02-ansible-rewrite/**/*.md' \
-            .github/workflows/ansible-rewrite.yml)
+            .github/workflows/ansible-rewrite.yml \
+            ci/molecule-matrix.sh)
           echo "run=$run" >> "$GITHUB_OUTPUT"
 
   lint:
@@ -86,18 +93,24 @@ jobs:
       matrix: ${{ steps.list.outputs.matrix }}
     steps:
       - uses: actions/checkout@v4
-      # Every roles/<role>/molecule/<scenario>, as [{role, scenario}].
+        with:
+          fetch-depth: 0
+      # The roles/<role>/molecule/<scenario> of the roles this push can
+      # affect, as [{role, scenario}]. A PR's first run (no `before`)
+      # compares with main; a scheduled or manual run tests every role.
       - id: list
+        working-directory: .
+        env:
+          BASE: ${{ github.event.before || github.event.pull_request.base.sha }}
+          AFTER: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
-          matrix=$(for f in roles/*/molecule/*/molecule.yml; do
-            role=${f#roles/}; role=${role%%/*}
-            scenario=$(basename "$(dirname "$f")")
-            printf '{"role":"%s","scenario":"%s"}\n' "$role" "$scenario"
-          done | jq -sc .)
+          matrix=$(ci/molecule-matrix.sh)
           echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
 
   molecule:
     needs: scenarios
+    # An empty matrix is an error, so skip the job when no role changed.
+    if: needs.scenarios.outputs.matrix != '[]'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
