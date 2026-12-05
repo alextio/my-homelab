@@ -2,7 +2,7 @@
 # Any roles, named by their folder in roles/, on the machine Ansible runs on
 # or, with target_hosts, on any hosts or groups in the inventory.
 #   just install just,pnpm
-#   just install just,pnpm coder-1,hp
+#   just install just,pnpm --hosts coder-1,hp
 #   ansible-playbook playbooks/install.yml -e roles_to_run=just,pnpm -e target_hosts=coder-1
 # It runs without sudo, so leave out the roles that need it (podman_docker,
 # k3s, dns). release_install is a helper for other roles.
