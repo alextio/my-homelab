@@ -41,6 +41,42 @@ is the worked example.
    work. Open an issue for each (see [../plan/AGENTS.md](../plan/AGENTS.md))
    and link it in the bullet (`#N`); `ci/check-journey-todo.sh`
    (pre-commit) fails a bullet without one.
+8. **`## Session cost`**: what the work cost in Claude Code, and how to do
+   it cheaper next time. See [Session cost](#session-cost) below.
+
+## Session cost
+
+Scope it to the journey, not to a time window.
+
+- **Which sessions.** Transcripts are
+  `~/.claude/projects/-workspace/<session-id>.jsonl`, with subagent
+  transcripts under `<session-id>/`. Take the current session plus any
+  session from the journey's dates whose transcript mentions its branch,
+  files or commits. Ask the user only when it's unclear whether a session
+  belongs.
+- **Tokens.** Run the session-report plugin's `analyze-sessions.mjs` with
+  `--json --dir <scratch>`, where `<scratch>` holds copies of only the chosen
+  transcripts laid out like `~/.claude/projects`.
+- **Tool calls.** Count them from the transcripts: calls per tool, failed
+  calls, denied calls, files read more than once, and repeated identical
+  commands.
+- **Cost.** Price tokens per model and per type (input, cache write, cache
+  read, output), using prices from the `claude-api` skill, not memory. Give
+  the total in dollars and in tokens. On a subscription, call it the
+  equivalent API cost.
+
+The section contains:
+
+1. A totals table: sessions, tokens by type, cache-hit rate, total tokens,
+   total cost in dollars.
+2. A `Tool | Calls | Failed | Denied` table.
+3. The three most expensive prompts, each summarized in a few words.
+4. **Efficiency suggestions**: two to four, each tied to a number above
+   (e.g. "read `values.yaml` 6 times; once would have done"). If one is a
+   lasting lesson, also add it to [../agents/](../agents/).
+
+Report only numbers and short summaries: no command text, file contents,
+or account and organization IDs from the transcripts.
 
 ## Rules
 
