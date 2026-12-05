@@ -1,5 +1,6 @@
 # Rewrite 02-ansible with standard Ansible structure
 
+Issue: #19
 Status: in progress, built in `02-ansible-rewrite/` (one PR); see
 "Changes while building it" for where it differs from the first plan.
 

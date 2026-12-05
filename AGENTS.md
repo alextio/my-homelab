@@ -29,7 +29,7 @@ This file is a table of contents. Read the file for a topic before working on it
 | [03-argocd-kubernetes/AGENTS.md](03-argocd-kubernetes/AGENTS.md) | Argo CD: sync waves, IP allocations, ExternalSecrets, Reloader opt-ins |
 | [.devcontainer/AGENTS.md](.devcontainer/AGENTS.md) | Dev container build verification |
 | [docs/journey/AGENTS.md](docs/journey/AGENTS.md) | Write-ups of past work. When the user says "write a report of what we did", read this first and write the report there in its format |
-| [docs/plan/AGENTS.md](docs/plan/AGENTS.md) | The roadmap. When a journey report has "Still to do" items, add them to the roadmap; when a roadmap item is done, remove it |
+| [docs/plan/AGENTS.md](docs/plan/AGENTS.md) | The roadmap is GitHub issues; design notes live here. Open issues for "Still to do" items; PRs say `Closes #N` |
 
 ## Adding instructions
 

@@ -1,38 +1,47 @@
 # Agent Instructions — docs/plan
 
-The roadmap: improvements we intend to make. [docs/journey/](../journey/)
-records work that is done; this folder records work that isn't yet.
+The roadmap is [GitHub issues](https://github.com/alextio/my-homelab/issues).
+This folder holds design notes for the items that need one.
+[docs/journey/](../journey/) records work that is done.
 
-## Layout
+## Issues
 
-- **[README.md](README.md)** is the roadmap: one line per item, grouped by
-  horizon. It is the only file every item appears in.
-- **`<topic>.md`**: a design note for an item that needs one (several
-  options, a security trade-off, open questions). Most items don't need one.
-  Name it by topic in kebab case, with no date or number: plans move, and the
-  date belongs to the journey write-up when the work is done.
+- **Labels:** exactly one horizon: `now` (being worked on, or next up),
+  `next` (decided, not started), `later` (ideas, or waiting on something),
+  `housekeeping` (merges, cleanups and checks left over from past work).
+  Add `blocked` when it waits on hardware or another issue, and an
+  `area:*` label when one fits.
+- **Body:** the sections in `.github/ISSUE_TEMPLATE/roadmap.md`: what and
+  why, the design note if there is one, and the journey write-up it came
+  from. Keep any `TODO(...)` tag and file path from the code. Say what a
+  blocked item waits on (`Waits on #N.`).
+- **You may open, label and comment on issues without asking.** Don't
+  close one by hand (`.claude/settings.json` denies `gh issue close`): a
+  PR with `Closes #N` closes it when the user merges. If an issue turns
+  out to be done already or not wanted, comment why and ask the user to
+  close it.
+- **Facts come from the repo and cluster, not memory.** Before opening an
+  issue from a journey write-up, check it is still open (branch unmerged,
+  TODO still in the code) and not already an issue (`gh issue list
+  --search`).
+- No secrets in issues: they are public.
 
-## README.md
+## Pull requests
 
-Sections, in this order:
-
-1. **Now**: being worked on, or next up.
-2. **Next**: decided, not started.
-3. **Later**: ideas and things waiting on something else (hardware, another
-   item). Say what it waits on.
-4. **Housekeeping**: merges, commits and cleanups left over from past work.
-   They aren't improvements, but they shouldn't get lost.
-
-Each item is one bullet: **bold short title**, one sentence on what and why,
-then links: the design note if there is one, and `from:` the journey
-write-up it came from. Keep any `TODO(...)` tag and file path from the code.
+Every PR names its issue under `## Issue`: `Closes #N`, `Part of #N`, or
+`No issue: <why>`. The `pr-body` workflow checks it.
 
 ## Design notes
 
+A **`<topic>.md`** for an item that needs one (several options, a security
+trade-off, open questions). Most don't. Name it by topic in kebab case,
+with no date or number. `ci/check-plan-dir.sh` (pre-commit) fails if a
+note has no `Issue:` line, or if a roadmap file comes back.
+
 Sections, in this order:
 
-1. **`# <Title>`**, then `Status: idea | planned | in progress` and
-   `Depends on:` (other items, hardware), if anything.
+1. **`# <Title>`**, then `Issue: #N`, `Status: idea | planned | in
+   progress`, and `Depends on:` (other issues, hardware), if anything.
 2. **`## Why`**: the problem and what it costs to leave it.
 3. **`## Options`**: each option with its trade-offs; mark the preferred one.
 4. **`## Security`**: what becomes reachable, who gets access, where secrets
@@ -40,18 +49,10 @@ Sections, in this order:
    "none" only if you checked.
 5. **`## Open questions`**.
 
-## When an item is done
-
-Write the journey report (see [../journey/AGENTS.md](../journey/AGENTS.md)),
-then remove the item from README.md and delete its design note. The journey
-report carries the reasoning from then on, so don't keep a "done" list here.
-Add the report's "Still to do" items to README.md.
+Delete the note in the PR that closes its issue. The journey report
+carries the reasoning from then on.
 
 ## Rules
 
-- Facts come from the repo and cluster, not memory. Before seeding an item
-  from a journey write-up, check it is still open (branch unmerged, TODO
-  still in the code).
-- No secrets, same as the journey files.
-- Commit roadmap changes with the work that prompted them. Commit messages
-  follow [../agents/git.md](../agents/git.md).
+- Don't commit unless asked. Commit messages follow
+  [../agents/git.md](../agents/git.md).

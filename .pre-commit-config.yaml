@@ -84,6 +84,18 @@ repos:
         files: ^03-argocd-kubernetes/(manifests/|apps/|AGENTS\.md$|ci/)
         pass_filenames: false
         stages: [pre-push]
+      # The roadmap is GitHub issues (docs/plan/AGENTS.md).
+      - id: plan-dir
+        name: docs/plan has design notes only, each linked to an issue
+        entry: ci/check-plan-dir.sh
+        language: script
+        files: ^docs/plan/
+        pass_filenames: false
+      - id: journey-todo-issues
+        name: journey "Still to do" items link an issue
+        entry: ci/check-journey-todo.sh
+        language: script
+        files: ^docs/journey/\d{8}-.*\.md$
       - id: commit-msg-format
         name: commit message format
         entry: ci/check-commit-msg.sh

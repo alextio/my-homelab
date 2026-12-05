@@ -1,3 +1,7 @@
+## Issue
+
+<!-- One of: "Closes #N" (merging closes it), "Part of #N", or "No issue: <why>". The pr-body check requires it. -->
+
 ## Why
 
 <!-- The problem or goal. The diff shows what changed; say why. -->
