@@ -18,7 +18,7 @@ Deploying a service like MetalLB is a learning exercise, and its outcome is thes
 
 ## CI and pull requests
 
-**Merging to `main` deploys.** `main` is protected: work on a branch, open a PR, and leave the merge to the user (see the root `AGENTS.md`). CI (`.github/workflows/k8s.yml` at the repo root) has no cluster access; it checks what Argo CD *would* apply:
+**Merging to `main` deploys**, so the merge is the user's (see the root `AGENTS.md`). CI (`.github/workflows/k8s.yml` at the repo root) has no cluster access; it checks what Argo CD *would* apply:
 
 - `ci/render.py` renders every Application the way Argo CD does (root chart, then each child's Helm chart with its `$values` files, directory and kustomize sources, external git paths), one file per Application, with Secret data redacted.
 - kubeconform validates the render against Kubernetes 1.36 and the CRDs-catalog schemas.
