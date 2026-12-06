@@ -10,6 +10,7 @@
       "Bash(gh issue close:*)"
     ]
   },
+  "bashOutputMaxChars": 10000,
   "hooks": {
     "UserPromptSubmit": [
       {
@@ -17,6 +18,17 @@
           {
             "type": "command",
             "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/issue-scope.sh"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/no-polling.sh"
           }
         ]
       }
