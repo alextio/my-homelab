@@ -35,3 +35,4 @@ scripts/k3sup
 !.claude/hooks/
 .claude/hooks/*
 !.claude/hooks/issue-scope.sh
+!.claude/hooks/no-polling.sh
