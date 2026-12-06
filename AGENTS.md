@@ -9,6 +9,7 @@ This file is a table of contents. Read the file for a topic before working on it
 - Never commit secrets: `.env` files, API tokens, SSH private keys, files with real credentials.
 - Never merge a PR. The user merges.
 - Never run anything against live infrastructure (`tofu apply`, playbooks without `--check`) without explicit confirmation in this session.
+- One session works on one issue. When a request falls outside it, offer to open a new issue instead of doing it here ([docs/agents/issue-sessions.md](docs/agents/issue-sessions.md)).
 
 ## Topics
 
@@ -19,6 +20,7 @@ This file is a table of contents. Read the file for a topic before working on it
 | [docs/agents/answering-questions.md](docs/agents/answering-questions.md) | "How can I …" means teach the commands, don't run them; "what about …" gets an answer before any commit |
 | [docs/agents/vague-requests.md](docs/agents/vague-requests.md) | For a vague wish, state the plan (names, flags, files) and wait before changing anything |
 | [docs/agents/environment.md](docs/agents/environment.md) | No `sudo`, rootless containers |
+| [docs/agents/issue-sessions.md](docs/agents/issue-sessions.md) | One session per issue; offer a new issue when the user diverges |
 
 ## Per-directory instructions
 
