@@ -10,7 +10,3 @@ bws_sha256:
   darwin_arm64: "9cb1c1c6e6164d83b2e339883ba02b4cbb37188ce9a484b1ce8249443163e066"
 # bws sends no telemetry (checked December 2026).
 bws_privacy_env: {}
-# Where playbooks/store-bws-token.yml keeps the access token, and where
-# bws.sh reads it from: the macOS keychain, or an owner-only file on Linux.
-bws_keychain_service: bws-access-token
-bws_token_file: "{{ ansible_facts['env']['HOME'] }}/.config/bws/access_token"

@@ -1,0 +1,15 @@
+---
+# Personal instructions for Claude Code on every host. Separate from the
+# claude_code role, which installs the tool and holds no preferences.
+- name: Create ~/.claude
+  ansible.builtin.file:
+    path: "{{ ansible_facts['env']['HOME'] }}/.claude"
+    state: directory
+    mode: "0755"
+
+- name: Write the global CLAUDE.md
+  ansible.builtin.template:
+    src: CLAUDE.md.j2
+    dest: "{{ ansible_facts['env']['HOME'] }}/.claude/CLAUDE.md"
+    mode: "0644"
+    backup: true

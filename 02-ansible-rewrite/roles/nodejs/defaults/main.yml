@@ -11,7 +11,6 @@ nodejs_versions:
   - "lts/*"
 nodejs_default_version: "lts/*"
 # Global npm packages for the default Node.js. Add @<version> to pin one.
-nodejs_npm_packages:
-  - "@devcontainers/cli"
+nodejs_npm_packages: []
 # Node.js and npm send no telemetry; nothing to turn off.
 nodejs_privacy_env: {}

@@ -3,7 +3,6 @@
 ansible_core_version: "2.22.1"
 ansible_core_python: "3.13"
 # Extra packages installed into the same environment.
-ansible_core_with:
-  - "argcomplete"
+ansible_core_with: []
 # ansible-core sends no telemetry.
 ansible_core_privacy_env: {}

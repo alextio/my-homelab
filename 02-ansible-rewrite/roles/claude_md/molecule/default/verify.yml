@@ -1,0 +1,17 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  become_user: tester
+  gather_facts: false
+  tasks:
+    - name: Read ~/.claude/CLAUDE.md
+      ansible.builtin.stat:
+        path: /home/tester/.claude/CLAUDE.md
+      register: claude_md_verify_file
+
+    - name: Check the global CLAUDE.md is there
+      ansible.builtin.assert:
+        that: claude_md_verify_file.stat.exists and claude_md_verify_file.stat.size > 0
+        fail_msg: ~/.claude/CLAUDE.md is missing or empty.
+        quiet: true

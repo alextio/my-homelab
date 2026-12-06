@@ -5,13 +5,6 @@
     state: directory
     mode: "0755"
 
-- name: Write the global CLAUDE.md
-  ansible.builtin.template:
-    src: CLAUDE.md.j2
-    dest: "{{ ansible_facts['env']['HOME'] }}/.claude/CLAUDE.md"
-    mode: "0644"
-    backup: true
-
 - name: Install a pinned Claude Code from npm
   ansible.builtin.include_tasks: npm.yml
   when: claude_code_npm_version | length > 0

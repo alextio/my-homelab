@@ -19,7 +19,7 @@ argument_specs:
       nodejs_npm_packages:
         type: list
         elements: str
-        description: Global npm packages.
+        description: Global npm packages for the default Node.js. None by default.
       nodejs_privacy_env:
         type: dict
         description: Empty; Node.js and npm have no telemetry.

@@ -18,5 +18,6 @@
     # The coding agents, then the servers that run them.
     - {role: pi, tags: [pi]}
     - {role: claude_code, tags: [claude_code]}
+    - {role: claude_md, tags: [claude_md]}
     - {role: t3code, tags: [t3code]}
     - {role: orca, tags: [orca]}

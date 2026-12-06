@@ -12,9 +12,3 @@ argument_specs:
       bws_privacy_env:
         type: dict
         description: Environment bws always runs with.
-      bws_keychain_service:
-        type: str
-        description: macOS keychain item that holds the access token.
-      bws_token_file:
-        type: str
-        description: Linux file that holds the access token.

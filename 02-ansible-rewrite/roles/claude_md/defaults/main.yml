@@ -1,0 +1,3 @@
+---
+# Nothing to turn off: this role installs no tool.
+claude_md_privacy_env: {}

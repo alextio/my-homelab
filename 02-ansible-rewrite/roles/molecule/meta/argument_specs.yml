@@ -12,7 +12,7 @@ argument_specs:
       molecule_with:
         type: list
         elements: str
-        description: Extra packages for the same environment.
+        description: Extra packages for the same environment, such as a driver plugin. None by default.
       molecule_privacy_env:
         type: dict
         description: Environment for the install. Empty; the tool has no telemetry.

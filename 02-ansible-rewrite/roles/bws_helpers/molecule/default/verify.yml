@@ -1,0 +1,32 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  become_user: tester
+  gather_facts: false
+  tasks:
+    # As the user logs in: the PATH rule.
+    - name: Check the commands are on PATH in an interactive shell
+      ansible.builtin.command: bash -ic 'command -v bws bws_upsert_secret.sh'
+      changed_when: false
+
+    # The shell.d snippet must load cleanly with no token stored yet.
+    - name: Check a shell without a stored token has no BWS_ACCESS_TOKEN
+      ansible.builtin.command: bash -ic 'test -z "${BWS_ACCESS_TOKEN+set}"'
+      changed_when: false
+
+    - name: Create the bws config folder
+      ansible.builtin.file:
+        path: /home/tester/.config/bws
+        state: directory
+        mode: "0700"
+
+    - name: Store a test token
+      ansible.builtin.copy:
+        content: molecule-token
+        dest: /home/tester/.config/bws/access_token
+        mode: "0600"
+
+    - name: Check interactive shells export the stored token
+      ansible.builtin.command: bash -ic 'test "$BWS_ACCESS_TOKEN" = molecule-token'
+      changed_when: false
