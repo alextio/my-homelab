@@ -12,7 +12,7 @@ argument_specs:
       ansible_core_with:
         type: list
         elements: str
-        description: Extra packages for the same environment.
+        description: Extra packages for the same environment. None by default.
       ansible_core_privacy_env:
         type: dict
         description: Environment for the install. Empty; the tool has no telemetry.

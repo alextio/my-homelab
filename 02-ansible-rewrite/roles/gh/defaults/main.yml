@@ -13,5 +13,4 @@ gh_privacy_env:
   GH_TELEMETRY: "disabled"
   DO_NOT_TRACK: "1"
 # Installed and upgraded on every run (not pinned).
-gh_extensions:
-  - nektos/gh-act
+gh_extensions: []

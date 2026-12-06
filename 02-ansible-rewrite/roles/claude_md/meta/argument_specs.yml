@@ -1,0 +1,6 @@
+---
+argument_specs:
+  main:
+    short_description: Write the global CLAUDE.md for Claude Code
+    options:
+      claude_md_privacy_env: {type: dict, description: Empty; nothing installed.}

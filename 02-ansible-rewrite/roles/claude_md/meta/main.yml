@@ -1,0 +1,15 @@
+---
+galaxy_info:
+  author: homelab
+  description: Write the global CLAUDE.md for Claude Code
+  license: proprietary
+  min_ansible_version: "2.17"
+  platforms:
+    - name: Debian
+      versions: [trixie]
+    - name: Ubuntu
+      versions: [noble]
+    - name: MacOSX
+      versions: [all]
+  galaxy_tags: [ai, agent]
+dependencies: []

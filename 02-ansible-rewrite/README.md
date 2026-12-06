@@ -49,6 +49,8 @@ Each recipe is a plain `ansible-playbook playbooks/<playbook>.yml --limit
 | `tailscale` | Tailscale as a user service, userspace networking (not in a playbook yet) |
 | `podman_docker` | Rootless Podman as a Docker drop-in |
 | `shell`, `git_config`, `ssh_config`, `vscode_settings`, `macos_settings` | Config files |
+| `claude_md` | The global `~/.claude/CLAUDE.md` |
+| `bws_helpers` | `bws_upsert_secret.sh`, and `BWS_ACCESS_TOKEN` in interactive shells (stored by `store-bws-token.yml`) |
 | `argocd_bootstrap` | Argo CD on a fresh cluster |
 
 ## Add a host

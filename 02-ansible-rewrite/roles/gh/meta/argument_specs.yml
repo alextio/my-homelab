@@ -15,4 +15,4 @@ argument_specs:
       gh_extensions:
         type: list
         elements: str
-        description: Extensions (owner/repo) to install and keep up to date.
+        description: Extensions (owner/repo) to install and keep up to date. None by default.

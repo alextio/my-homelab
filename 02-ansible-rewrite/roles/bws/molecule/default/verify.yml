@@ -7,5 +7,5 @@
   tasks:
     # As the user logs in: the PATH rule.
     - name: Check the commands are on PATH in an interactive shell
-      ansible.builtin.command: bash -ic 'command -v bws bws_upsert_secret.sh'
+      ansible.builtin.command: bash -ic 'command -v bws'
       changed_when: false

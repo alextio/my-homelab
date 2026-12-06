@@ -1,0 +1,7 @@
+---
+# Where playbooks/store-bws-token.yml keeps the access token, and where
+# bws.sh reads it from: the macOS keychain, or an owner-only file on Linux.
+bws_helpers_keychain_service: bws-access-token
+bws_helpers_token_file: "{{ ansible_facts['env']['HOME'] }}/.config/bws/access_token"
+# Nothing to turn off: this role installs no tool of its own.
+bws_helpers_privacy_env: {}

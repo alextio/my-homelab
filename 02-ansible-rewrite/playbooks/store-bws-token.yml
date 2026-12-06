@@ -1,6 +1,6 @@
 ---
-# Procedure: store a bws access token where roles/bws's bws.sh reads it: the
-# macOS keychain, or an owner-only file on Linux.
+# Procedure: store a bws access token where roles/bws_helpers's bws.sh reads
+# it: the macOS keychain, or an owner-only file on Linux.
 #   just run store-bws-token macbook
 - name: Store the bws access token
   hosts: all
@@ -13,11 +13,11 @@
       private: true
   vars_files:
     # The keychain item and token file bws.sh reads.
-    - ../roles/bws/defaults/main.yml
+    - ../roles/bws_helpers/defaults/main.yml
   tasks:
     - name: Read the token in the macOS keychain
       ansible.builtin.command: >-
-        security find-generic-password -a {{ ansible_facts['user_id'] }} -s {{ bws_keychain_service }} -w
+        security find-generic-password -a {{ ansible_facts['user_id'] }} -s {{ bws_helpers_keychain_service }} -w
       register: bws_keychain_current
       changed_when: false
       failed_when: false
@@ -31,7 +31,7 @@
       ansible.builtin.command:
         cmd: security -i
         stdin: >-
-          add-generic-password -U -a {{ ansible_facts['user_id'] }} -s {{ bws_keychain_service }}
+          add-generic-password -U -a {{ ansible_facts['user_id'] }} -s {{ bws_helpers_keychain_service }}
           -w "{{ bws_access_token }}"
       no_log: true
       changed_when: true
@@ -42,7 +42,7 @@
 
     - name: Create the bws config folder
       ansible.builtin.file:
-        path: "{{ bws_token_file | dirname }}"
+        path: "{{ bws_helpers_token_file | dirname }}"
         state: directory
         mode: "0700"
       when: ansible_facts['system'] == 'Linux'
@@ -51,7 +51,7 @@
     - name: Store the token in an owner-only file
       ansible.builtin.copy:
         content: "{{ bws_access_token }}"
-        dest: "{{ bws_token_file }}"
+        dest: "{{ bws_helpers_token_file }}"
         mode: "0600"
       no_log: true
       when:

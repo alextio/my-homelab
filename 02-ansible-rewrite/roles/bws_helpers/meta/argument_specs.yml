@@ -1,0 +1,14 @@
+---
+argument_specs:
+  main:
+    short_description: Install bws_upsert_secret.sh and export BWS_ACCESS_TOKEN in interactive shells
+    options:
+      bws_helpers_keychain_service:
+        type: str
+        description: macOS keychain item that holds the access token.
+      bws_helpers_token_file:
+        type: str
+        description: Linux file that holds the access token.
+      bws_helpers_privacy_env:
+        type: dict
+        description: Empty; nothing installed but scripts (bws is the bws role's).

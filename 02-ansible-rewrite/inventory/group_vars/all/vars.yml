@@ -1,0 +1,8 @@
+---
+# Preferences on top of the tool roles' generic defaults.
+# Telemetry stays on for Claude Code, by choice; the role turns it off.
+claude_code_privacy_env: {}
+gh_extensions: [nektos/gh-act]
+nodejs_npm_packages: ["@devcontainers/cli"]
+ansible_core_with: [argcomplete]
+molecule_with: ["molecule-plugins[docker]"]

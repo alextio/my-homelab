@@ -30,6 +30,7 @@
     - {role: go, tags: [go]}
     - {role: gh, tags: [gh]}
     - {role: bws, tags: [bws]}
+    - {role: bws_helpers, tags: [bws_helpers]}
     - {role: kubectl, tags: [kubectl]}
     - {role: helm, tags: [helm]}
     - {role: k9s, tags: [k9s]}
@@ -38,4 +39,5 @@
     - {role: argocd_cli, tags: [argocd_cli]}
     - {role: pi, tags: [pi]}
     - {role: claude_code, tags: [claude_code]}
+    - {role: claude_md, tags: [claude_md]}
     - {role: t3code, tags: [t3code]}

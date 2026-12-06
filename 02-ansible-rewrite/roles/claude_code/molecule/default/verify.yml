@@ -13,3 +13,16 @@
     - name: Check claude runs
       ansible.builtin.command: bash -ic 'claude --version'
       changed_when: false
+
+    - name: Read ~/.claude/settings.json
+      ansible.builtin.slurp:
+        src: /home/tester/.claude/settings.json
+      register: claude_code_verify_settings
+
+    - name: Check Claude Code runs with telemetry off
+      ansible.builtin.assert:
+        that: >-
+          ((claude_code_verify_settings.content | b64decode | from_json).env | default({}))
+          .DISABLE_TELEMETRY | default('') == '1'
+        fail_msg: settings.json's env doesn't set DISABLE_TELEMETRY to "1".
+        quiet: true
