@@ -49,8 +49,25 @@ Sections, in this order:
    "none" only if you checked.
 5. **`## Open questions`**.
 
-Delete the note in the PR that closes its issue. The journey report
-carries the reasoning from then on.
+The note records decisions, not progress. Progress lives in the issues.
+
+### From note to work
+
+A design session ends when the note is decided. Don't start
+implementing in the same session (see
+[../agents/issue-sessions.md](../agents/issue-sessions.md)):
+
+- If the work fits in one session and one PR, the note's issue is the
+  work item.
+- Otherwise split it into **phase issues**, each one session and one PR.
+  Make them sub-issues of the note's issue. Each body links the section
+  it implements (`docs/plan/<topic>.md#<section>`) and says what is in
+  and out of scope. A phase PR says `Closes #<phase>`.
+
+Delete the note in the PR that closes the last open issue for it (the
+note's own issue, or its last phase issue: that PR also says
+`Closes #<parent>`). The journey report carries the reasoning from then
+on.
 
 ## Rules
 
