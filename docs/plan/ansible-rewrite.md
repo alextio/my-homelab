@@ -55,7 +55,7 @@ the reason.
 │   ├── t3code/ orca/ docker/ podman_docker/ tailscale/
 │   └── argocd_bootstrap/
 ├── molecule/                    # shared Molecule settings and prepare step
-└── scripts/                     # bump-release.sh, bump-changed.sh, inventory.py, syntax-check.sh
+└── scripts/                     # bump-release.sh, inventory.py, syntax-check.sh
 ```
 
 Each role has `defaults/main.yml`, `vars/main.yml` (values worked out from
@@ -522,6 +522,11 @@ comes back, these are the recommendations:
 
 ### Changes while building it
 
+- **Renovate removed** (2026-12-07; not used for now): `renovate.json`,
+  `renovate-checksums.yml` and `bump-changed.sh` are gone. Versions are
+  bumped by hand with `just bump <role> <version>`. The `# renovate:`
+  comments stay: they say where each version comes from, and Renovate
+  reads them again if it comes back.
 - **k3s.orchestration 1.3.0,** not 1.2.2: `k3s_server_config_mode` and
   `k3s_server_serial` only exist from 1.3.0, which also restarts k3s only
   when its files changed. `k3s_cluster.yml` runs the collection's roles in
@@ -588,9 +593,6 @@ comes back, these are the recommendations:
 - **Telemetry:** roles turn it off by default, so tools don't send usage
   data, error reports or relay traces about these hosts to their vendors.
   Turning off Claude Code's telemetry also turns off its feature flags.
-- **Renovate:** the hosted app gets read and PR access to the repo. It can
-  open PRs but not merge them, and CI fills in checksums only from the
-  project's published checksum files.
 - **Generated inventory:** `just inventory` reads OpenTofu's output. That
   output includes no secrets, only names, addresses and groups.
 - **Tailscale:** a node in the tailnet can be reached by whatever the

@@ -8,8 +8,6 @@
 # it works out the download URL with the role's own vars/main.yml
 # (<prefix>_url, with <prefix>_target set to the key), downloads the file and
 # records its sha256. <prefix> defaults to the role name.
-#
-# CI runs this on Renovate's PRs, which change only the version.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 root=$PWD
