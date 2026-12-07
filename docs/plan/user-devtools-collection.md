@@ -18,7 +18,7 @@ it ever needed packaging. Publishing them is that need. The cost is a
 second repo, a release step, and a version pin in homelab, while these
 roles are still expected to change often. Most of this plan is about
 keeping that cost low: edits run straight from a local checkout, releases
-are automated, and Renovate bumps the pin.
+are automated, and bumping the pin is a one-line change.
 
 ## Options
 
@@ -28,11 +28,11 @@ are automated, and Renovate bumps the pin.
    (preferred).** Homelab pins a released Galaxy version, always: never a
    commit SHA or a branch. For development, a local checkout goes ahead of
    the pinned copy on the collections path (`just dev`). Galaxy versions
-   can't be changed, Renovate can bump them, and other people can find the
+   can't be changed, a version is a simple pin to bump, and other people can find the
    collection.
 2. **A separate repo, pinned by git only.** `type: git` with a SHA or tag in
-   `requirements.yml`. No token and no publishing step. Renovate only
-   handles tags, and tags can be moved unless a ruleset protects them. Not
+   `requirements.yml`. No token and no publishing step. Tags can be
+   moved unless a ruleset protects them. Not
    chosen: homelab pins only Galaxy releases.
 3. **The collection inside my-homelab**, under
    `02-ansible-rewrite/collections/ansible_collections/alextio/user_devtools/`,
@@ -251,7 +251,7 @@ git -C /workspace fetch origin main
 roles=(release_install argocd_cli bws gh go helm just k9s kind kubectl orca pnpm tofu uv
        nodejs python pre_commit ansible_core ansible_lint molecule pi t3code claude_code)
 files=(molecule/base.yml molecule/prepare.yml molecule/requirements.yml
-       scripts/bump-release.sh scripts/bump-changed.sh .ansible-lint .yamllint)
+       scripts/bump-release.sh .ansible-lint .yamllint)
 
 git -C /workspace archive origin/main \
     "${roles[@]/#/02-ansible-rewrite/roles/}" \
@@ -322,7 +322,6 @@ build_ignore:
   - .pre-commit-config.yaml
   - .release-please-manifest.json
   - release-please-config.json
-  - renovate.json
   - justfile
   - scripts
   - molecule
@@ -456,12 +455,9 @@ On the `scaffold` branch, ending with its PR.
       ansible-galaxy collection build --force
   ```
 
-- **`scripts/bump-release.sh` and `bump-changed.sh`**: they `cd` to their
+- **`scripts/bump-release.sh`**: it `cd`s to its
   parent and use `roles/<role>/…`, so they work unchanged. Check the
   comments that mention `02-ansible-rewrite`.
-- **`renovate.json`**: the homelab custom manager, with the file pattern
-  changed to `"/^roles/[^/]+/defaults/main\\.yml$/"`, plus the `helm/helm`
-  `<4` package rule (it's still true for `kubernetes.core` users).
 - **`AGENTS.md`** (and `CLAUDE.md` with `@AGENTS.md`): "Generic defaults"
   as a rule (only two opinions: no sudo where possible, telemetry
   explicitly off; every other preference defaults to empty), the role rules and
@@ -512,16 +508,7 @@ until it's green, `molecule pnpm default` included. The user merges.
 
 Needs phase 0's token and the scaffold PR merged.
 
-#### 1. Checksums for Renovate PRs: `.github/workflows/renovate-checksums.yml`
-
-Copy the homelab workflow, then change:
-`paths: ["roles/*/defaults/main.yml"]`, no `working-directory`, and
-`scripts/bump-changed.sh "origin/$BASE_REF"`. Add a
-`RENOVATE_CHECKSUMS_TOKEN` secret (fine-grained, this repo, contents
-write) so CI runs on the pushed commit. Install the Renovate GitHub App on
-the repo.
-
-#### 2. release-please and Galaxy
+#### 1. release-please and Galaxy
 
 `release-please-config.json`:
 
@@ -594,7 +581,7 @@ keeps a release PR open with the next version and the changelog. Merging
 that PR tags `vX.Y.Z` and publishes it. Before 1.0, `feat` bumps the minor
 version and `fix` bumps the patch.
 
-#### 3. Repo settings (by hand, or `.github/settings/` as in homelab)
+#### 2. Repo settings (by hand, or `.github/settings/` as in homelab)
 
 - **Ruleset on `main`**: changes only through a PR, squash merge only, and
   required checks `lint`, `gitleaks`, `build` and `pr-title`. Molecule is matrix-named,
@@ -606,9 +593,9 @@ version and `fix` bumps the patch.
 - **Actions → General**: allow GitHub Actions to create pull requests
   (release-please needs this).
 
-#### 4. First release
+#### 3. First release
 
-1. Merge the PR with steps 1 and 2 (the user merges).
+1. Merge the PR with step 1 (the user merges).
 2. release-please opens "chore(main): release 0.1.0". Merge it.
 3. Check: the Galaxy page shows the roles and their argument specs, and
    `ansible-galaxy collection install alextio.user_devtools:0.1.0 -p /tmp/udt`
@@ -655,9 +642,7 @@ One homelab PR, after 0.1.0 is on Galaxy.
 
    To see which copy wins:
    `ANSIBLE_COLLECTIONS_PATH=~/src:.ansible/collections ansible-galaxy collection list alextio.user_devtools`.
-8. **Renovate**: its `ansible-galaxy` manager reads `requirements.yml` by
-   default and opens bump PRs for the collection. `renovate-checksums.yml`
-   and `scripts/bump-*.sh` stay, for `tailscale` and `podman_docker`.
+8. **`scripts/bump-release.sh`** stays, for `tailscale` and `podman_docker`.
 9. **Docs**: `02-ansible-rewrite/CLAUDE.md` (layout, the "Add a tool role"
    recipe now points to user_devtools, the `just dev` recipe), the README
    role table, and a line in `ansible-rewrite.md` under "All roles
@@ -675,7 +660,7 @@ One homelab PR, after 0.1.0 is on Galaxy.
 2. **PR in user_devtools** and merge.
 3. **Release**: merge the release PR. Homelab can only use a change once
    it's on Galaxy; until then it runs only locally, through `just dev`.
-4. **Bump**: merge Renovate's PR in homelab (or edit the version), then
+4. **Bump**: edit the version in homelab's `requirements.yml` (a PR), then
    `just deps`.
 
 ## Security
@@ -684,7 +669,7 @@ One homelab PR, after 0.1.0 is on Galaxy.
   checksums to make downloads safe. With the Galaxy token or push access
   to `main`, an attacker could publish a release with a malicious URL and
   a matching checksum. Anyone with an open version range would install it,
-  and so would homelab after a Renovate bump. Mitigations: the token lives
+  and so would homelab after a bump. Mitigations: the token lives
   only in the `galaxy` environment, limited to `main`; publishing only
   from CI; 2FA; `main` changes only through reviewed PRs; tag rules. Check
   the URL in a checksum-bump PR, not just the checksum.

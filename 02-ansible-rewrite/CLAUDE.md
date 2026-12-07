@@ -32,7 +32,7 @@ The clean rewrite of `02-ansible` (design: [docs/plan/ansible-rewrite.md](../doc
 
 For a tool published as release files (GitHub releases and the like):
 
-1. `roles/<tool>/defaults/main.yml`: a `# renovate:` comment, `<tool>_version`, `<tool>_sha256` with empty values for `linux_x86_64`, `linux_aarch64`, `darwin_x86_64`, `darwin_arm64` (the platforms it ships), and `<tool>_privacy_env`.
+1. `roles/<tool>/defaults/main.yml`: a `# renovate:` comment (where the releases come from; no bot reads it now), `<tool>_version`, `<tool>_sha256` with empty values for `linux_x86_64`, `linux_aarch64`, `darwin_x86_64`, `darwin_arm64` (the platforms it ships), and `<tool>_privacy_env`.
 2. `roles/<tool>/vars/main.yml`: `<tool>_target` (`<system>_<architecture>` from facts), the asset name per target, and `<tool>_url`.
 3. `roles/<tool>/tasks/main.yml`: `import_role: release_install` with name, version, URL, sha256, `release_install_links`, `release_install_completion` and `release_install_environment: "{{ <tool>_privacy_env }}"`. Copy `roles/kind` (bare binary) or `roles/helm` (archive).
 4. `just bump <tool>`: downloads each platform's file and fills in the checksums.

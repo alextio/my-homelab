@@ -62,5 +62,5 @@ Each recipe is a plain `ansible-playbook playbooks/<playbook>.yml --limit
 
 ## Update a tool
 
-Renovate opens a PR when a pinned version has a new release; CI then fills in
-the checksums. By hand: `just bump helm 3.22.2`.
+Set the new version and fill in the checksums: `just bump helm 3.22.2`. The
+`# renovate:` comment above each version says where its releases are published.
