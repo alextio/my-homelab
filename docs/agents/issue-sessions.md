@@ -30,3 +30,8 @@ cost 29.7M tokens).
 When the PR for the issue is open, the session is done. Say so, and
 name the next issue if there is one. Don't start the next issue in the
 same session.
+
+In an orchestrated run ([orchestrating.md](orchestrating.md)), the
+session is a subagent: it opens the PR, waits for its checks, reports
+back to the orchestrator, and stops. It doesn't merge or turn on
+auto-merge; the orchestrator does.

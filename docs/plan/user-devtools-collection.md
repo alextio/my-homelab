@@ -238,6 +238,26 @@ gh repo create alextio/user_devtools --public \
 mkdir -p ~/src/ansible_collections/alextio
 ```
 
+Then the merge settings, as in homelab's `.github/settings/repo.json`:
+only collaborators can open a PR (the repo is public), squash merge only
+with the PR title and body as the commit, and auto-merge allowed for
+orchestrated runs (`docs/agents/orchestrating.md`):
+
+```sh
+gh api --method PATCH repos/alextio/user_devtools --input - <<'JSON'
+{
+  "allow_squash_merge": true,
+  "allow_merge_commit": false,
+  "allow_rebase_merge": false,
+  "squash_merge_commit_title": "PR_TITLE",
+  "squash_merge_commit_message": "PR_BODY",
+  "delete_branch_on_merge": true,
+  "pull_request_creation_policy": "collaborators_only",
+  "allow_auto_merge": true
+}
+JSON
+```
+
 The new repo starts with one commit. Homelab's history stays private, and
 only the files as they are on homelab's `main` are scanned and published.
 `git archive` takes committed files only, so nothing local (`.ansible/`,
@@ -495,14 +515,28 @@ Jobs, with `working-directory: ansible_collections/alextio/user_devtools`:
   names. Start by running every scenario on every PR (about
   20 parallel jobs). Copy homelab's `ci/molecule-matrix.sh` if that gets
   slow.
+- **molecule-ok**: `needs: molecule`, `if: always()`, and fails unless
+  `needs.molecule.result == 'success'`. The matrix jobs are named per
+  scenario, so this one job is what the ruleset requires.
 
 Copy `pr-title.yml` from homelab, so squash commits are Conventional
 Commits.
 
-#### 3. Open the scaffold PR
+#### 3. Ruleset on `main`
+
+Before the scaffold PR, so that auto-merge has required checks to wait
+for (without them, GitHub merges at once). Changes only through a PR,
+squash merge only, no deletion or force-push, and required checks
+`lint`, `gitleaks`, `build`, `molecule-ok` and `pr-title`
+(`integration_id` 15368, GitHub Actions). Start from homelab's
+`.github/settings/rulesets/main.json` with those checks, and create it
+with `gh api --method POST repos/alextio/user_devtools/rulesets`.
+
+#### 4. Open the scaffold PR
 
 Push `scaffold` (`git push -u origin scaffold`), open the PR, and fix CI
-until it's green, `molecule pnpm default` included. The user merges.
+until it's green, `molecule pnpm default` included. In an orchestrated
+run the orchestrator turns on auto-merge; otherwise the user merges.
 
 ### Phase 5: releases
 
@@ -583,9 +617,8 @@ version and `fix` bumps the patch.
 
 #### 2. Repo settings (by hand, or `.github/settings/` as in homelab)
 
-- **Ruleset on `main`**: changes only through a PR, squash merge only, and
-  required checks `lint`, `gitleaks`, `build` and `pr-title`. Molecule is matrix-named,
-  so either add an aggregate `molecule-ok` job to require, or leave it off.
+The ruleset on `main` already exists (phase 4).
+
 - **Ruleset on tags `v*`**: no updates and no deletions, with only the
   release workflow (GitHub Actions) allowed to create them.
 - **Environment `galaxy`**: deployments only from `main`, holding the
@@ -595,8 +628,10 @@ version and `fix` bumps the patch.
 
 #### 3. First release
 
-1. Merge the PR with step 1 (the user merges).
-2. release-please opens "chore(main): release 0.1.0". Merge it.
+1. Merge the PR with step 1 (the user, or auto-merge in an orchestrated
+   run).
+2. release-please opens "chore(main): release 0.1.0". The user merges
+   it: merging publishes, and a version can't be re-published.
 3. Check: the Galaxy page shows the roles and their argument specs, and
    `ansible-galaxy collection install alextio.user_devtools:0.1.0 -p /tmp/udt`
    installs.
