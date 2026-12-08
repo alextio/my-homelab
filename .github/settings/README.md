@@ -14,6 +14,9 @@ admin token, so the user runs these, not an agent.
 - the branch is deleted on merge
 - only collaborators (people with write access) can open a pull request;
   the repo is public, and strangers' PRs aren't wanted for now
+- auto-merge is allowed, for orchestrated runs: the orchestrator turns
+  it on for a PR, and GitHub merges it once the required checks below
+  pass (`.claude/hooks/merge-gate.sh`, `docs/agents/orchestrating.md`)
 
 ```sh
 gh api --method PATCH repos/alextio/my-homelab \
@@ -24,7 +27,7 @@ PATCH only changes the keys in the file; every other setting stays as
 it is. Check the result with:
 
 ```sh
-gh api repos/alextio/my-homelab --jq '{allow_squash_merge,allow_merge_commit,allow_rebase_merge,squash_merge_commit_title,squash_merge_commit_message,delete_branch_on_merge,pull_request_creation_policy}'
+gh api repos/alextio/my-homelab --jq '{allow_squash_merge,allow_merge_commit,allow_rebase_merge,squash_merge_commit_title,squash_merge_commit_message,delete_branch_on_merge,pull_request_creation_policy,allow_auto_merge}'
 ```
 
 ## `rulesets/main.json`: protection for the default branch
