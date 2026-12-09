@@ -5,28 +5,59 @@
     state: directory
     mode: "0755"
 
-- name: Install a pinned Claude Code from npm
-  ansible.builtin.include_tasks: npm.yml
-  when: claude_code_npm_version | length > 0
+# Installs only when claude is missing; after that, Claude Code updates
+# itself. The installer has no published checksum, and it doesn't edit rc
+# files: ~/.local/bin is already on PATH.
+- name: Check whether claude is installed
+  ansible.builtin.stat:
+    path: "{{ ansible_facts['env']['HOME'] }}/.local/bin/claude"
+  register: claude_code_bin
 
-- name: Install Claude Code with Anthropic's installer
-  ansible.builtin.include_tasks: native.yml
-  when: claude_code_npm_version | length == 0
+- name: Install Claude Code
+  when: not claude_code_bin.stat.exists
+  block:
+    - name: Download Anthropic's installer
+      ansible.builtin.get_url:
+        url: "{{ claude_code_installer_url }}"
+        dest: "{{ ansible_facts['env']['HOME'] }}/.claude/install.sh"
+        mode: "0644"
+      # In check mode on a fresh host ~/.claude isn't there.
+      when: not ansible_check_mode
+
+    - name: Run Anthropic's installer
+      ansible.builtin.command: bash "{{ ansible_facts['env']['HOME'] }}/.claude/install.sh"
+      environment: "{{ claude_code_privacy_env }}"
+      changed_when: true
+
+  always:
+    - name: Remove the installer
+      ansible.builtin.file:
+        path: "{{ ansible_facts['env']['HOME'] }}/.claude/install.sh"
+        state: absent
 
 - name: Read ~/.claude/settings.json
   ansible.builtin.slurp:
     src: "{{ claude_code_settings }}"
   register: claude_code_settings_file
   failed_when: false
-  when: claude_code_settings_env | length > 0
 
+# Writes only when the env changes, so with claude_code_privacy_env empty
+# and nothing to remove, a missing settings.json stays missing.
 - name: Set Claude Code's environment in settings.json
+  vars:
+    claude_code_settings_current: >-
+      {{ claude_code_settings_file.content | default('e30=') | b64decode | from_json }}
+    claude_code_settings_env_current: "{{ claude_code_settings_current.env | default({}) }}"
+    claude_code_settings_env_wanted: >-
+      {{ claude_code_settings_env_current | dict2items
+         | rejectattr('key', 'in', claude_code_settings_env_removed) | items2dict
+         | combine(claude_code_privacy_env) }}
   ansible.builtin.copy:
     content: >-
-      {{ (claude_code_settings_file.content | default('e30=') | b64decode | from_json)
-         | combine({'env': claude_code_settings_env}, recursive=true)
+      {{ claude_code_settings_current
+         | combine({'env': claude_code_settings_env_wanted})
          | to_nice_json(indent=2) }}
     dest: "{{ claude_code_settings }}"
     mode: "0644"
     backup: true
-  when: claude_code_settings_env | length > 0
+  when: claude_code_settings_env_wanted != claude_code_settings_env_current

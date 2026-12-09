@@ -3,5 +3,21 @@
   hosts: all
   become: true
   become_user: tester
+  pre_tasks:
+    - name: Create ~/.claude
+      ansible.builtin.file:
+        path: /home/tester/.claude
+        state: directory
+        mode: "0755"
+
+    # What the role's old npm path left behind, which the role must remove.
+    # force: false writes it only on the first converge, so the idempotence
+    # run doesn't put it back.
+    - name: Seed settings.json with a stale DISABLE_AUTOUPDATER
+      ansible.builtin.copy:
+        content: '{"env": {"DISABLE_AUTOUPDATER": "1"}, "theme": "dark"}'
+        dest: /home/tester/.claude/settings.json
+        mode: "0644"
+        force: false
   roles:
     - role: claude_code

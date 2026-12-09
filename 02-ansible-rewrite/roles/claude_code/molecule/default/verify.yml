@@ -26,3 +26,13 @@
           .DISABLE_TELEMETRY | default('') == '1'
         fail_msg: settings.json's env doesn't set DISABLE_TELEMETRY to "1".
         quiet: true
+
+    - name: Check Claude Code can update itself, and other settings are kept
+      vars:
+        claude_code_verify_json: "{{ claude_code_verify_settings.content | b64decode | from_json }}"
+      ansible.builtin.assert:
+        that:
+          - "'DISABLE_AUTOUPDATER' not in claude_code_verify_json.env"
+          - claude_code_verify_json.theme == 'dark'
+        fail_msg: settings.json still sets DISABLE_AUTOUPDATER, or lost its theme.
+        quiet: true

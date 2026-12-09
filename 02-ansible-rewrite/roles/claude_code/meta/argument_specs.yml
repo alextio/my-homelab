@@ -3,9 +3,6 @@ argument_specs:
   main:
     short_description: Install Claude Code
     options:
-      claude_code_npm_version:
-        type: str
-        description: Empty for the native installer; a version for a pinned npm release.
       claude_code_installer_url:
         type: str
         description: Anthropic's install script.
