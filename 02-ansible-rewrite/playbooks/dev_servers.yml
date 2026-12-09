@@ -10,6 +10,9 @@
     - {role: uv, tags: [uv]}
     - {role: python, tags: [python]}
     - {role: pre_commit, tags: [pre_commit]}
+    - {role: ansible_core, tags: [ansible_core]}
+    - {role: ansible_lint, tags: [ansible_lint]}
+    - {role: molecule, tags: [molecule]}
     - {role: just, tags: [just]}
     - {role: nodejs, tags: [nodejs]}
     - {role: pnpm, tags: [pnpm]}
