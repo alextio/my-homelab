@@ -11,12 +11,6 @@ t3code_service: true
 t3code_service_env:
   T3CODE_LAN: "true"
 
-# roles/claude_code: Claude Code's native binary needs a newer CPU than the
-# Proxmox host's Athlon II (it dies with SIGILL). 2.1.112 is the last release
-# that's plain JavaScript, so it's pinned from npm, without auto-updates and
-# without seven months of fixes. Remove this on new hardware.
-claude_code_npm_version: "2.1.112"
-
 # roles/orca: run the server, listening on the LAN address, so the phone
 # reaches it at home and over Tailscale (through the subnet router). As with
 # t3, anyone on the LAN can reach port 6768; pairing is the only lock, and a

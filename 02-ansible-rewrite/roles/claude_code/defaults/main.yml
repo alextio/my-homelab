@@ -1,11 +1,6 @@
 ---
-# Empty: install Claude Code with Anthropic's installer (the native binary),
-# which then keeps itself up to date.
-# A version: install that release of the npm package under nvm's Node.js
-# instead, pinned, with the auto-updater off. For hosts whose CPU can't run
-# the native binary (it needs x86-64-v2): 2.1.112 is the last plain
-# JavaScript release. Needs the nodejs role first.
-claude_code_npm_version: ""
+# Claude Code comes from Anthropic's installer (the native binary, which
+# needs x86-64-v2) and then keeps itself up to date.
 claude_code_installer_url: https://claude.ai/install.sh
 # Written to the env of ~/.claude/settings.json, read on every run.
 # DISABLE_TELEMETRY also turns off feature flags, so Remote Control can
