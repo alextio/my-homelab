@@ -5,6 +5,12 @@
 default:
     @just --list
 
+# Install ansible-core with uv on a fresh machine, at the version and
+# Python the ansible_core role pins. Then: just install ansible_core
+bootstrap-ansible:
+    uv tool install "ansible-core==$(sed -n 's/^ansible_core_version: "\(.*\)"$/\1/p' roles/ansible_core/defaults/main.yml)" \
+        --python "$(sed -n 's/^ansible_core_python: "\(.*\)"$/\1/p' roles/ansible_core/defaults/main.yml)"
+
 # Run a playbook: just run dev_servers coder-1 pnpm
 run playbook host="all" tags="all" *args:
     ansible-playbook playbooks/{{playbook}}.yml --limit {{host}} --tags {{tags}} {{args}}
