@@ -8,6 +8,10 @@ cost 29.7M tokens).
 
 ## Starting
 
+- In the root checkout, the `main-branch` SessionStart hook puts a new
+  or cleared session on an up-to-date `main`, stashing tracked changes
+  first (its output says how to get them back). Linked worktrees are
+  left alone.
 - The user starts a session with "work on #N". Read the issue, and the
   section of the design note it links to, not the whole note.
 - Branch off `main` as `<type>/<N>-<slug>` (e.g. `feat/71-orca-role`).

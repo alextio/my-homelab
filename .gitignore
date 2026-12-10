@@ -37,3 +37,4 @@ scripts/k3sup
 !.claude/hooks/issue-scope.sh
 !.claude/hooks/no-polling.sh
 !.claude/hooks/merge-gate.sh
+!.claude/hooks/main-branch.sh
