@@ -7,7 +7,7 @@ This file is a table of contents. Read the file for a topic before working on it
 ## Hard rules
 
 - Never commit secrets: `.env` files, API tokens, SSH private keys, files with real credentials.
-- Never merge a PR. The user merges. The one exception: in an orchestrated run, the orchestrator turns on auto-merge for the run's PRs ([docs/agents/orchestrating.md](docs/agents/orchestrating.md)).
+- Never merge a PR. The user merges. Two exceptions turn on auto-merge: the orchestrator of an orchestrated run, for the run's PRs ([docs/agents/orchestrating.md](docs/agents/orchestrating.md)), and the subagent of an ad-hoc fix, for its own PR ([docs/agents/ad-hoc-fixes.md](docs/agents/ad-hoc-fixes.md)).
 - Never run anything against live infrastructure (`tofu apply`, playbooks without `--check`) without explicit confirmation in this session.
 - One session works on one issue. When a request falls outside it, offer to open a new issue instead of doing it here ([docs/agents/issue-sessions.md](docs/agents/issue-sessions.md)).
 
@@ -22,6 +22,7 @@ This file is a table of contents. Read the file for a topic before working on it
 | [docs/agents/environment.md](docs/agents/environment.md) | No `sudo`, rootless containers |
 | [docs/agents/issue-sessions.md](docs/agents/issue-sessions.md) | One session per issue; offer a new issue when the user diverges |
 | [docs/agents/orchestrating.md](docs/agents/orchestrating.md) | Orchestrated runs: one subagent per issue, auto-merge when the required checks pass |
+| [docs/agents/ad-hoc-fixes.md](docs/agents/ad-hoc-fixes.md) | A standalone fix outside the session's issue: one subagent, `ad-hoc` issue, auto-merge when all checks pass |
 
 ## Per-directory instructions
 

@@ -2,7 +2,9 @@
 # PreToolUse hook (Bash): the only way an agent may merge is
 # `gh pr merge <n> --auto --squash` (GitHub merges once the required
 # checks pass), and only on a PR from an orchestrated run
-# (docs/agents/orchestrating.md). Merging through `gh api` is denied.
+# (docs/agents/orchestrating.md) or an ad-hoc fix: a PR that closes an
+# alextio/my-homelab issue labelled `ad-hoc` (docs/agents/ad-hoc-fixes.md).
+# Merging through `gh api` is denied.
 # A guardrail, not a boundary: the agent's token is the user's (admin).
 # Exit 2 sends stderr back to Claude and blocks the call.
 set -euo pipefail
@@ -10,6 +12,11 @@ set -euo pipefail
 # Issues an orchestrated run may auto-merge PRs for (in alextio/my-homelab).
 # Empty it, or revert the change that added this hook, to end the run.
 issues=(70 71 72 73 74)
+
+# Ad-hoc fixes: a PR in this repo that closes one of its issues with this
+# label may auto-merge too, with or without a run.
+adhoc_repo=alextio/my-homelab
+adhoc_label=ad-hoc
 
 # Repos the agent may auto-merge in, and the paths a PR there must not
 # touch. In homelab, 03 deploys on merge and .github/ and .claude/ hold
@@ -27,11 +34,12 @@ flat=$(tr '\n' ' ' <<<"$cmd")
 deny() {
   cat >&2 <<MSG
 Blocked by .claude/hooks/merge-gate.sh: $1.
-Agents don't merge PRs; the user does. The one exception is the
-orchestrator of an orchestrated run, with exactly
+Agents don't merge PRs; the user does. The exceptions are the
+orchestrator of an orchestrated run (docs/agents/orchestrating.md) and
+the subagent of an ad-hoc fix, whose PR closes an \`ad-hoc\` issue
+(docs/agents/ad-hoc-fixes.md), with exactly
 \`gh pr merge <n> --auto --squash [--repo <owner>/<repo>]\` as the whole
-command (docs/agents/orchestrating.md). \`gh pr merge <n> --disable-auto\`
-is allowed too. If this command only mentions
+command. \`gh pr merge <n> --disable-auto\` is allowed too. If this command only mentions
 \`gh pr merge\` (a commit message, say), put that text in a file instead.
 MSG
   exit 2
@@ -72,7 +80,6 @@ done
 # Turning auto-merge off merges nothing.
 ((disable && !auto && !squash)) && exit 0
 ((auto && squash)) || deny "only \`--auto --squash\` is allowed"
-((${#issues[@]})) || deny "no orchestrated run is active (the issue list is empty)"
 
 if [[ -z $repo ]]; then
   repo=$(gh repo view --json nameWithOwner --jq .nameWithOwner) ||
@@ -103,7 +110,18 @@ ok=0
 for n in "${issues[@]}"; do
   grep -qx "https://github.com/alextio/my-homelab/issues/$n" <<<"$closes" && ok=1
 done
-((ok)) || deny "PR #$pr doesn't close one of alextio/my-homelab#${issues[*]}"
+# Not in a run: an ad-hoc fix, if the PR is in $adhoc_repo and one of the
+# issues it closes there has the label.
+if ((!ok)) && [[ $repo == "$adhoc_repo" ]]; then
+  while read -r url; do
+    [[ $url =~ ^https://github\.com/"$adhoc_repo"/issues/([0-9]+)$ ]] || continue
+    n=${BASH_REMATCH[1]}
+    labels=$(gh issue view "$n" --repo "$adhoc_repo" --json labels --jq '.labels[].name') ||
+      deny "can't read the labels of $adhoc_repo#$n"
+    grep -qxF "$adhoc_label" <<<"$labels" && ok=1
+  done <<<"$closes"
+fi
+((ok)) || deny "PR #$pr closes neither one of the run's issues (alextio/my-homelab#${issues[*]:-none}) nor an \`$adhoc_label\` issue in $adhoc_repo"
 
 # Every changed path, and the old path of a rename.
 files=$(gh api --paginate "repos/$repo/pulls/$pr/files" \
