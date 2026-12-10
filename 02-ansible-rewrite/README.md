@@ -8,6 +8,7 @@ for changing it are in [CLAUDE.md](CLAUDE.md).
 ## Run it
 
 ```bash
+just bootstrap-ansible               # ansible-core via uv, on a fresh machine
 just deps                            # Galaxy roles and collections, once
 just hosts                           # the inventory as a tree
 just check dev_servers coder-1       # dry run with diff
