@@ -6,3 +6,6 @@ gh_extensions: [nektos/gh-act]
 nodejs_npm_packages: ["@devcontainers/cli"]
 ansible_core_with: [argcomplete]
 molecule_with: ["molecule-plugins[docker]"]
+# The GitHub noreply address: the repo is public.
+git_config_user_name: Alex Tio
+git_config_user_email: 85657217+alextio@users.noreply.github.com
