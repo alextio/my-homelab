@@ -28,7 +28,7 @@ Each recipe is a plain `ansible-playbook playbooks/<playbook>.yml --limit
 |---|---|---|
 | `workstations.yml` | the Mac | Shell, git, SSH and VS Code config, macOS settings, and the CLI tools |
 | `dev_servers.yml` | coder-1, hp, homelab-devcontainer | Shell, git, language toolchains, coding agents, T3 Code and Orca (services per host) |
-| `podman_docker.yml` | coder-1 | Rootless Podman as a Docker drop-in (sudo) |
+| `podman_docker.yml` | coder-1, hp | Rootless Podman as a Docker drop-in (sudo) |
 | `k3s_cluster.yml` | k3s servers and agents | k3s, the Bitwarden token Secret, Argo CD on a fresh cluster (sudo) |
 | `dns.yml` | adguard-1 | AdGuard Home (sudo) |
 | `install.yml` | the machine running Ansible, or `target_hosts` | The roles named in `roles_to_run` (`just install just,pnpm [--hosts coder-1,hp]`); not in `site.yml` |
