@@ -39,3 +39,7 @@ In an orchestrated run ([orchestrating.md](orchestrating.md)), the
 session is a subagent: it opens the PR, waits for its checks, reports
 back to the orchestrator, and stops. It doesn't merge or turn on
 auto-merge; the orchestrator does.
+
+Outside a run, once all checks pass, you may turn on auto-merge for the
+PR yourself, unless the user merges it (a release PR, or one that
+touches `03-argocd-kubernetes/`; see [git.md](git.md)).

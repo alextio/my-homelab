@@ -4,11 +4,6 @@
     "commit": "",
     "pr": ""
   },
-  "permissions": {
-    "deny": [
-      "Bash(gh issue close:*)"
-    ]
-  },
   "bashOutputMaxChars": 10000,
   "hooks": {
     "SessionStart": [

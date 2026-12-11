@@ -1,30 +1,19 @@
 #!/usr/bin/env bash
-# PreToolUse hook (Bash): the only way an agent may merge is
-# `gh pr merge <n> --auto --squash` (GitHub merges once the required
-# checks pass), and only on a PR from an orchestrated run
-# (docs/agents/orchestrating.md) or an ad-hoc fix: a PR that closes an
-# alextio/my-homelab issue labelled `ad-hoc` (docs/agents/ad-hoc-fixes.md).
-# Merging through `gh api` is denied.
+# PreToolUse hook (Bash): agents may merge PRs with `gh pr merge`
+# (preferably `gh pr merge <n> --auto --squash`, after all checks pass),
+# with three exceptions that the user merges:
+#   1. release PRs (release-please): merging one publishes;
+#   2. merging through `gh api` (REST merge, mergePullRequest,
+#      enablePullRequestAutoMerge, mergeBranch);
+#   3. PRs that touch a path where merging deploys (see deploy_paths).
 # A guardrail, not a boundary: the agent's token is the user's (admin).
 # Exit 2 sends stderr back to Claude and blocks the call.
 set -euo pipefail
 
-# Issues an orchestrated run may auto-merge PRs for (in alextio/my-homelab).
-# Empty it, or revert the change that added this hook, to end the run.
-issues=(70 71 72 73 74)
-
-# Ad-hoc fixes: a PR in this repo that closes one of its issues with this
-# label may auto-merge too, with or without a run.
-adhoc_repo=alextio/my-homelab
-adhoc_label=ad-hoc
-
-# Repos the agent may auto-merge in, and the paths a PR there must not
-# touch. In homelab, 03 deploys on merge and .github/ and .claude/ hold
-# the guardrails. In user_devtools, .github/ holds its CI and release
-# workflows, which #72 and #73 add.
-declare -A protected=(
-  [alextio/my-homelab]='^(03-argocd-kubernetes|\.github|\.claude)/'
-  [alextio/user_devtools]='^\.claude/'
+# Block 3: paths where merging deploys (Argo CD syncs main), per repo.
+# #98 replaces this blanket block with an impact check.
+declare -A deploy_paths=(
+  [alextio/my-homelab]='^03-argocd-kubernetes/'
 )
 
 cmd=$(jq -r '.tool_input.command // empty')
@@ -34,19 +23,18 @@ flat=$(tr '\n' ' ' <<<"$cmd")
 deny() {
   cat >&2 <<MSG
 Blocked by .claude/hooks/merge-gate.sh: $1.
-Agents don't merge PRs; the user does. The exceptions are the
-orchestrator of an orchestrated run (docs/agents/orchestrating.md) and
-the subagent of an ad-hoc fix, whose PR closes an \`ad-hoc\` issue
-(docs/agents/ad-hoc-fixes.md), with exactly
+Agents may merge PRs, preferably with
 \`gh pr merge <n> --auto --squash [--repo <owner>/<repo>]\` as the whole
-command. \`gh pr merge <n> --disable-auto\` is allowed too. If this command only mentions
-\`gh pr merge\` (a commit message, say), put that text in a file instead.
+command, after all checks pass. The user merges release PRs, PRs that
+touch 03-argocd-kubernetes/ (merging deploys), and anything merged
+through \`gh api\`. If this command only mentions \`gh pr merge\`
+(a commit message, say), put that text in a file instead.
 MSG
   exit 2
 }
 
-# Merging through the API: REST /pulls/<n>/merge and /merges, GraphQL
-# mergePullRequest, enablePullRequestAutoMerge and mergeBranch.
+# Block 2: merging through the API: REST /pulls/<n>/merge and /merges,
+# GraphQL mergePullRequest, enablePullRequestAutoMerge and mergeBranch.
 if [[ $flat =~ (^|[^[:alnum:]_-])gh[[:space:]]+api([[:space:]]|$) ]] &&
   [[ $flat =~ /merges?([^[:alnum:]_]|$)|mergePullRequest|enablePullRequestAutoMerge|mergeBranch ]]; then
   deny "merging through \`gh api\`"
@@ -54,7 +42,7 @@ fi
 
 [[ $flat =~ (^|[^[:alnum:]_-])gh[[:space:]]+pr[[:space:]]+merge([^[:alnum:]_-]|$) ]] || exit 0
 
-# From here on the command must be exactly the allowed form, so that
+# From here on the command must be a plain `gh pr merge`, so that
 # splitting on whitespace parses it the way the shell will.
 [[ $flat =~ [\;\&\|\<\>\$\`\(\)\{\}\"\'\\\*\?] ]] &&
   deny "\`gh pr merge\` must be the whole command, with no quoting or shell operators"
@@ -62,72 +50,47 @@ read -ra words <<<"$flat"
 [[ ${words[0]} == gh && ${words[1]} == pr && ${words[2]} == merge ]] ||
   deny "\`gh pr merge\` must be the whole command"
 
-pr='' repo='' auto=0 squash=0 disable=0
+pr='' repo='' disable=0 other=0
 set -- "${words[@]:3}"
 while (($#)); do
   case $1 in
-    --auto) auto=1 ;;
     --disable-auto) disable=1 ;;
-    --squash | -s) squash=1 ;;
+    --auto | --squash | -s | --delete-branch | -d) other=1 ;;
     --repo | -R) (($# > 1)) || deny "--repo needs a value"; repo=$2; shift ;;
     --repo=*) repo=${1#--repo=} ;;
-    -*) deny "flag $1 isn't allowed" ;;
+    -*) deny "flag $1 isn't allowed; use --auto --squash [--repo <owner>/<repo>]" ;;
     *) [[ -z $pr && $1 =~ ^[0-9]+$ ]] || deny "give one PR by number"; pr=$1 ;;
   esac
   shift
 done
 [[ -n $pr ]] || deny "give the PR number"
 # Turning auto-merge off merges nothing.
-((disable && !auto && !squash)) && exit 0
-((auto && squash)) || deny "only \`--auto --squash\` is allowed"
+((disable && !other)) && exit 0
 
 if [[ -z $repo ]]; then
   repo=$(gh repo view --json nameWithOwner --jq .nameWithOwner) ||
     deny "can't tell which repo this is; pass --repo"
 fi
-[[ -v protected[$repo] ]] || deny "auto-merge isn't allowed in $repo"
 
-me=$(gh api user --jq .login) || deny "can't read the authenticated user"
-info=$(gh pr view "$pr" --repo "$repo" \
-  --json author,isCrossRepository,baseRefName,headRefName,title,state,closingIssuesReferences) ||
+info=$(gh pr view "$pr" --repo "$repo" --json title,headRefName) ||
   deny "can't read PR #$pr in $repo"
 
-[[ $(jq -r .state <<<"$info") == OPEN ]] || deny "PR #$pr isn't open"
-[[ $(jq -r .author.login <<<"$info") == "$me" ]] ||
-  deny "PR #$pr wasn't opened by $me"
-[[ $(jq -r .isCrossRepository <<<"$info") == false ]] ||
-  deny "PR #$pr comes from a fork"
-[[ $(jq -r .baseRefName <<<"$info") == main ]] || deny "PR #$pr doesn't target main"
-
+# Block 1: release PRs.
 title=$(jq -r .title <<<"$info")
 head=$(jq -r .headRefName <<<"$info")
 if [[ $title =~ ^chore(\([^\)]*\))?:\ release\  || $head == release-please--* ]]; then
   deny "PR #$pr is a release PR; merging it publishes, so the user merges it"
 fi
 
-closes=$(jq -r '.closingIssuesReferences[].url' <<<"$info")
-ok=0
-for n in "${issues[@]}"; do
-  grep -qx "https://github.com/alextio/my-homelab/issues/$n" <<<"$closes" && ok=1
-done
-# Not in a run: an ad-hoc fix, if the PR is in $adhoc_repo and one of the
-# issues it closes there has the label.
-if ((!ok)) && [[ $repo == "$adhoc_repo" ]]; then
-  while read -r url; do
-    [[ $url =~ ^https://github\.com/"$adhoc_repo"/issues/([0-9]+)$ ]] || continue
-    n=${BASH_REMATCH[1]}
-    labels=$(gh issue view "$n" --repo "$adhoc_repo" --json labels --jq '.labels[].name') ||
-      deny "can't read the labels of $adhoc_repo#$n"
-    grep -qxF "$adhoc_label" <<<"$labels" && ok=1
-  done <<<"$closes"
+# Block 3: PRs that touch a path where merging deploys. Every changed
+# path counts, and the old path of a rename.
+if [[ -v deploy_paths[$repo] ]]; then
+  files=$(gh api --paginate "repos/$repo/pulls/$pr/files" \
+    --jq '.[] | .filename, (.previous_filename // empty)') ||
+    deny "can't list the files PR #$pr changes"
+  bad=$(grep -E "${deploy_paths[$repo]}" <<<"$files" || true)
+  [[ -z $bad ]] ||
+    deny "PR #$pr touches paths where merging deploys: $(tr '\n' ' ' <<<"$bad")"
 fi
-((ok)) || deny "PR #$pr closes neither one of the run's issues (alextio/my-homelab#${issues[*]:-none}) nor an \`$adhoc_label\` issue in $adhoc_repo"
-
-# Every changed path, and the old path of a rename.
-files=$(gh api --paginate "repos/$repo/pulls/$pr/files" \
-  --jq '.[] | .filename, (.previous_filename // empty)') ||
-  deny "can't list the files PR #$pr changes"
-bad=$(grep -E "${protected[$repo]}" <<<"$files" || true)
-[[ -z $bad ]] || deny "PR #$pr touches protected paths: $(tr '\n' ' ' <<<"$bad")"
 
 exit 0

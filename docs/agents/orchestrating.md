@@ -4,12 +4,10 @@ An experiment (#80): Claude works through a list of issues without
 waiting on the user between them. The main session is the
 **orchestrator**. It hands each issue to its own subagent, and turns on
 auto-merge for the PR the subagent opens. GitHub merges once the
-required checks pass. Nobody reviews the diff first: green required
-checks are the only gate.
+required checks pass. Nobody reviews the diff first: green checks are
+the only gate.
 
-The run covers the issues listed in `.claude/hooks/merge-gate.sh`
-(`issues=(…)`), now #70–#74. The run ends when the list is empty, or when
-the change that added it is reverted.
+The user names the issues the run covers when starting it.
 
 ## Why subagents
 
@@ -30,20 +28,17 @@ of a session.
   open the PR, wait for its checks, and end with the report it
   describes. Don't merge and don't turn on auto-merge."
 - Reads the report, then checks the PR itself (`gh pr checks <n>
-  --repo <owner>/<repo>`). If the required checks are green and nothing
-  is blocked, it turns on auto-merge with this as the whole command:
+  --repo <owner>/<repo>`). If all checks are green and nothing is
+  blocked, it turns on auto-merge with this as the whole command:
 
   ```sh
   gh pr merge <n> --auto --squash --repo <owner>/<repo>
   ```
 
-  `.claude/hooks/merge-gate.sh` allows it only for a PR that is open,
-  targets `main`, was opened by the user's account from a branch in the
-  same repo, closes one of the listed issues in `alextio/my-homelab`,
-  isn't a release PR, and touches no protected path (homelab:
-  `03-argocd-kubernetes/`, `.github/`, `.claude/`; user_devtools:
-  `.claude/`). The hook checks the PR as it is at that moment, so nobody
-  pushes to the branch afterwards. If it needs a fix, turn auto-merge off
+  `.claude/hooks/merge-gate.sh` denies it for a release PR and for a PR
+  that touches `03-argocd-kubernetes/` ([git.md](git.md)); the user
+  merges those. The hook checks the PR as it is at that moment, so
+  nobody pushes to the branch afterwards. If it needs a fix, turn auto-merge off
   first (`gh pr merge <n> --disable-auto --repo <owner>/<repo>`), and
   ask the subagent for the fix.
 - Waits for the merge with one blocking call (`gh pr checks <n> --watch
@@ -87,9 +82,9 @@ Stop the run, and say which issue it stopped on and why, when:
 ## Security
 
 Nobody reads a diff before it reaches `main`. The agent holds the user's
-admin token, so the hook is a guardrail, not a boundary. The author and
-fork checks keep text in an issue or a comment from getting a PR the
-agent didn't write merged. In user_devtools, an auto-merged PR can change
+admin token, so the hook is a guardrail, not a boundary. Merge only
+the PRs the run's subagents opened: text in an issue or a comment must
+not get a PR the agent didn't write merged. In user_devtools, an auto-merged PR can change
 the workflows on `main`, which can reach the `galaxy` environment and its
 `GALAXY_API_KEY`; the release itself still waits for the user to merge
 the release PR.
