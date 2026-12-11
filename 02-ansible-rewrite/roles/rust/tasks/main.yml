@@ -1,0 +1,108 @@
+---
+- name: Check whether rustup is installed
+  ansible.builtin.stat:
+    path: "{{ rust_rustup }}"
+  register: rust_rustup_installed
+
+# What `curl https://sh.rustup.rs | sh` does, with a pinned, checksummed
+# rustup-init. --no-modify-path: only roles/shell writes the shell's rc files.
+- name: Install rustup and Rust, {{ "rustup " ~ rust_rustup_version ~ " with Rust " ~ rust_toolchain }}
+  when: not rust_rustup_installed.stat.exists
+  block:
+    - name: Create ~/.cache
+      ansible.builtin.file:
+        path: "{{ rust_rustup_init | dirname }}"
+        state: directory
+        mode: "0755"
+
+    - name: Download rustup-init
+      ansible.builtin.get_url:
+        url: "{{ rust_rustup_url }}"
+        dest: "{{ rust_rustup_init }}"
+        checksum: "sha256:{{ rust_rustup_sha256[rust_rustup_target] }}"
+        mode: "0755"
+
+    - name: Run rustup-init
+      ansible.builtin.command:
+        argv:
+          - "{{ rust_rustup_init }}"
+          - -y
+          - --no-modify-path
+          - --profile
+          - minimal
+          - --default-toolchain
+          - "{{ rust_toolchain }}"
+        creates: "{{ rust_rustup }}"
+      environment: "{{ rust_privacy_env }}"
+
+  always:
+    - name: Remove rustup-init
+      ansible.builtin.file:
+        path: "{{ rust_rustup_init }}"
+        state: absent
+
+# In check mode on a fresh host rustup isn't there to ask, so these are skipped.
+- name: Keep the toolchain, components and targets in line
+  when: rust_rustup_installed.stat.exists or not ansible_check_mode
+  environment: "{{ rust_privacy_env }}"
+  block:
+    - name: List the installed toolchains
+      ansible.builtin.command: "{{ rust_rustup }} toolchain list"
+      register: rust_toolchains
+      changed_when: false
+      check_mode: false
+
+    # A changed rust_toolchain installs the new release; older ones stay
+    # until removed with `rustup toolchain uninstall`.
+    - name: Install Rust {{ rust_toolchain }}
+      ansible.builtin.command: "{{ rust_rustup }} toolchain install {{ rust_toolchain }} --profile minimal"
+      changed_when: true
+      when: rust_toolchains.stdout_lines | select('match', rust_toolchain ~ '-') | list | length == 0
+
+    - name: Read the default toolchain
+      ansible.builtin.command: "{{ rust_rustup }} default"
+      register: rust_default
+      changed_when: false
+      check_mode: false
+      failed_when: false
+
+    - name: Make this toolchain the default, Rust {{ rust_toolchain }}
+      ansible.builtin.command: "{{ rust_rustup }} default {{ rust_toolchain }}"
+      changed_when: true
+      when: not rust_default.stdout.startswith(rust_toolchain ~ '-')
+
+    - name: List the installed components and targets
+      ansible.builtin.command: "{{ rust_rustup }} {{ item }} list --installed --toolchain {{ rust_toolchain }}"
+      loop: [component, target]
+      register: rust_installed
+      changed_when: false
+      check_mode: false
+      failed_when: false
+      when: rust_components or rust_targets
+
+    # Components are listed as <name>-<host triple>, targets as the bare triple.
+    - name: Add the components
+      ansible.builtin.command: "{{ rust_rustup }} component add --toolchain {{ rust_toolchain }} {{ item }}"
+      changed_when: true
+      loop: "{{ rust_components }}"
+      when: (rust_installed.results[0].stdout_lines | default([])) | select('match', item ~ '-') | list | length == 0
+
+    - name: Add the targets
+      ansible.builtin.command: "{{ rust_rustup }} target add --toolchain {{ rust_toolchain }} {{ item }}"
+      changed_when: true
+      loop: "{{ rust_targets }}"
+      when: item not in (rust_installed.results[1].stdout_lines | default([]))
+
+- name: Create ~/.config/shell.d
+  ansible.builtin.file:
+    path: "{{ ansible_facts['env']['HOME'] }}/.config/shell.d"
+    state: directory
+    mode: "0755"
+
+# rustup's proxies (cargo, rustc, rustup, ...) and `cargo install` commands
+# live in ~/.cargo/bin.
+- name: Put ~/.cargo/bin on PATH
+  ansible.builtin.template:
+    src: rust.sh.j2
+    dest: "{{ ansible_facts['env']['HOME'] }}/.config/shell.d/rust.sh"
+    mode: "0644"

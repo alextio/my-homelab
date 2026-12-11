@@ -22,6 +22,7 @@ This file is a table of contents. Read the file for a topic before working on it
 | [docs/agents/environment.md](docs/agents/environment.md) | No `sudo`, rootless containers |
 | [docs/agents/issue-sessions.md](docs/agents/issue-sessions.md) | One session per issue; offer a new issue when the user diverges |
 | [docs/agents/orchestrating.md](docs/agents/orchestrating.md) | Orchestrated runs: one subagent per issue, auto-merge when all checks pass |
+| [docs/agents/adding-roles.md](docs/agents/adding-roles.md) | "Add a role for X": open the issue, write only the role, pin the latest exact release, auto-merge when all checks pass |
 | [docs/agents/ad-hoc-fixes.md](docs/agents/ad-hoc-fixes.md) | A standalone fix outside the session's issue: one subagent, its own issue and PR, auto-merge when all checks pass |
 
 ## Per-directory instructions

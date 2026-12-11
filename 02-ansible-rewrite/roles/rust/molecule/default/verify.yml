@@ -1,0 +1,27 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  become_user: tester
+  gather_facts: false
+  vars_files:
+    - ../../defaults/main.yml
+  tasks:
+    # As the user logs in: the PATH rule.
+    - name: Check the commands are on PATH in an interactive shell
+      ansible.builtin.command: bash -ic 'command -v cargo rustc rustup rustfmt'
+      changed_when: false
+
+    - name: Check the pinned release is the default
+      ansible.builtin.command: bash -ic 'rustc --version'
+      register: rust_verify_version
+      changed_when: false
+      failed_when: not rust_verify_version.stdout.startswith('rustc ' ~ rust_toolchain ~ ' ')
+
+    - name: Check the rc files were left alone
+      ansible.builtin.command: grep -l cargo .bashrc .profile .bash_profile
+      args:
+        chdir: /home/tester
+      register: rust_verify_rc
+      changed_when: false
+      failed_when: rust_verify_rc.rc == 0

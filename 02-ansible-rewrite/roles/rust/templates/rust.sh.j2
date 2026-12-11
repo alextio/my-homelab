@@ -1,0 +1,7 @@
+# Managed by Ansible (roles/rust). rustup's proxies (cargo, rustc, rustup) and
+# `cargo install` commands; prepended, as rustup's own env script does, so
+# they win over a distribution's rustc.
+case ":$PATH:" in
+  *":{{ rust_cargo_home }}/bin:"*) ;;
+  *) export PATH="{{ rust_cargo_home }}/bin:$PATH" ;;
+esac

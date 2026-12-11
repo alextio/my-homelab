@@ -1,0 +1,9 @@
+---
+- name: Converge
+  hosts: all
+  become: true
+  become_user: tester
+  roles:
+    - role: rust
+      vars:
+        rust_components: [rustfmt]
