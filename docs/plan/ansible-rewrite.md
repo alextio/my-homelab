@@ -541,7 +541,8 @@ comes back, these are the recommendations:
 - **t3code no longer installs its providers.** The playbook lists `pi` and
   `claude_code` before `t3code`, so each keeps its own tag.
 - **`orca_service` defaults to false,** like `t3code_service`; coder-1
-  turns both on in `host_vars`. The dev container and hp get the CLIs only.
+  turns t3code's on in `host_vars` (Orca's server needed too much of its
+  RAM, #94). The dev container and hp get the CLIs only.
 - **`DOCKER_HOST` left** the shell role's `00-common.sh`. It set it to
   rootless Docker's socket unconditionally, and since it loads first,
   `podman-docker.sh` never replaced it on coder-1. Only `podman_docker`

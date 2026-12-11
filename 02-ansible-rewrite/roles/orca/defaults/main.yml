@@ -9,7 +9,9 @@ orca_sha256:
   linux_aarch64: "2c0c04b3137693d1f3c54b202b00f2b88e1fa8fb0d14eb7612323a5bd7a540fa"
 
 # Run `orca-ide serve` as the orca-server.service systemd user service. Needs
-# lingering. Off by default, like t3code_service.
+# lingering. Off by default, like t3code_service. false also stops, disables
+# and removes a service an earlier run installed (a masked unit stays masked);
+# the CLI stays installed either way.
 orca_service: false
 
 # Interface the server listens on. 127.0.0.1 keeps it local (reach it over an
