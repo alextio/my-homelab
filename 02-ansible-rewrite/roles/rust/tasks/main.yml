@@ -78,7 +78,7 @@
       changed_when: false
       check_mode: false
       failed_when: false
-      when: rust_components or rust_targets
+      when: (rust_components + rust_targets) | length > 0
 
     # Components are listed as <name>-<host triple>, targets as the bare triple.
     - name: Add the components
