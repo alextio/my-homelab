@@ -25,9 +25,9 @@ any other change, and the agent rules they enforce could leave
   rulesets and settings, and it can merge. Agents may merge their own
   PRs (#97); `.claude/hooks/merge-gate.sh` denies other people's and
   fork PRs, repos other than this one and user_devtools, release PRs,
-  PRs that touch
-  `03-argocd-kubernetes/`, and merging through `gh api`, but that only
-  stops the commands it recognises.
+  PRs that touch `03-argocd-kubernetes/` whose `impact` check didn't
+  pass (#98), PRs that change that check, and merging through `gh api`,
+  but that only stops the commands it recognises.
 - **Those merge limits aren't enforced.** No token permission splits
   "push a branch" from "merge a PR": both need Contents write.
 - **Path-filtered checks can't be required.** `ansible` and `k8s` don't
@@ -86,8 +86,18 @@ any other change, and the agent rules they enforce could leave
 with no review (`allow_auto_merge` in `repo.json`).
 `.claude/hooks/merge-gate.sh` allows it only in this repo and
 user_devtools, on open PRs to `main` the user's account opened from the
-same repo, and denies it for release PRs and for PRs that touch
-`03-argocd-kubernetes/` (#98 replaces that with an impact check).
+same repo, and denies it for release PRs, for PRs that touch
+`03-argocd-kubernetes/` unless the `impact` check in `k8s.yml` passed
+on the head commit (#98: no change to resource requests/limits ×
+replicas, PVC sizes, workloads, CronJob schedules or security
+settings), and for PRs that change that check
+(`.github/workflows/k8s.yml`, `03-argocd-kubernetes/ci/`), since a PR's
+own workflow decides whether it passes. `impact` reads reservations,
+not real use: an image upgrade that changes real CPU, memory or disk
+use passes it. `impact` isn't a required check and the hook checks it
+only when auto-merge is turned on, so when `impact` fails on a later
+push, the job turns auto-merge off for the PR itself and says so in its
+comment.
 This conflicts with option 3: there, the user's approval is the merge
 gate. Option 3 needs a way for the agent's approval to count, or agents
 stop merging when it lands.

@@ -36,9 +36,10 @@ line or two.
    Blocked: <what needs the user, or "nothing">
    ```
 
-A PR that touches `03-argocd-kubernetes/` (merging deploys) doesn't get
-auto-merge; the report says the user must merge it
-(`.claude/hooks/merge-gate.sh` denies it). The subagent never runs
+A PR that touches `03-argocd-kubernetes/` (merging deploys) gets
+auto-merge only when its `impact` check passed (no change to resource
+reservations or security); otherwise the report says the user must
+merge it (`.claude/hooks/merge-gate.sh` denies it). The subagent never runs
 anything against live infrastructure (`tofu apply`, playbooks without
 `--check`): applying stays with the user.
 

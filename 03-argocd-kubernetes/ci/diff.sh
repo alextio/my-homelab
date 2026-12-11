@@ -3,9 +3,12 @@
 # Both sides are rendered with this checkout's ci/render.py, so a change to
 # the renderer itself doesn't show up as a manifest diff.
 #
-# Usage: ci/diff.sh [base-ref]   (default: origin/main)
+# Usage: ci/diff.sh [base-ref] [keep-dir]   (default: origin/main)
+# With keep-dir, also leaves the renders in <keep-dir>/base and
+# <keep-dir>/head (ci/impact.py reads them).
 set -euo pipefail
 base=${1:-origin/main}
+keep=${2:-}
 here=$(cd "$(dirname "$0")" && pwd)
 root=$(git -C "$here" rev-parse --show-toplevel)
 sub=$(basename "$(dirname "$here")")   # 03-argocd-kubernetes
@@ -24,6 +27,11 @@ else
   mkdir -p "$work/base"
 fi
 render "$root" "$work/head"
+if [ -n "$keep" ]; then
+  mkdir -p "$keep"
+  rm -rf "$keep/base" "$keep/head"
+  cp -R "$work/base" "$work/head" "$keep/"
+fi
 
 cd "$work"
 diff -ruN base head || true

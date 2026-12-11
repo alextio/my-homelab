@@ -38,8 +38,9 @@ of a session.
   `.claude/hooks/merge-gate.sh` allows it only for a PR in
   `alextio/my-homelab` or `alextio/user_devtools` that is open, targets
   `main` and was opened by the user's account from a branch in the same
-  repo. It denies it for a release PR and for a PR that touches
-  `03-argocd-kubernetes/` ([git.md](git.md)); the user merges those. The hook checks the PR as it is at that moment, so
+  repo. It denies it for a release PR, for a PR that touches
+  `03-argocd-kubernetes/` whose `impact` check didn't pass, and for a
+  PR that changes that check ([git.md](git.md)); the user merges those. The hook checks the PR as it is at that moment, so
   nobody pushes to the branch afterwards. If it needs a fix, turn auto-merge off
   first (`gh pr merge <n> --disable-auto --repo <owner>/<repo>`), and
   ask the subagent for the fix.

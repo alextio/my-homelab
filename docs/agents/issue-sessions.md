@@ -42,4 +42,5 @@ auto-merge; the orchestrator does.
 
 Outside a run, once all checks pass, you may turn on auto-merge for the
 PR yourself, unless the user merges it (a release PR, or one that
-touches `03-argocd-kubernetes/`; see [git.md](git.md)).
+touches `03-argocd-kubernetes/` and failed its `impact` check; see
+[git.md](git.md)).
