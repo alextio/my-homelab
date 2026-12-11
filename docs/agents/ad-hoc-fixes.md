@@ -2,15 +2,19 @@
 
 When the user asks for a standalone fix outside the session's issue, the
 main thread doesn't do it itself. It spawns one subagent for it (T3
-`delegate_task` with `isolation: "worktree"`, or the native agent tool),
-so the main context stays small ([issue-sessions.md](issue-sessions.md)).
+`delegate_task` or the native `Agent` tool, either one with
+`isolation: "worktree"`), so the main context stays small
+([issue-sessions.md](issue-sessions.md)). Without `isolation:
+"worktree"`, a native `Agent` shares the parent's checkout, and step 2's
+branch switches the parent's branch too.
 When the subagent reports back, the main thread relays the report in a
 line or two.
 
 ## The subagent
 
 1. Opens the issue as [docs/plan/AGENTS.md](../plan/AGENTS.md) says.
-2. Branches off `origin/main` as `<type>/<N>-<slug>`, makes the change,
+2. Works in its own worktree on a new `<type>/<N>-<slug>` branch off
+   `origin/main`, never in the root checkout; makes the change,
    commits, pushes, and opens the PR with `Closes #N`
    ([git.md](git.md)).
 3. Waits for **all** checks to pass, not only the required ones: in

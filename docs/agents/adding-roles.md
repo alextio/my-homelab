@@ -4,7 +4,8 @@ When the user says "add a role for X" (02-ansible-rewrite), do it end to
 end without asking first:
 
 1. Open the issue yourself ([docs/plan/AGENTS.md](../plan/AGENTS.md)),
-   branch, and write the role
+   create a worktree on a new branch for it
+   ([issue-sessions.md](issue-sessions.md)), and write the role
    ([02-ansible-rewrite/CLAUDE.md](../../02-ansible-rewrite/CLAUDE.md#add-a-tool-role)).
 2. Only the role. Don't ask which playbooks or groups should use it, and
    don't add it to any.
