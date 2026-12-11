@@ -20,3 +20,26 @@
     - name: Check orca-ide runs with telemetry off
       ansible.builtin.command: grep -qx ORCA_TELEMETRY_DISABLED=1 /home/tester/.local/bin/orca-ide
       changed_when: false
+
+    # Last, since it takes the service down: orca_service false removes it.
+    - name: Gather facts for the role
+      ansible.builtin.setup:
+
+    - name: Turn the Orca server off
+      ansible.builtin.include_role:
+        name: orca
+      vars:
+        orca_service: false
+
+    - name: Check the unit file is gone
+      ansible.builtin.stat:
+        path: /home/tester/.config/systemd/user/orca-server.service
+      register: orca_verify_unit_file
+      failed_when: orca_verify_unit_file.stat.exists
+
+    - name: Check the Orca server is stopped
+      ansible.builtin.systemd_service:
+        name: orca-server.service
+        scope: user
+      register: orca_verify_unit_off
+      failed_when: orca_verify_unit_off.status.ActiveState == 'active'

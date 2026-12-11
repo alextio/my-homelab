@@ -5,7 +5,7 @@ argument_specs:
     options:
       orca_version: {type: str, description: Release to install.}
       orca_sha256: {type: dict, description: sha256 of the release file per <system>_<architecture>.}
-      orca_service: {type: bool, description: Run orca-ide serve as a systemd user service.}
+      orca_service: {type: bool, description: 'Run orca-ide serve as a systemd user service. false stops, disables and removes the service if an earlier run installed it.'}
       orca_bind: {type: str, description: Address the server listens on.}
       orca_port: {type: int, description: Port the server listens on.}
       orca_pairing_address: {type: str, description: Address put into the pairing link.}

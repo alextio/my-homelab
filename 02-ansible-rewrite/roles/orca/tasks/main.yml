@@ -33,3 +33,7 @@
 - name: Run the Orca server as a service
   ansible.builtin.include_tasks: service.yml
   when: orca_service | bool
+
+- name: Remove the Orca server service
+  ansible.builtin.include_tasks: service_absent.yml
+  when: not orca_service | bool
