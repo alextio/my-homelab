@@ -22,7 +22,9 @@ of a session.
   starts once the previous PR has merged (or, for a phase with no PR,
   once its subagent reports it done).
 - Doesn't edit files, commit or push. Subagents do the work.
-- For each issue, spawns one subagent with:
+- For each issue, spawns one subagent with `isolation: "worktree"`
+  (T3 `delegate_task` or the native `Agent` tool), so its branch never
+  touches the orchestrator's checkout, and with this prompt:
   "Work on #N, following AGENTS.md and docs/agents/issue-sessions.md.
   You are a subagent in an orchestrated run (docs/agents/orchestrating.md):
   open the PR, wait for its checks, and end with the report it

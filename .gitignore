@@ -38,3 +38,4 @@ scripts/k3sup
 !.claude/hooks/no-polling.sh
 !.claude/hooks/merge-gate.sh
 !.claude/hooks/main-branch.sh
+!.claude/hooks/root-on-main.sh

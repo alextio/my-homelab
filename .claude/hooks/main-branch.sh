@@ -1,10 +1,14 @@
 #!/usr/bin/env bash
-# SessionStart hook (startup|clear): put a session in the root checkout on
-# an up-to-date main, so new work doesn't start from a stale or merged
-# branch. Linked worktrees are left alone. Claude Code adds this hook's
-# stdout to the session's context. It never blocks a session: it always
-# exits 0, and it never deletes branches, resets or pushes.
-# See docs/agents/issue-sessions.md and issue #88.
+# SessionStart hook (startup|clear): keep the root checkout's main up to
+# date, so new worktrees don't start from a stale main. On main with a
+# clean tree it fast-forwards to origin/main. On any other branch, or
+# with uncommitted changes, it warns and leaves the checkout alone:
+# sessions there share one working tree, and stashing or switching would
+# pull the ground out from under another session (#105). Linked worktrees
+# are left alone. Claude Code adds this hook's stdout to the session's
+# context. It never blocks a session: it always exits 0, and it never
+# stashes, switches, deletes branches, resets or pushes.
+# See docs/agents/issue-sessions.md and issues #88 and #105.
 set -uo pipefail
 
 say() { echo "main-branch hook: $*"; }
@@ -32,52 +36,24 @@ tracked_dirty() {
   ! git diff --quiet 2>/dev/null || ! git diff --cached --quiet 2>/dev/null
 }
 
+# Sessions in the root checkout share its working tree and branch, so
+# another session may be working on whatever is checked out: warn, but
+# never stash or switch it out from under that session.
 if [[ $branch != main ]]; then
-  if [[ -n $branch ]]; then
-    left="branch $branch"
-    back="git switch $branch"
-  else
-    left="detached HEAD at $head"
-    back="git switch --detach $head"
-  fi
-
-  op=""
-  for f in MERGE_HEAD rebase-merge rebase-apply CHERRY_PICK_HEAD REVERT_HEAD; do
-    if [[ -e $(git rev-parse --git-path "$f") ]]; then op=$f; break; fi
-  done
-  conflicts=$(git diff --name-only --diff-filter=U 2>/dev/null)
-  if [[ -n $op || -n $conflicts ]]; then
-    say "WARNING: stayed on $left: a merge, rebase or cherry-pick is in" \
-      "progress${op:+ ($op)} or files are conflicted. Didn't stash or" \
-      "switch to main. Finish or abort it first."
-    exit 0
-  fi
-
-  stashed=""
-  if tracked_dirty; then
-    msg="main-branch hook at $(date -u +%Y-%m-%dT%H:%MZ)"
-    if ! err=$(git stash push -q -m "$msg" 2>&1); then
-      say "WARNING: stayed on $left: 'git stash push' of its tracked" \
-        "changes failed: $(oneline "$err")"
-      exit 0
-    fi
-    stashed=1
-    say "stashed tracked changes on $left as \"$msg\" (untracked files" \
-      "were left in place)."
-  fi
-
-  if ! err=$(git switch -q main 2>&1); then
-    say "WARNING: stayed on $left: 'git switch main' failed:" \
-      "$(oneline "$err")"
-    [[ -n $stashed ]] && say "To restore the stashed changes here: git stash pop"
-    exit 0
-  fi
-  say "switched to main from $left."
-  if [[ -n $stashed ]]; then
-    say "To go back to that work: $back && git stash pop"
-  fi
-elif tracked_dirty; then
-  say "on main with uncommitted tracked changes; not stashing them."
+  if [[ -n $branch ]]; then left="branch $branch"; else left="detached HEAD at $head"; fi
+  say "WARNING: the root checkout is on $left, not main. Left it alone" \
+    "(no stash, no switch): another session may be working on it. The" \
+    "root checkout stays on main; work that will become a PR goes in a" \
+    "worktree (docs/agents/issue-sessions.md). Don't edit files here" \
+    "until the user has moved that work to a worktree and switched back" \
+    "to main."
+  exit 0
+fi
+if tracked_dirty; then
+  say "WARNING: main has uncommitted tracked changes; left them alone and" \
+    "didn't fast-forward. Another session may be editing here. Start new" \
+    "work in a worktree (docs/agents/issue-sessions.md)."
+  exit 0
 fi
 
 if ! git rev-parse -q --verify origin/main >/dev/null; then
