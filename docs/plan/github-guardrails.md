@@ -22,11 +22,13 @@ any other change, and the agent rules they enforce could leave
   one already exists; updating needs a PUT with its id.
 - **Applying needs an admin token.** The agent's `gh` token is the user's,
   with `repo` scope on a repo the user owns, so it is admin: it can change
-  rulesets and settings, and it can merge. `.claude/hooks/merge-gate.sh`
-  denies `gh pr merge` (except auto-merge in an orchestrated run, below)
-  and merging through `gh api`, but that only stops the commands it
-  recognises.
-- **"Never merge a PR" isn't enforced.** No token permission splits
+  rulesets and settings, and it can merge. Agents may merge their own
+  PRs (#97); `.claude/hooks/merge-gate.sh` denies other people's and
+  fork PRs, repos other than this one and user_devtools, release PRs,
+  PRs that touch
+  `03-argocd-kubernetes/`, and merging through `gh api`, but that only
+  stops the commands it recognises.
+- **Those merge limits aren't enforced.** No token permission splits
   "push a branch" from "merge a PR": both need Contents write.
 - **Path-filtered checks can't be required.** `ansible` and `k8s` don't
   report on PRs outside their directories, so requiring them would block
@@ -79,16 +81,16 @@ any other change, and the agent rules they enforce could leave
    merge gate. Waits on option 2 working, and on the GitHub App or machine
    user decision.
 
-**Experiment: orchestrated runs (#80).** For #70–#74, the orchestrator
-turns on auto-merge (`gh pr merge --auto --squash`) and GitHub merges once
-the required checks pass, with no review (`docs/agents/orchestrating.md`,
-`allow_auto_merge` in `repo.json`). `.claude/hooks/merge-gate.sh` allows it
-only for the run's issues, on PRs the user's account opened from the same
-repo, outside `03-argocd-kubernetes/`, `.github/` and `.claude/` (in
-user_devtools, outside `.claude/`), and never for a release PR. This conflicts with option 3: there, the user's
-approval is the merge gate. If the run continues past the experiment,
-option 3 needs a way for the orchestrator's approval to count, or the
-experiment ends when option 3 lands.
+**Agents merge (#80, #97).** An agent turns on auto-merge
+(`gh pr merge --auto --squash`) once all checks pass, and GitHub merges
+with no review (`allow_auto_merge` in `repo.json`).
+`.claude/hooks/merge-gate.sh` allows it only in this repo and
+user_devtools, on open PRs to `main` the user's account opened from the
+same repo, and denies it for release PRs and for PRs that touch
+`03-argocd-kubernetes/` (#98 replaces that with an impact check).
+This conflicts with option 3: there, the user's approval is the merge
+gate. Option 3 needs a way for the agent's approval to count, or agents
+stop merging when it lands.
 
 ### Required checks for 02 and 03
 

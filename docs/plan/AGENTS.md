@@ -15,11 +15,10 @@ This folder holds design notes for the items that need one.
   why, the design note if there is one, and the journey write-up it came
   from. Keep any `TODO(...)` tag and file path from the code. Say what a
   blocked item waits on (`Waits on #N.`).
-- **You may open, label and comment on issues without asking.** Don't
-  close one by hand (`.claude/settings.json` denies `gh issue close`): a
-  PR with `Closes #N` closes it when the PR merges. If an issue turns
-  out to be done already or not wanted, comment why and ask the user to
-  close it.
+- **You may open, label, comment on and close issues without asking.**
+  A PR with `Closes #N` is the normal way to close one. Closing by hand
+  is fine (an issue finished by a PR in another repo, or not wanted),
+  with a comment that says why.
 - **Facts come from the repo and cluster, not memory.** Before opening an
   issue from a journey write-up, check it is still open (branch unmerged,
   TODO still in the code) and not already an issue (`gh issue list
