@@ -15,6 +15,10 @@ This folder holds design notes for the items that need one.
   why, the design note if there is one, and the journey write-up it came
   from. Keep any `TODO(...)` tag and file path from the code. Say what a
   blocked item waits on (`Waits on #N.`).
+- **Which repo:** an issue that only changes
+  [alextio/user_devtools](https://github.com/alextio/user_devtools) goes
+  in that repo. This repo tracks only work that also changes the homelab,
+  such as bumping the collection pin or a change across both repos.
 - **You may open, label, comment on and close issues without asking.**
   A PR with `Closes #N` is the normal way to close one. Closing by hand
   is fine (an issue finished by a PR in another repo, or not wanted),
