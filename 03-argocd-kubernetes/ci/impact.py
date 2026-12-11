@@ -310,9 +310,10 @@ def report(res, sec):
     out = [MARKER, "### Resource and security impact", ""]
     if not res and not sec:
         out.append("No change to resource reservations, storage, workloads, CronJob schedules or the "
-                   "security settings this job checks. An agent may merge this PR once all checks pass.")
+                   "security settings this job checks, so it passes.")
     else:
-        out.append("This PR changes resource reservations or security settings, so the user merges it.")
+        out.append("This PR changes resource reservations or security settings, so this check fails and "
+                   "the user merges it.")
     out += ["", "Requests and limits are what the scheduler reserves and the most a container may use, not "
             "what it actually uses: an image upgrade that changes real CPU, memory or disk use passes this "
             "check. Totals are per pod times replicas (DaemonSets: per node)."]
