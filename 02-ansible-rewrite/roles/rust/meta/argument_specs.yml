@@ -1,0 +1,27 @@
+---
+argument_specs:
+  main:
+    short_description: Install rustup and a pinned Rust toolchain
+    description:
+      - Building most crates also needs a C linker (cc), which this role doesn't install.
+    options:
+      rust_toolchain:
+        type: str
+        description: Rust release to install and make the default, such as 1.100.1. Not a channel.
+      rust_components:
+        type: list
+        elements: str
+        description: Components to add to the toolchain, such as rustfmt or clippy.
+      rust_targets:
+        type: list
+        elements: str
+        description: Targets to add to the toolchain, such as wasm32-unknown-unknown.
+      rust_rustup_version:
+        type: str
+        description: rustup release whose rustup-init does the first install.
+      rust_rustup_sha256:
+        type: dict
+        description: sha256 of rustup-init per <system>_<architecture>.
+      rust_privacy_env:
+        type: dict
+        description: Environment rustup runs with, to keep telemetry off.

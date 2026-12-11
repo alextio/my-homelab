@@ -1,0 +1,11 @@
+---
+# Derived values; edit defaults/main.yml instead.
+rust_rustup_target: "{{ ansible_facts['system'] | lower }}_{{ ansible_facts['architecture'] }}"
+rust_rustup_triple: >-
+  {{ {'linux_x86_64': 'x86_64-unknown-linux-gnu', 'linux_aarch64': 'aarch64-unknown-linux-gnu',
+      'darwin_x86_64': 'x86_64-apple-darwin', 'darwin_arm64': 'aarch64-apple-darwin'}[rust_rustup_target] }}
+rust_rustup_url: https://static.rust-lang.org/rustup/archive/{{ rust_rustup_version }}/{{ rust_rustup_triple }}/rustup-init
+# rustup's own default locations.
+rust_cargo_home: "{{ ansible_facts['env']['HOME'] }}/.cargo"
+rust_rustup: "{{ rust_cargo_home }}/bin/rustup"
+rust_rustup_init: "{{ ansible_facts['env']['HOME'] }}/.cache/rustup-init-{{ rust_rustup_version }}"
