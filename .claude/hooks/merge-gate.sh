@@ -8,7 +8,12 @@
 #   1. release PRs (release-please): merging one publishes;
 #   2. merging through `gh api` (REST merge, mergePullRequest,
 #      enablePullRequestAutoMerge, mergeBranch);
-#   3. PRs that touch a path where merging deploys (see deploy_paths).
+#   3. PRs that touch a path where merging deploys (see deploy_paths),
+#      unless CI's `impact` check passed on the PR's head commit: it
+#      fails when the PR changes resource reservations or security
+#      settings (03-argocd-kubernetes/ci/impact.py);
+#   4. PRs that change that check (see check_paths): a PR's own
+#      workflow and script decide whether it passes.
 # A guardrail, not a boundary: the agent's token is the user's (admin).
 # Exit 2 sends stderr back to Claude and blocks the call.
 set -euo pipefail
@@ -17,9 +22,13 @@ set -euo pipefail
 repos=(alextio/my-homelab alextio/user_devtools)
 
 # Block 3: paths where merging deploys (Argo CD syncs main), per repo.
-# #98 replaces this blanket block with an impact check.
+# Allowed only when the PR's `impact` check run passed.
 declare -A deploy_paths=(
   [alextio/my-homelab]='^03-argocd-kubernetes/'
+)
+# Block 4: the files that make up the impact check, per repo.
+declare -A check_paths=(
+  [alextio/my-homelab]='^(\.github/workflows/k8s\.yml|03-argocd-kubernetes/ci/)'
 )
 
 cmd=$(jq -r '.tool_input.command // empty')
@@ -33,8 +42,10 @@ Agents may merge their own open PRs to main (not from a fork) in
 alextio/my-homelab and alextio/user_devtools, preferably with
 \`gh pr merge <n> --auto --squash [--repo <owner>/<repo>]\` as the whole
 command, after all checks pass. The user merges release PRs, PRs that
-touch 03-argocd-kubernetes/ (merging deploys), and anything merged
-through \`gh api\`. If this command only mentions \`gh pr merge\`
+touch 03-argocd-kubernetes/ (merging deploys) unless their \`impact\`
+check passed (no change to resource reservations or security), PRs that
+change that check (.github/workflows/k8s.yml, 03-argocd-kubernetes/ci/),
+and anything merged through \`gh api\`. If this command only mentions \`gh pr merge\`
 (a commit message, say), put that text in a file instead.
 MSG
   exit 2
@@ -83,7 +94,7 @@ fi
 
 me=$(gh api user --jq .login) || deny "can't read the authenticated user"
 info=$(gh pr view "$pr" --repo "$repo" \
-  --json author,isCrossRepository,baseRefName,headRefName,title,state) ||
+  --json author,isCrossRepository,baseRefName,headRefName,headRefOid,title,state) ||
   deny "can't read PR #$pr in $repo"
 
 # Only the user's own PRs: a fork PR or one someone else opened can
@@ -102,15 +113,35 @@ if [[ $title =~ ^chore(\([^\)]*\))?:\ release\  || $head == release-please--* ]]
   deny "PR #$pr is a release PR; merging it publishes, so the user merges it"
 fi
 
-# Block 3: PRs that touch a path where merging deploys. Every changed
-# path counts, and the old path of a rename.
-if [[ -v deploy_paths[$repo] ]]; then
+# Blocks 3 and 4 look at every changed path, and the old path of a
+# rename.
+if [[ -v deploy_paths[$repo] || -v check_paths[$repo] ]]; then
   files=$(gh api --paginate "repos/$repo/pulls/$pr/files" \
     --jq '.[] | .filename, (.previous_filename // empty)') ||
     deny "can't list the files PR #$pr changes"
-  bad=$(grep -E "${deploy_paths[$repo]}" <<<"$files" || true)
+fi
+
+# Block 4: PRs that change the impact check.
+if [[ -v check_paths[$repo] ]]; then
+  bad=$(grep -E "${check_paths[$repo]}" <<<"$files" || true)
   [[ -z $bad ]] ||
-    deny "PR #$pr touches paths where merging deploys: $(tr '\n' ' ' <<<"$bad")"
+    deny "PR #$pr changes the impact check: $(paste -sd' ' - <<<"$bad")"
+fi
+
+# Block 3: PRs that touch a path where merging deploys, unless the latest
+# `impact` check run on the head commit concluded success. A missing,
+# pending, failed or skipped run blocks.
+if [[ -v deploy_paths[$repo] ]]; then
+  bad=$(grep -E "${deploy_paths[$repo]}" <<<"$files" || true)
+  if [[ -n $bad ]]; then
+    sha=$(jq -r .headRefOid <<<"$info")
+    runs=$(gh api "repos/$repo/commits/$sha/check-runs?check_name=impact&filter=latest" \
+      --jq '.check_runs[] | .conclusion // .status') ||
+      deny "can't read the impact check of PR #$pr"
+    state=$(sort -u <<<"$runs" | paste -sd, -)
+    [[ $state == success ]] ||
+      deny "PR #$pr touches paths where merging deploys ($(paste -sd' ' - <<<"$bad")), and its impact check on ${sha:0:7} is ${state:-missing}, not success. It changes resource reservations or security (see the impact comment on the PR), or hasn't finished"
+  fi
 fi
 
 exit 0

@@ -18,12 +18,13 @@ Deploying a service like MetalLB is a learning exercise, and its outcome is thes
 
 ## CI and pull requests
 
-**Merging to `main` deploys**, so the merge is the user's (see the root `AGENTS.md`). CI (`.github/workflows/k8s.yml` at the repo root) has no cluster access; it checks what Argo CD *would* apply:
+**Merging to `main` deploys**, so the merge is the user's unless the `impact` check below passed (see [docs/agents/git.md](../docs/agents/git.md)). CI (`.github/workflows/k8s.yml` at the repo root) has no cluster access; it checks what Argo CD *would* apply:
 
 - `ci/render.py` renders every Application the way Argo CD does (root chart, then each child's Helm chart with its `$values` files, directory and kustomize sources, external git paths), one file per Application, with Secret data redacted.
 - kubeconform validates the render against Kubernetes 1.36 and the CRDs-catalog schemas.
 - `ci/check_rules.py` enforces this file: the **Sync waves** table, `retry.limit: -1`, the **IP address allocations** table (and the MetalLB pool), `{{ .Values.revision }}` on this repo's sources, and no committed Secret with data. **Updating these tables is part of the change**, not a follow-up: CI fails if they drift from the manifests.
 - The `diff` job comments the rendered manifest diff against the base branch on the PR. Run `ci/diff.sh` locally before opening the PR and summarize the diff in the PR body.
+- The `impact` job (`ci/impact.py` on the same base and head renders) comments, per workload, what the PR changes in CPU/memory requests and limits × replicas, PVC sizes, added or removed workloads and CronJob schedules, and in security: privileged, hostPath, hostNetwork/hostPID/hostIPC, added capabilities, RBAC, NetworkPolicy, LoadBalancer Services, HTTPRoutes/Ingresses. It fails when any of them changed. It isn't a required check; `.claude/hooks/merge-gate.sh` lets an agent merge a PR here only when it passed. Requests and limits are reservations, not real use, so an image upgrade that uses more passes it. Locally: `ci/diff.sh origin/main /tmp/r >/dev/null && ci/impact.py /tmp/r/base /tmp/r/head`.
 
 The pre-push hook runs `ci/validate.sh` (render, kubeconform and the repo rules, the same as CI's `validate` job) when a push changes `manifests/`, `apps/`, `ci/` or this file; `pre-commit run --hook-stage pre-push --all-files` runs it without pushing. It needs `helm`, `kubectl` and `uv`.
 

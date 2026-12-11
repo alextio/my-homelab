@@ -16,7 +16,8 @@ admin token, so the user runs these, not an agent.
   the repo is public, and strangers' PRs aren't wanted for now
 - auto-merge is allowed: an agent turns it on for its PR, and GitHub
   merges it once the required checks below pass. The agent's limits (no
-  release PRs, nothing in `03-argocd-kubernetes/`) are in
+  release PRs, nothing in `03-argocd-kubernetes/` unless its `impact`
+  check passed) are in
   `docs/agents/git.md` and `.claude/hooks/merge-gate.sh`
 
 ```sh

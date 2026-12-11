@@ -90,3 +90,49 @@ jobs:
           else
             gh pr comment "$PR" --body-file comment.md
           fi
+
+  # Summarises what the PR does to resource reservations (requests and
+  # limits x replicas, PVC sizes, workloads, CronJob schedules) and to
+  # security (privileged, hostPath, host namespaces, capabilities, RBAC,
+  # NetworkPolicy, LoadBalancer Services, routes), and fails when any of
+  # them changed. Not a required check: .claude/hooks/merge-gate.sh lets an
+  # agent merge a PR that touches 03-argocd-kubernetes/ only when this job
+  # passed on the PR's head commit.
+  impact:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install pyyaml
+      - uses: azure/setup-helm@v4
+        with:
+          version: ${{ env.HELM_VERSION }}
+      - name: render base and head
+        run: ci/diff.sh "origin/${{ github.base_ref }}" "$RUNNER_TEMP/renders" > /dev/null
+      - name: compare and post
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          rc=0
+          ci/impact.py "$RUNNER_TEMP/renders/base" "$RUNNER_TEMP/renders/head" > impact.md || rc=$?
+          marker='<!-- k8s-impact -->'
+          # A crash prints no report; fail without touching any comment.
+          [ "$(head -1 impact.md)" = "$marker" ] || exit 1
+          cat impact.md >> "$GITHUB_STEP_SUMMARY"
+          id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate \
+                 --jq ".[] | select(.body | startswith(\"$marker\")) | .id" | head -1)
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -F body=@impact.md >/dev/null
+          else
+            gh pr comment "$PR" --body-file impact.md
+          fi
+          exit "$rc"
