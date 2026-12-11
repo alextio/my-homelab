@@ -94,9 +94,10 @@ settings), and for PRs that change that check
 (`.github/workflows/k8s.yml`, `03-argocd-kubernetes/ci/`), since a PR's
 own workflow decides whether it passes. `impact` reads reservations,
 not real use: an image upgrade that changes real CPU, memory or disk
-use passes it. `impact` isn't a required check, so it doesn't hold back
-auto-merge once it's on; the hook checks it only when auto-merge is
-turned on.
+use passes it. `impact` isn't a required check and the hook checks it
+only when auto-merge is turned on, so when `impact` fails on a later
+push, the job turns auto-merge off for the PR itself and says so in its
+comment.
 This conflicts with option 3: there, the user's approval is the merge
 gate. Option 3 needs a way for the agent's approval to count, or agents
 stop merging when it lands.

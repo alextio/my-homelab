@@ -127,6 +127,16 @@ jobs:
           marker='<!-- k8s-impact -->'
           # A crash prints no report; fail without touching any comment.
           [ "$(head -1 impact.md)" = "$marker" ] || exit 1
+          # The hook checks impact only when auto-merge is turned on, so a
+          # later push that changes resources or security would still merge.
+          # Turn auto-merge off when this fails.
+          if [ "$rc" -ne 0 ] && [ "$(gh pr view "$PR" --repo "$GITHUB_REPOSITORY" --json autoMergeRequest --jq '.autoMergeRequest != null')" = true ]; then
+            if gh pr merge "$PR" --repo "$GITHUB_REPOSITORY" --disable-auto; then
+              printf '\n**Auto-merge was on; this job turned it off.** The user merges this PR.\n' >> impact.md
+            else
+              printf '\n**Auto-merge is on and this job could not turn it off.** Turn it off before this merges.\n' >> impact.md
+            fi
+          fi
           cat impact.md >> "$GITHUB_STEP_SUMMARY"
           id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate \
                  --jq ".[] | select(.body | startswith(\"$marker\")) | .id" | head -1)
@@ -136,3 +146,15 @@ jobs:
             gh pr comment "$PR" --body-file impact.md
           fi
           exit "$rc"
+      # A render failure or a crash fails the job without a report; auto-merge
+      # goes off then too. A no-op when it's already off.
+      - name: turn off auto-merge on failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          on=$(gh pr view "$PR" --repo "$GITHUB_REPOSITORY" --json autoMergeRequest --jq '.autoMergeRequest != null')
+          if [ "$on" = true ]; then
+            gh pr merge "$PR" --repo "$GITHUB_REPOSITORY" --disable-auto
+          fi
