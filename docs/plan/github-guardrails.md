@@ -22,8 +22,10 @@ any other change, and the agent rules they enforce could leave
   one already exists; updating needs a PUT with its id.
 - **Applying needs an admin token.** The agent's `gh` token is the user's,
   with `repo` scope on a repo the user owns, so it is admin: it can change
-  rulesets and settings, and it can merge. Agents may merge (#97);
-  `.claude/hooks/merge-gate.sh` denies release PRs, PRs that touch
+  rulesets and settings, and it can merge. Agents may merge their own
+  PRs (#97); `.claude/hooks/merge-gate.sh` denies other people's and
+  fork PRs, repos other than this one and user_devtools, release PRs,
+  PRs that touch
   `03-argocd-kubernetes/`, and merging through `gh api`, but that only
   stops the commands it recognises.
 - **Those merge limits aren't enforced.** No token permission splits
@@ -82,8 +84,10 @@ any other change, and the agent rules they enforce could leave
 **Agents merge (#80, #97).** An agent turns on auto-merge
 (`gh pr merge --auto --squash`) once all checks pass, and GitHub merges
 with no review (`allow_auto_merge` in `repo.json`).
-`.claude/hooks/merge-gate.sh` denies it for release PRs and for PRs that
-touch `03-argocd-kubernetes/` (#98 replaces that with an impact check).
+`.claude/hooks/merge-gate.sh` allows it only in this repo and
+user_devtools, on open PRs to `main` the user's account opened from the
+same repo, and denies it for release PRs and for PRs that touch
+`03-argocd-kubernetes/` (#98 replaces that with an impact check).
 This conflicts with option 3: there, the user's approval is the merge
 gate. Option 3 needs a way for the agent's approval to count, or agents
 stop merging when it lands.

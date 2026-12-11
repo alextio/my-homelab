@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 # PreToolUse hook (Bash): agents may merge PRs with `gh pr merge`
-# (preferably `gh pr merge <n> --auto --squash`, after all checks pass),
-# with three exceptions that the user merges:
+# (preferably `gh pr merge <n> --auto --squash`, after all checks pass)
+# in the repos listed below, on PRs that are open, target main and were
+# opened by the user's account from a branch in the same repo (a fork PR
+# or someone else's can carry injected content). Three exceptions the
+# user merges:
 #   1. release PRs (release-please): merging one publishes;
 #   2. merging through `gh api` (REST merge, mergePullRequest,
 #      enablePullRequestAutoMerge, mergeBranch);
@@ -9,6 +12,9 @@
 # A guardrail, not a boundary: the agent's token is the user's (admin).
 # Exit 2 sends stderr back to Claude and blocks the call.
 set -euo pipefail
+
+# Repos agents may merge in.
+repos=(alextio/my-homelab alextio/user_devtools)
 
 # Block 3: paths where merging deploys (Argo CD syncs main), per repo.
 # #98 replaces this blanket block with an impact check.
@@ -23,7 +29,8 @@ flat=$(tr '\n' ' ' <<<"$cmd")
 deny() {
   cat >&2 <<MSG
 Blocked by .claude/hooks/merge-gate.sh: $1.
-Agents may merge PRs, preferably with
+Agents may merge their own open PRs to main (not from a fork) in
+alextio/my-homelab and alextio/user_devtools, preferably with
 \`gh pr merge <n> --auto --squash [--repo <owner>/<repo>]\` as the whole
 command, after all checks pass. The user merges release PRs, PRs that
 touch 03-argocd-kubernetes/ (merging deploys), and anything merged
@@ -72,8 +79,21 @@ if [[ -z $repo ]]; then
     deny "can't tell which repo this is; pass --repo"
 fi
 
-info=$(gh pr view "$pr" --repo "$repo" --json title,headRefName) ||
+[[ " ${repos[*]} " == *" $repo "* ]] || deny "agents don't merge in $repo"
+
+me=$(gh api user --jq .login) || deny "can't read the authenticated user"
+info=$(gh pr view "$pr" --repo "$repo" \
+  --json author,isCrossRepository,baseRefName,headRefName,title,state) ||
   deny "can't read PR #$pr in $repo"
+
+# Only the user's own PRs: a fork PR or one someone else opened can
+# carry injected content.
+[[ $(jq -r .state <<<"$info") == OPEN ]] || deny "PR #$pr isn't open"
+[[ $(jq -r .author.login <<<"$info") == "$me" ]] ||
+  deny "PR #$pr wasn't opened by $me"
+[[ $(jq -r .isCrossRepository <<<"$info") == false ]] ||
+  deny "PR #$pr comes from a fork"
+[[ $(jq -r .baseRefName <<<"$info") == main ]] || deny "PR #$pr doesn't target main"
 
 # Block 1: release PRs.
 title=$(jq -r .title <<<"$info")
