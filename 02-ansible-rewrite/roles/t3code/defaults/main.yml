@@ -17,6 +17,17 @@ t3code_service: false
 #                        # device gets a shell as this user.
 t3code_service_env: {}
 
+# Provider instances merged into ~/.t3/userdata/settings.json, by instance
+# ID: what the app's provider settings write. Keys set here win on every run;
+# keys the app set (API keys, hidden models) stay. The server reads the file
+# at start: the role restarts the service; restart the desktop app yourself.
+# Example:
+#   antigravity:
+#     driver: antigravity
+#     enabled: true
+#     config: {authMethod: oauth-personal}
+t3code_provider_instances: {}
+
 # Print a one-time pairing link after the service step. Every run mints a new
 # token; whoever uses it first gets t3code_pair_scopes on this host.
 t3code_pair: true

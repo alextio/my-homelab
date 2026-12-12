@@ -1,0 +1,36 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  become_user: tester
+  gather_facts: false
+  tasks:
+    # As the user logs in: the PATH rule.
+    - name: Check the commands are on PATH in an interactive shell
+      ansible.builtin.command: bash -ic 'command -v agy'
+      changed_when: false
+
+    - name: Check agy runs the pinned release
+      ansible.builtin.command: bash -ic 'agy --version'
+      register: antigravity_cli_verify_version
+      changed_when: false
+      failed_when: antigravity_cli_verify_version.stdout | trim != '1.5.30'
+
+    - name: Check the wrapper turns off auto-update
+      ansible.builtin.command: grep -qx AGY_CLI_DISABLE_AUTO_UPDATE=true /home/tester/.local/bin/agy
+      changed_when: false
+
+    - name: Read agy's settings.json
+      ansible.builtin.slurp:
+        src: /home/tester/.gemini/antigravity-cli/settings.json
+      register: antigravity_cli_verify_settings
+
+    - name: Check telemetry is off and agy's own keys are kept
+      vars:
+        antigravity_cli_verify_json: "{{ antigravity_cli_verify_settings.content | b64decode | from_json }}"
+      ansible.builtin.assert:
+        that:
+          - antigravity_cli_verify_json.enableTelemetry is false
+          - antigravity_cli_verify_json.theme == 'dark'
+        fail_msg: settings.json doesn't set enableTelemetry to false, or lost its theme.
+        quiet: true

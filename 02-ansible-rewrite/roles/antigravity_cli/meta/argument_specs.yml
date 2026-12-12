@@ -1,0 +1,17 @@
+---
+argument_specs:
+  main:
+    short_description: Install the Antigravity CLI (agy) from its release files
+    options:
+      antigravity_cli_version:
+        type: str
+        description: Release to install, as <version>-<build> (the folder in the download URL).
+      antigravity_cli_sha256:
+        type: dict
+        description: sha256 of the release file per <system>_<architecture>.
+      antigravity_cli_privacy_env:
+        type: dict
+        description: Environment agy always runs with, added to AGY_CLI_DISABLE_AUTO_UPDATE.
+      antigravity_cli_privacy_settings:
+        type: dict
+        description: Keys merged into ~/.gemini/antigravity-cli/settings.json to keep telemetry off.

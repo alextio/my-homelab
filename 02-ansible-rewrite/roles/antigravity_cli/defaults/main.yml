@@ -1,0 +1,22 @@
+---
+# Google's Antigravity CLI (`agy`), the agent CLI for the Gemini 4 models.
+# The release is <version>-<build>, the folder in the download URL. The
+# latest one is in the vendor's manifest:
+# https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/linux_amd64.json
+# renovate: datasource=custom.antigravity-cli depName=antigravity-cli
+antigravity_cli_version: "1.5.30-6546581994995712"
+# One per <system>_<architecture>, as Ansible reports them. Filled in by
+# scripts/bump-release.sh.
+antigravity_cli_sha256:
+  linux_x86_64: "716f4af3c71492cb6b42a71bce39cce7f861c301f6919ba5348c295adb036060"
+  linux_aarch64: "7e03cd5ba796e4ee2c961e3085a1fe6561e7bb554e5f27f4c7535171c33ed192"
+  darwin_x86_64: "3551bf334a3f408a5bf1a208b63968e2fa5e61843d4e55d3e8180c19cc02dcb5"
+  darwin_arm64: "c211043dbfdc7883dd93be668cddb0677fb95ddfeaeb5a14a732016c8755bb5e"
+# agy reads no telemetry variable (checked December 2026);
+# antigravity_cli_privacy_settings turns it off.
+antigravity_cli_privacy_env: {}
+# Merged into ~/.gemini/antigravity-cli/settings.json on every run, since
+# agy can rewrite the file. With a Google account login, telemetry is an
+# account setting (`/settings` in agy) and agy ignores this key.
+antigravity_cli_privacy_settings:
+  enableTelemetry: false
