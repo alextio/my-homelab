@@ -10,8 +10,3 @@ t3code_service: true
 # gets a shell as `user` (who has sudo). Each run prints a pairing code.
 t3code_service_env:
   T3CODE_LAN: "true"
-
-# roles/orca: no server here, only the CLI. coder-1 has 3.9 GB of RAM and no
-# swap; the server held about 1 GB, and with a build running the VM froze in
-# page-cache thrashing (2026-12-10). false also removes the service.
-orca_service: false
