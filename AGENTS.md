@@ -7,7 +7,7 @@ This file is a table of contents. Read the file for a topic before working on it
 ## Hard rules
 
 - Never commit secrets: `.env` files, API tokens, SSH private keys, files with real credentials.
-- You may merge your own PRs in this repo and `alextio/user_devtools` (`gh pr merge <n> --auto --squash`, after all checks pass), except release PRs, PRs that touch `03-argocd-kubernetes/` (merging deploys) unless their `impact` check passed, PRs that change that check, and merging through `gh api`: the user merges those ([docs/agents/git.md](docs/agents/git.md)).
+- You may merge your own PRs in any repo (`gh pr merge <n> --auto --squash`, after all checks pass; a repo with no CI has nothing gating the merge), except release PRs, PRs that touch `03-argocd-kubernetes/` (merging deploys) unless their `impact` check passed, PRs that change that check, and merging through `gh api`: the user merges those ([docs/agents/git.md](docs/agents/git.md)).
 - Never run anything against live infrastructure (`tofu apply`, playbooks without `--check`) without explicit confirmation in this session.
 - The root checkout stays on `main`: any change that will become a PR gets its own worktree before the first file edit ([docs/agents/issue-sessions.md](docs/agents/issue-sessions.md)).
 - One session works on one issue. When a request falls outside it, offer to open a new issue instead of doing it here ([docs/agents/issue-sessions.md](docs/agents/issue-sessions.md)).
