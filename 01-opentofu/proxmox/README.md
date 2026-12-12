@@ -7,7 +7,7 @@ Provisions Ubuntu 24.04 and Debian 13 cloud-init templates on Proxmox, plus (opt
 1. Downloads the Ubuntu 24.04 (Noble) and Debian 13 (trixie, genericcloud) cloud images to Proxmox.
 2. Uploads rendered cloud-init user-data snippets (one per template, one per clone).
 3. Creates two template VMs: Ubuntu (default ID `9000`) and Debian (default ID `9001`, 20 GB disk).
-4. Clones VMs from a template for every entry in `var.vms`. `template = "debian"` picks the Debian template and `cloud-init/debian-13-cloud-init.yaml`; the default is `"ubuntu"`.
+4. Clones VMs from a template for every entry in `var.vms`. The default, `template = "debian"`, picks the Debian template and `cloud-init/debian-13-cloud-init.yaml`; `template = "ubuntu"` picks the Ubuntu one.
 5. Downloads an LXC template and creates a container for every entry in `var.lxcs`.
 
 Cloud-init only handles OS bootstrap (users, packages, SSH hardening). Everything else is done afterwards by Ansible.
@@ -59,7 +59,7 @@ vms = {
 }
 ```
 
-Per-VM options: `template` ("ubuntu" or "debian"; default "ubuntu"), `cores` (2), `max_memory` (2048 MB), `min_memory` (0 MB, balloon floor; 0 disables ballooning), `disk_gb` (40), `tags`, `description` (""), `ansible_groups` ([]), `full_clone` (false).
+Per-VM options: `template` ("debian" or "ubuntu"; default "debian"), `cores` (2), `max_memory` (2048 MB), `min_memory` (0 MB, balloon floor; 0 disables ballooning), `disk_gb` (40), `tags`, `description` (""), `ansible_groups` ([]), `full_clone` (false).
 
 A clone's disk can't be smaller than its template's. The Debian template disk is `debian_template_disk_size` (20 GB) and the Ubuntu one is `disk_size`.
 

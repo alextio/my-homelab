@@ -25,13 +25,16 @@ ssh_public_key = "ssh-ed25519 AAAA... you@host"
 # Optional: define VMs to clone from the template immediately.
 # Software config (k3s etc.) is handled by Ansible; ansible_groups feeds
 # the `inventory` output.
+# VMs clone the Debian 13 template unless they set template = "ubuntu"
+# (template + cloud-init file switch together). Changing a VM's template
+# replaces the VM and its disk.
 # vms = {
 #   "server-1" = { vm_id = 1001, ansible_groups = ["k3s_server"] }
 #   "agent-1"  = { vm_id = 1002, max_memory = 4096, ansible_groups = ["k3s_agent"] }
-#   # Debian 13 instead of Ubuntu (template + cloud-init file switch together)
-#   "podman-1" = { vm_id = 1003, template = "debian" }
+#   # Ubuntu 24.04 instead of Debian
+#   "podman-1" = { vm_id = 1003, template = "ubuntu" }
 #   # Agent workspace VM: rootless Podman as a Docker drop-in, via Ansible
-#   "coder-1"  = { vm_id = 1004, template = "debian", cores = 4, max_memory = 12288, disk_gb = 150, ansible_groups = ["podman_docker"] }
+#   "coder-1"  = { vm_id = 1004, cores = 4, max_memory = 12288, disk_gb = 150, ansible_groups = ["podman_docker"] }
 # }
 
 # Optional: define LXC containers
