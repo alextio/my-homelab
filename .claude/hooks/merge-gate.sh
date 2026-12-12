@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # PreToolUse hook (Bash): agents may merge PRs with `gh pr merge`
 # (preferably `gh pr merge <n> --auto --squash`, after all checks pass)
-# in the repos listed below, on PRs that are open, target main and were
-# opened by the user's account from a branch in the same repo (a fork PR
-# or someone else's can carry injected content). Three exceptions the
+# in any repo, on PRs that are open, target main and were opened by the
+# user's account from a branch in the same repo (a fork PR or someone
+# else's can carry injected content). The PR must still pass all its
+# checks; in a repo with no CI nothing gates the merge. Exceptions the
 # user merges:
 #   1. release PRs (release-please): merging one publishes;
 #   2. merging through `gh api` (REST merge, mergePullRequest,
@@ -17,9 +18,6 @@
 # A guardrail, not a boundary: the agent's token is the user's (admin).
 # Exit 2 sends stderr back to Claude and blocks the call.
 set -euo pipefail
-
-# Repos agents may merge in.
-repos=(alextio/my-homelab alextio/user_devtools)
 
 # Block 3: paths where merging deploys (Argo CD syncs main), per repo.
 # Allowed only when the PR's `impact` check run passed.
@@ -38,8 +36,8 @@ flat=$(tr '\n' ' ' <<<"$cmd")
 deny() {
   cat >&2 <<MSG
 Blocked by .claude/hooks/merge-gate.sh: $1.
-Agents may merge their own open PRs to main (not from a fork) in
-alextio/my-homelab and alextio/user_devtools, preferably with
+Agents may merge their own open PRs to main (not from a fork) in any
+repo, preferably with
 \`gh pr merge <n> --auto --squash [--repo <owner>/<repo>]\` as the whole
 command, after all checks pass. The user merges release PRs, PRs that
 touch 03-argocd-kubernetes/ (merging deploys) unless their \`impact\`
@@ -89,8 +87,6 @@ if [[ -z $repo ]]; then
   repo=$(gh repo view --json nameWithOwner --jq .nameWithOwner) ||
     deny "can't tell which repo this is; pass --repo"
 fi
-
-[[ " ${repos[*]} " == *" $repo "* ]] || deny "agents don't merge in $repo"
 
 me=$(gh api user --jq .login) || deny "can't read the authenticated user"
 info=$(gh pr view "$pr" --repo "$repo" \

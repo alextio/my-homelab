@@ -24,7 +24,7 @@ any other change, and the agent rules they enforce could leave
   with `repo` scope on a repo the user owns, so it is admin: it can change
   rulesets and settings, and it can merge. Agents may merge their own
   PRs (#97); `.claude/hooks/merge-gate.sh` denies other people's and
-  fork PRs, repos other than this one and user_devtools, release PRs,
+  fork PRs, release PRs,
   PRs that touch `03-argocd-kubernetes/` whose `impact` check didn't
   pass (#98), PRs that change that check, and merging through `gh api`,
   but that only stops the commands it recognises.
@@ -84,9 +84,9 @@ any other change, and the agent rules they enforce could leave
 **Agents merge (#80, #97).** An agent turns on auto-merge
 (`gh pr merge --auto --squash`) once all checks pass, and GitHub merges
 with no review (`allow_auto_merge` in `repo.json`).
-`.claude/hooks/merge-gate.sh` allows it only in this repo and
-user_devtools, on open PRs to `main` the user's account opened from the
-same repo, and denies it for release PRs, for PRs that touch
+`.claude/hooks/merge-gate.sh` allows it in any repo, on open PRs to
+`main` the user's account opened from the same repo (in a repo with no
+CI, nothing gates the merge), and denies it for release PRs, for PRs that touch
 `03-argocd-kubernetes/` unless the `impact` check in `k8s.yml` passed
 on the head commit (#98: no change to resource requests/limits ×
 replicas, PVC sizes, workloads, CronJob schedules or security

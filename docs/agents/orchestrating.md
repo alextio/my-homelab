@@ -37,12 +37,13 @@ of a session.
   gh pr merge <n> --auto --squash --repo <owner>/<repo>
   ```
 
-  `.claude/hooks/merge-gate.sh` allows it only for a PR in
-  `alextio/my-homelab` or `alextio/user_devtools` that is open, targets
-  `main` and was opened by the user's account from a branch in the same
+  `.claude/hooks/merge-gate.sh` allows it, in any repo, only for a PR
+  that is open, targets `main` and was opened by the user's account from a branch in the same
   repo. It denies it for a release PR, for a PR that touches
   `03-argocd-kubernetes/` whose `impact` check didn't pass, and for a
-  PR that changes that check ([git.md](git.md)); the user merges those. The hook checks the PR as it is at that moment, so
+  PR that changes that check ([git.md](git.md)); the user merges those.
+  The PR must still pass all its checks: in a repo with no CI, nothing
+  gates the merge. The hook checks the PR as it is at that moment, so
   nobody pushes to the branch afterwards. If it needs a fix, turn auto-merge off
   first (`gh pr merge <n> --disable-auto --repo <owner>/<repo>`), and
   ask the subagent for the fix.
