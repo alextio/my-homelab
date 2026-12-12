@@ -129,7 +129,7 @@ variable "vms" {
     full_clone     = optional(bool, false)
     virtiofs       = optional(list(string), [])
     ip_address     = optional(string)           # CIDR, e.g. "192.168.4.50/22"; unset = DHCP
-    template       = optional(string, "ubuntu") # "ubuntu" or "debian"
+    template       = optional(string, "debian") # "debian" or "ubuntu"
     dns_servers    = optional(list(string), []) # unset = the Proxmox host's resolvers
     # Proxmox firewall for VMs that run untrusted code (agents): no outbound
     # connections to private ranges (the LAN, the cluster, Tailscale) except
