@@ -23,6 +23,5 @@
     # The coding agents, then the server that runs them.
     - {role: pi, tags: [pi]}
     - {role: claude_code, tags: [claude_code]}
-    - {role: claude_md, tags: [claude_md]}
     - {role: antigravity_cli, tags: [antigravity_cli]}
     - {role: t3code, tags: [t3code]}
