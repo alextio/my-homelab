@@ -1,0 +1,12 @@
+---
+# roles/t3code: providers turned on in T3 Code, merged into
+# ~/.t3/userdata/settings.json. Keys set in the app stay. Signing in to each
+# CLI is manual: `agy login` for Antigravity (Google account, so the plan's
+# quota; turn telemetry off in agy's /settings, since the file's key only
+# applies to API keys).
+t3code_provider_instances:
+  antigravity:
+    driver: antigravity
+    enabled: true
+    config:
+      authMethod: oauth-personal

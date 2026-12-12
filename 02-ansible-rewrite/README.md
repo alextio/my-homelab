@@ -46,7 +46,8 @@ Each recipe is a plain `ansible-playbook playbooks/<playbook>.yml --limit
 | `pre_commit`, `ansible_core`, `ansible_lint`, `molecule` | The tool as a uv tool |
 | `nodejs` | nvm, Node.js and global npm packages |
 | `pi`, `claude_code` | Coding agents |
-| `t3code`, `orca` | Agent servers, optionally as systemd user services |
+| `antigravity_cli` | Google's Antigravity CLI (`agy`), from its release files |
+| `t3code`, `orca` | Agent servers, optionally as systemd user services; `t3code` also turns on its providers |
 | `tailscale` | Tailscale as a user service, userspace networking (not in a playbook yet) |
 | `podman_docker` | Rootless Podman as a Docker drop-in |
 | `shell`, `git_config`, `ssh_config`, `vscode_settings`, `macos_settings` | Config files |

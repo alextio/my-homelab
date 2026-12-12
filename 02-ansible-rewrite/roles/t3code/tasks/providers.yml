@@ -1,0 +1,29 @@
+---
+# A recursive merge, so keys the app wrote (secrets kept elsewhere, hidden
+# models, display names) stay.
+- name: Create T3 Code's data folder
+  ansible.builtin.file:
+    path: "{{ t3code_userdata_dir }}"
+    state: directory
+    mode: "0700"
+
+- name: Read T3 Code's settings.json
+  ansible.builtin.slurp:
+    src: "{{ t3code_settings_file }}"
+  register: t3code_settings_read
+  failed_when: false
+
+- name: Set providerInstances in settings.json
+  vars:
+    t3code_settings_current: >-
+      {{ t3code_settings_read.content | default('e30=') | b64decode | from_json }}
+    t3code_settings_wanted: >-
+      {{ t3code_settings_current
+         | combine({'providerInstances': t3code_provider_instances}, recursive=true) }}
+  ansible.builtin.copy:
+    content: "{{ t3code_settings_wanted | to_nice_json(indent=2) }}"
+    dest: "{{ t3code_settings_file }}"
+    mode: "0600"
+    backup: true
+  when: t3code_settings_wanted != t3code_settings_current
+  notify: Restart t3 service

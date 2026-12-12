@@ -4,3 +4,5 @@
 t3code_launcher_dir: "{{ ansible_facts['env']['HOME'] }}/.local/opt/t3code/bin"
 t3code_launcher: "{{ t3code_launcher_dir }}/t3"
 t3code_bin: "{{ ansible_facts['env']['HOME'] }}/.local/bin/t3"
+t3code_userdata_dir: "{{ ansible_facts['env']['HOME'] }}/.t3/userdata"
+t3code_settings_file: "{{ t3code_userdata_dir }}/settings.json"

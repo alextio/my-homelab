@@ -1,0 +1,21 @@
+---
+- name: Converge
+  hosts: all
+  become: true
+  become_user: tester
+  pre_tasks:
+    # A key agy wrote itself, which the role must keep.
+    - name: Create agy's settings folder
+      ansible.builtin.file:
+        path: /home/tester/.gemini/antigravity-cli
+        state: directory
+        mode: "0755"
+
+    - name: Seed settings.json
+      ansible.builtin.copy:
+        content: '{"theme": "dark", "enableTelemetry": true}'
+        dest: /home/tester/.gemini/antigravity-cli/settings.json
+        mode: "0644"
+        force: false
+  roles:
+    - role: antigravity_cli

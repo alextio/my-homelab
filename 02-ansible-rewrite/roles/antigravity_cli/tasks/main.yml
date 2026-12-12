@@ -1,0 +1,40 @@
+---
+# The vendor's install script reads the latest release from a manifest and
+# runs `agy install`, which edits rc files; this installs a pinned release
+# instead. The archive holds one binary, `antigravity`, linked as `agy`.
+- name: Install agy
+  ansible.builtin.import_role:
+    name: release_install
+  vars:
+    release_install_name: antigravity_cli
+    release_install_version: "{{ antigravity_cli_version }}"
+    release_install_url: "{{ antigravity_cli_url }}"
+    release_install_sha256: "{{ antigravity_cli_sha256[antigravity_cli_target] }}"
+    release_install_links:
+      agy: antigravity
+    release_install_environment: "{{ antigravity_cli_environment }}"
+
+- name: Create agy's settings folder
+  ansible.builtin.file:
+    path: "{{ antigravity_cli_settings_dir }}"
+    state: directory
+    mode: "0755"
+
+- name: Read agy's settings.json
+  ansible.builtin.slurp:
+    src: "{{ antigravity_cli_settings_file }}"
+  register: antigravity_cli_settings_read
+  failed_when: false
+
+# Writes only when a key changes, and keeps the keys agy wrote itself.
+- name: Turn off agy's telemetry in settings.json
+  vars:
+    antigravity_cli_settings_current: >-
+      {{ antigravity_cli_settings_read.content | default('e30=') | b64decode | from_json }}
+    antigravity_cli_settings_wanted: >-
+      {{ antigravity_cli_settings_current | combine(antigravity_cli_privacy_settings) }}
+  ansible.builtin.copy:
+    content: "{{ antigravity_cli_settings_wanted | to_nice_json(indent=2) }}"
+    dest: "{{ antigravity_cli_settings_file }}"
+    mode: "0644"
+  when: antigravity_cli_settings_wanted != antigravity_cli_settings_current

@@ -20,3 +20,19 @@
     - name: Check the service runs with telemetry off
       ansible.builtin.command: grep -qx T3CODE_TELEMETRY_ENABLED=false /home/tester/.t3/service.env
       changed_when: false
+
+    - name: Read T3 Code's settings.json
+      ansible.builtin.slurp:
+        src: /home/tester/.t3/userdata/settings.json
+      register: t3code_verify_settings
+
+    - name: Check the provider is on and the app's instances are kept
+      vars:
+        t3code_verify_instances: "{{ (t3code_verify_settings.content | b64decode | from_json).providerInstances }}"
+      ansible.builtin.assert:
+        that:
+          - t3code_verify_instances.antigravity.enabled is true
+          - t3code_verify_instances.antigravity.config.authMethod == 'oauth-personal'
+          - t3code_verify_instances.pi.enabled is true
+        fail_msg: settings.json doesn't enable antigravity, or lost the pi instance.
+        quiet: true

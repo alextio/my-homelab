@@ -53,6 +53,11 @@
     mode: "0755"
     follow: false
 
+# Before the service step, whose handler flush restarts the server.
+- name: Set T3 Code's provider instances
+  ansible.builtin.include_tasks: providers.yml
+  when: t3code_provider_instances | length > 0
+
 - name: Run the t3 server as a service
   ansible.builtin.include_tasks: service.yml
   when: t3code_service | bool
