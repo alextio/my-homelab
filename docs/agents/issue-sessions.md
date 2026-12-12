@@ -55,6 +55,6 @@ back to the orchestrator, and stops. It doesn't merge or turn on
 auto-merge; the orchestrator does.
 
 Outside a run, once all checks pass, you may turn on auto-merge for the
-PR yourself, unless the user merges it (a release PR, or one that
-touches `03-argocd-kubernetes/` and failed its `impact` check; see
-[git.md](git.md)).
+PR yourself (a release PR too, only through auto-merge), unless the
+user merges it (one that touches `03-argocd-kubernetes/` and failed its
+`impact` check; see [git.md](git.md)).
