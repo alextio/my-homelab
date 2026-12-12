@@ -39,7 +39,8 @@ of a session.
 
   `.claude/hooks/merge-gate.sh` allows it, in any repo, only for a PR
   that is open, targets `main` and was opened by the user's account from a branch in the same
-  repo. It denies it for a release PR, for a PR that touches
+  repo, or a release PR the release App opened (only with `--auto`). It
+  denies it for a PR that touches
   `03-argocd-kubernetes/` whose `impact` check didn't pass, and for a
   PR that changes that check ([git.md](git.md)); the user merges those.
   The PR must still pass all its checks: in a repo with no CI, nothing
@@ -77,9 +78,7 @@ Stop the run, and say which issue it stopped on and why, when:
   token from #65), repo settings its phase doesn't list (phases 2 and 4
   of `docs/plan/user-devtools-collection.md` apply the user_devtools merge
   settings and ruleset; #73's environment and Actions settings are the
-  user's), a
-  release PR to merge (merging one publishes to Galaxy, and a version
-  can't be re-published), or anything against live infrastructure;
+  user's), or anything against live infrastructure;
 - #74 comes up before #36 has merged. Auto-merge waits only for
   *required* checks, and in homelab those are `pr-title`, `pr-body` and
   `gitleaks`: without #36, an `02-ansible-rewrite` PR merges with
@@ -92,5 +91,6 @@ admin token, so the hook is a guardrail, not a boundary. The author and
 fork checks keep text in an issue or a comment from getting a PR the
 agent didn't write merged. In user_devtools, an auto-merged PR can change
 the workflows on `main`, which can reach the `galaxy` environment and its
-`GALAXY_API_KEY`; the release itself still waits for the user to merge
-the release PR.
+`GALAXY_API_KEY`. Release PRs auto-merge too (#118), so a change can
+reach Galaxy with nobody reading it: a published version can't be
+re-published, only followed by a fixed one.
