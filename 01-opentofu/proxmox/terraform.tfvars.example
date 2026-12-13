@@ -13,7 +13,8 @@ proxmox_api_token = "root@pam!tofu=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
 # proxmox_api_token = "tofu@pve!tofu=00000000-0000-0000-0000-000000000000"
 
 node_name        = "pve"
-disk_storage     = "local-lvm"
+disk_storage     = "local-lvm" # HDD: VM boot disks
+# ssd_storage    = "ssd-thin"  # SSD: vms[*].ssd_disk_gb data disks
 snippets_storage = "local"
 timezone         = "America/New_York"
 
@@ -35,6 +36,8 @@ ssh_public_key = "ssh-ed25519 AAAA... you@host"
 #   "podman-1" = { vm_id = 1003, template = "ubuntu" }
 #   # Agent workspace VM: rootless Podman as a Docker drop-in, via Ansible
 #   "coder-1"  = { vm_id = 1004, cores = 4, max_memory = 12288, disk_gb = 150, ansible_groups = ["podman_docker"] }
+#   # High-IO data disk: 100 GB on ssd_storage at scsi1; format and mount it in the guest
+#   "db-1"     = { vm_id = 1005, ssd_disk_gb = 100 }
 # }
 
 # Optional: define LXC containers
