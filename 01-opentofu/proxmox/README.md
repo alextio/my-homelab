@@ -59,7 +59,9 @@ vms = {
 }
 ```
 
-Per-VM options: `template` ("debian" or "ubuntu"; default "debian"), `cores` (2), `max_memory` (2048 MB), `min_memory` (0 MB, balloon floor; 0 disables ballooning), `disk_gb` (40), `tags`, `description` (""), `ansible_groups` ([]), `full_clone` (false).
+Per-VM options: `template` ("debian" or "ubuntu"; default "debian"), `cores` (2), `max_memory` (2048 MB), `min_memory` (0 MB, balloon floor; 0 disables ballooning), `disk_gb` (40), `ssd_disk_gb` (0; see below), `tags`, `description` (""), `ansible_groups` ([]), `full_clone` (false).
+
+Boot disks go on `disk_storage` (the HDD). For high-IO data, `ssd_disk_gb` adds a second disk at `scsi1` on `ssd_storage` (default `ssd-thin`, an LVM-thin pool on the 1 TB SSD, created by hand on the host). Format and mount it in the guest. The pool is thin, so keep the sum of all `ssd_disk_gb` well under 1 TB: a full pool gives every VM on it I/O errors.
 
 A clone's disk can't be smaller than its template's. The Debian template disk is `debian_template_disk_size` (20 GB) and the Ubuntu one is `disk_size`.
 

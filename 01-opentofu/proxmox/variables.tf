@@ -35,9 +35,15 @@ variable "template_name" {
 }
 
 variable "disk_storage" {
-  description = "Storage pool for VM disks (check: pvesm status)"
+  description = "Storage pool for VM boot disks, on the HDD (check: pvesm status)"
   type        = string
   default     = "local-lvm"
+}
+
+variable "ssd_storage" {
+  description = "Storage pool on the SSD for vms[*].ssd_disk_gb data disks (check: pvesm status)"
+  type        = string
+  default     = "ssd-thin"
 }
 
 variable "snippets_storage" {
@@ -123,6 +129,7 @@ variable "vms" {
     max_memory     = optional(number, 2048) # MiB, Proxmox "dedicated"
     min_memory     = optional(number, 0)    # MiB, balloon floor ("floating"); 0 = ballooning off
     disk_gb        = optional(number, 40)
+    ssd_disk_gb    = optional(number, 0) # GB; data disk (scsi1) on var.ssd_storage, 0 = none
     tags           = optional(list(string), ["tofu-generated"])
     description    = optional(string, "")
     ansible_groups = optional(list(string), [])
@@ -147,6 +154,11 @@ variable "vms" {
   validation {
     condition     = alltrue([for vm in values(var.vms) : !vm.lan_isolated || vm.ip_address != null])
     error_message = "vms[*].lan_isolated needs a static ip_address (the firewall's IP filter pins it)."
+  }
+
+  validation {
+    condition     = alltrue([for vm in values(var.vms) : vm.ssd_disk_gb >= 0])
+    error_message = "vms[*].ssd_disk_gb must be 0 (no SSD disk) or a size in GB."
   }
 
   validation {

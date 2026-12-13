@@ -348,12 +348,25 @@ resource "proxmox_virtual_environment_vm" "vm" {
     floating  = each.value.min_memory
   }
 
+  # Boot disk on the HDD
   disk {
     datastore_id = var.disk_storage
     interface    = "scsi0"
     size         = each.value.disk_gb
     discard      = "on"
-    ssd          = true
+    ssd          = false
+  }
+
+  # Optional high-IO data disk on the SSD; partition and mount it in the guest
+  dynamic "disk" {
+    for_each = each.value.ssd_disk_gb > 0 ? [1] : []
+    content {
+      datastore_id = var.ssd_storage
+      interface    = "scsi1"
+      size         = each.value.ssd_disk_gb
+      discard      = "on"
+      ssd          = true
+    }
   }
 
   # Reference the mapping resource (not the bare name) so it's created first
