@@ -138,22 +138,12 @@ variable "vms" {
     ip_address     = optional(string)           # CIDR, e.g. "192.168.4.50/22"; unset = DHCP
     template       = optional(string, "debian") # "debian" or "ubuntu"
     dns_servers    = optional(list(string), []) # unset = the Proxmox host's resolvers
-    # Proxmox firewall for VMs that run untrusted code (agents): no outbound
-    # connections to private ranges (the LAN, the cluster, Tailscale) except
-    # lan_isolated_allow. Incoming traffic isn't filtered. See firewall.tf.
-    # Needs a static ip_address.
-    lan_isolated = optional(bool, false)
   }))
   default = {}
 
   validation {
     condition     = alltrue([for vm in values(var.vms) : contains(["ubuntu", "debian"], vm.template)])
     error_message = "vms[*].template must be \"ubuntu\" or \"debian\"."
-  }
-
-  validation {
-    condition     = alltrue([for vm in values(var.vms) : !vm.lan_isolated || vm.ip_address != null])
-    error_message = "vms[*].lan_isolated needs a static ip_address (the firewall's IP filter pins it)."
   }
 
   validation {
@@ -165,26 +155,6 @@ variable "vms" {
     condition     = alltrue([for vm in values(var.vms) : vm.vm_id >= 1000])
     error_message = "vms[*].vm_id must be 1000 or higher (100-999 is reserved for LXCs)."
   }
-}
-
-variable "lan_isolated_allow" {
-  description = <<-EOT
-    The only private destinations lan_isolated VMs may connect to, in order.
-    The cluster is reachable only through agentgateway: not Traefik (*.lan
-    services), node IPs, Service IPs or other MetalLB IPs.
-    Each entry is a Proxmox macro (e.g. "DNS", "HTTPS") or proto + dport.
-  EOT
-  type = list(object({
-    dest    = string
-    macro   = optional(string)
-    proto   = optional(string)
-    dport   = optional(string)
-    comment = string
-  }))
-  default = [
-    { dest = "192.168.6.201", macro = "DNS", comment = "AdGuard Home (k3s, MetalLB): DNS only" },
-    { dest = "192.168.6.202", macro = "HTTPS", comment = "agentgateway (agentgateway.lan)" },
-  ]
 }
 
 variable "vm_gateway" {

@@ -324,12 +324,10 @@ resource "proxmox_virtual_environment_vm" "vm" {
     enabled = true
   }
 
-  # Same NIC the template has; declared here so lan_isolated VMs can turn on
-  # the Proxmox firewall for it (firewall.tf).
+  # Same NIC the template has.
   network_device {
-    bridge   = var.bridge
-    model    = "virtio"
-    firewall = each.value.lan_isolated
+    bridge = var.bridge
+    model  = "virtio"
   }
 
   # Let cores/memory be bumped later via tofu apply without a stop/start.
