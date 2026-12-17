@@ -24,6 +24,7 @@ Each layer only provisions what the next one needs. OpenTofu stops at "VM with S
 | [01-opentofu/proxmox/](01-opentofu/proxmox/) | Downloads the Ubuntu 24.04 cloud image, builds a template VM (ID 9000), clones VMs and creates LXCs | Local state. See its [README](01-opentofu/proxmox/README.md) |
 | [02-ansible/](02-ansible/) | One role per tool, playbooks per host group (`playbooks/<group>.yml`); `k3s_cluster.yml` bootstraps k3s and installs Argo CD | See its [README](02-ansible/README.md) |
 | [03-argocd-kubernetes/](03-argocd-kubernetes/) | GitOps repo: `app-of-apps.yaml` plus `manifests/` and `apps/` | See its [README](03-argocd-kubernetes/README.md) |
+| [mise.toml](mise.toml) | Tasks with tab completion of their arguments, named `<area>:<task>` (`mise ansible:run dev_servers coder-1`); `mise tasks` lists them | Conventions for new tasks are at its top |
 | [scripts/](scripts/) | One-off helpers: Proxmox user permissions, k3sup/flux bootstrap, Colima k3s node | Not part of the main flow |
 | [.devcontainer/](.devcontainer/) | Dev container with the tooling (`tofu`, `kubectl`, ...) | |
 | [docs/](docs/) | Conventions, e.g. [agent instructions](docs/agents/), such as [git](docs/agents/git.md),, and [journey/](docs/journey/) write-ups of each service as it was set up, and [plan/](docs/plan/) design notes for roadmap items (the roadmap itself is GitHub issues) | |
@@ -37,7 +38,7 @@ Each layer only provisions what the next one needs. OpenTofu stops at "VM with S
 
 ### 02-ansible
 
-- Hosts are picked with `--limit` and roles with `--tags`, through the `justfile` (`just run <playbook> <host> <tags>`). The inventory is `inventory/hosts.yml` plus `inventory/proxmox.yml`, generated from OpenTofu. Secrets are in Ansible Vault under `inventory/group_vars/**/vault.yml`.
+- Hosts are picked with `--limit` and roles with `--tags`, through the `justfile` (`just run <playbook> <host> <tags>`) or the root `mise.toml` (`mise ansible:run <playbook> <host> <tags>`, which tab-completes playbooks, hosts and tags). The inventory is `inventory/hosts.yml` plus `inventory/proxmox.yml`, generated from OpenTofu. Secrets are in Ansible Vault under `inventory/group_vars/**/vault.yml`.
 - `playbooks/k3s_cluster.yml` installs k3s (Traefik and servicelb disabled, since Argo CD manages them) with the `k3s.orchestration` collection, then Argo CD via Helm (`argocd_bootstrap`), and creates the Bitwarden token Secret that External Secrets needs.
 - Each role has a Molecule scenario that CI runs.
 
