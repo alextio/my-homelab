@@ -10,7 +10,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 KUBECONFORM_VERSION=${KUBECONFORM_VERSION:-v0.7.0}
-# k3s on the cluster is v1.36 (02-ansible's k3s_cluster k3s_version)
+# k3s on the cluster is v1.36 (02-ansible k3s_version)
 KUBERNETES_VERSION=${KUBERNETES_VERSION:-1.36.0}
 
 out=${1:-$(mktemp -d)}
