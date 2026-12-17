@@ -28,7 +28,8 @@ spec:
   project: default
   sources:
     # Source 1: The Argo CD Helm chart. Bootstrap installs whatever version
-    # 02-ansible pins (playbooks/k3s-argocd/vars.yml); this one wins after.
+    # 02-ansible pins (roles/argocd_bootstrap/defaults/main.yml); this one
+    # wins after.
     - repoURL: https://argoproj.github.io/argo-helm
       chart: argo-cd
       targetRevision: 10.11.6

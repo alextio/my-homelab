@@ -1,7 +1,6 @@
 ---
-orca_arch: "{{ {'x86_64': 'x64', 'aarch64': 'arm64'}[ansible_facts['architecture']] }}"
-orca_url: >-
-  https://github.com/stablyai/orca/releases/download/v{{ orca_version }}/orca-server-linux-{{ orca_arch }}.tar.gz
-orca_share: "{{ ansible_facts['env']['HOME'] }}/.local/share/orca-server"
-orca_dest: "{{ orca_share }}/{{ orca_version }}"
+# Derived values; edit defaults/main.yml instead.
+orca_target: "{{ ansible_facts['system'] | lower }}_{{ ansible_facts['architecture'] }}"
+orca_asset: "{{ {'linux_x86_64': 'linux-x64', 'linux_aarch64': 'linux-arm64'}[orca_target] }}"
+orca_url: https://github.com/stablyai/orca/releases/download/v{{ orca_version }}/orca-server-{{ orca_asset }}.tar.gz
 orca_bin: "{{ ansible_facts['env']['HOME'] }}/.local/bin/orca-ide"

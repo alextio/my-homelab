@@ -1,8 +1,6 @@
 ---
 # Derived values; edit defaults/main.yml instead.
-go_os: "{{ ansible_system | lower }}"
-go_arch: "{{ 'arm64' if ansible_architecture in ['aarch64', 'arm64'] else 'amd64' }}"
-go_archive: "go{{ go_version }}.{{ go_os }}-{{ go_arch }}.tar.gz"
-go_download_url: "https://go.dev/dl/{{ go_archive }}"
-go_install_dir: "{{ ansible_facts['env']['HOME'] }}/.local/go"
-go_bin_dir: "{{ ansible_facts['env']['HOME'] }}/.local/bin"
+go_target: "{{ ansible_facts['system'] | lower }}_{{ ansible_facts['architecture'] }}"
+go_asset: >-
+  {{ {'linux_x86_64': 'linux-amd64', 'linux_aarch64': 'linux-arm64', 'darwin_x86_64': 'darwin-amd64', 'darwin_arm64': 'darwin-arm64'}[go_target] }}
+go_url: https://go.dev/dl/go{{ go_version }}.{{ go_asset }}.tar.gz

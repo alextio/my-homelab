@@ -81,7 +81,7 @@ Stop the run, and say which issue it stopped on and why, when:
   user's), or anything against live infrastructure;
 - #74 comes up before #36 has merged. Auto-merge waits only for
   *required* checks, and in homelab those are `pr-title`, `pr-body` and
-  `gitleaks`: without #36, an `02-ansible-rewrite` PR merges with
+  `gitleaks`: without #36, an `02-ansible` PR merges with
   Molecule red.
 
 ## Security

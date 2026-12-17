@@ -1,10 +1,10 @@
-profile: moderate
+---
+# No ignore file: fix a finding instead of hiding it.
+profile: production
 
 exclude_paths:
-  - .git/
+  - .ansible/
   - .vault_pass
-  - .ansible/ # galaxy roles and collections installed from requirements.yml
 
-warn_list:
-  - experimental
-  - yaml[line-length]
+# The vault can't be decrypted in CI.
+mock_roles: []

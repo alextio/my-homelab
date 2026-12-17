@@ -1,8 +1,9 @@
 # Rewrite 02-ansible with standard Ansible structure
 
 Issue: #19
-Status: in progress, built in `02-ansible-rewrite/` (one PR); see
-"Changes while building it" for where it differs from the first plan.
+Status: done. Built in `02-ansible-rewrite/`, applied to every host,
+then renamed to `02-ansible/` (#128); see "Changes while building it"
+for where it differs from the first plan.
 
 ## Why
 
@@ -421,7 +422,10 @@ no changes (output in the PR body; the Mac's is run on the Mac).
 **After merging:** a second, small PR deletes `02-ansible/`, renames
 `02-ansible-rewrite/` to `02-ansible/` and updates the CI workflow paths.
 It's separate so that the old setup stays usable until the new one has
-been applied to each host.
+been applied to each host. Done in #128. The old rootless Docker role
+wasn't ported (no host needs it), and `bws/package-skill.yml` was
+replaced by the skill in the root `.claude/skills/bws-upsert-secret/`,
+which calls the `bws_upsert_secret.sh` that `bws_helpers` installs.
 
 ### Tailscale
 
@@ -560,9 +564,9 @@ comes back, these are the recommendations:
   `03-argocd-kubernetes/.claude/skills`, no longer exists), and
   `group_vars/all`'s unused `current_username`.
 - **Not in a playbook yet:** `tailscale` (as decided).
-- **Left out for now:** the `docker` role (rootless Docker; the old docker
-  playbook ran on every host) and Tailscale's system mode. Both were built,
-  then dropped before merging, to come back later: see Open questions.
+- **Left out:** the `docker` role (rootless Docker; the old docker
+  playbook ran on every host), for good, since no host needs it; and
+  Tailscale's system mode, to come back later: see Open questions.
 - **No Molecule scenario:** `macos_settings` (macOS only) and
   `argocd_bootstrap` (needs a cluster). Both rely on `--check`.
 
@@ -608,8 +612,6 @@ comes back, these are the recommendations:
 
 ## Open questions
 
-- **Rootless Docker (left out for now):** which hosts need a `docker` role
-  (hp?), and do they all have NVIDIA GPUs?
 - **Tailscale system mode (left out for now):** the root daemon with a tun
   device, for a subnet router or exit node. Its Molecule scenario needs the
   apt repository set up without gpg or python3-debian (a plain `.sources`

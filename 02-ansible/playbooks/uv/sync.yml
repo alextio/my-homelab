@@ -1,6 +1,0 @@
----
-- name: UTH - uv Setup
-  hosts: "{{ target_hosts | default('all:!proxy') }}"
-  gather_facts: false
-  roles:
-    - uv

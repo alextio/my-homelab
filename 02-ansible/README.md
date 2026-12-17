@@ -1,210 +1,67 @@
-# Sync Your Environments Easily with Ansible
+# 02-ansible
 
-Ansible playbooks to keep your development environment — shell config, VSCode settings, Git config, Docker, SSH, and more — in sync across the lab's GPU servers and your local machine.
+Configures the homelab's machines: the Mac, the dev servers, the k3s cluster
+and DNS. The design is in
+[docs/plan/ansible-rewrite.md](../docs/plan/ansible-rewrite.md); the rules
+for changing it are in [CLAUDE.md](CLAUDE.md).
 
-## The Problem
-
-When you SSH into four different servers (H100, A100, SuperMicro, Dell), each one can feel like a slightly different machine: your `.bashrc` aliases aren't there, Git uses the wrong email, your VSCode extensions aren't configured, Docker isn't set up the way you need it. Manually copying config files across servers is tedious and error-prone.
-
-This repo automates that. You edit a config file once, run one command, and every server stays in sync.
-
-![Before and after: manual SSH config vs Ansible automation](before-after.svg)
-
-## What Is Ansible?
-
-Ansible is an open-source tool that automates the tedious task of keeping environments across remote hosts and servers in sync. You don't need to install anything on the remote servers — Ansible only needs to be installed on your machine from where you will call it.
-
-
-## Servers This Manages
-
-| Alias | Hardware     | Role          |
-|-------|--------------|---------------|
-| `h100`  | H100 GPU node  | Remote server |
-| `a100`  | A100 GPU node  | Remote server |
-| `sm`    | SuperMicro node | Remote server |
-| `dell`  | Dell node       | Remote server |
-| `localhost` | Your local machine | Local machine |
-
-All server details which Ansible uses are stored in `inventory.ini`
-
-## What Gets Synced
-
-| Playbook | What it does | Target |
-|----------|-------------|--------|
-| `bash`   | Deploys `.bashrc`, aliases, and shell scripts | Remote servers |
-| `zsh`    | Deploys `.zshrc` and Zsh config | Local machine |
-| `ssh`    | Deploys `~/.ssh/config` | Local machine |
-| `git`    | Deploys `.gitconfig` | Local machine |
-| `vscode` | Deploys VSCode `settings.json` | Local machine |
-| `docker` | Sets up rootless Docker with NVIDIA GPU support | Remote servers |
-| `uv`     | Installs `uv` and Python tools (`yamllint`, `yamlfix`) | Remote servers |
-| `go`     | Installs Go to `~/.local/go` | Remote servers |
-| `nodejs` | Installs NVM and Node.js | Remote servers |
-| `claude-code` | Deploys global `~/.claude/CLAUDE.md` and installs Claude Code | Remote servers |
-| `pi` | Installs the Pi coding agent (`pi`) via npm, after Node.js | Local machine |
-| `podman` | Configures the Podman machine (VM) and container services (e.g. an egress-filtering forward proxy) | Local machine |
-| `t3code` | Installs the T3 Code CLI (`t3`) to `~/.local/bin`, plus the provider CLIs listed in `roles/t3code/defaults/main.yml` | Local machine (`-H <host>` / `-e target_hosts=<host>` for remote) |
-| `podman-docker` | Installs rootless Podman as a Docker drop-in (`docker` CLI, API socket, Docker Compose from GitHub) on Debian 13 hosts | Remote servers (`podman_docker`) |
-
-## Prerequisites
-
-- Python 3 installed on your local machine
-- SSH access to the lab servers
-
-## Setup
-
-### 1. Install Ansible
-
-**macOS / Linux**
+## Run it
 
 ```bash
-python3 -m pip install --user pipx
-pipx install --include-deps ansible
+just bootstrap-ansible               # ansible-core via uv, on a fresh machine
+just deps                            # Galaxy roles and collections, once
+just hosts                           # the inventory as a tree
+just check dev_servers coder-1       # dry run with diff
+just run dev_servers coder-1 pnpm    # apply one role (its tag) to one host
+just run workstations                # on the Mac, for the Mac
+just install-check just,pnpm         # dry run of roles on this machine
+just install just,pnpm               # apply roles (folder names) here
+just install just --hosts coder-1,hp # the same roles on other hosts
 ```
 
-**Windows (WSL2)**
+Each recipe is a plain `ansible-playbook playbooks/<playbook>.yml --limit
+<host> --tags <tags>`, so the raw command works too.
 
-Ansible doesn't run natively on Windows, but works fine inside WSL2.
+## Playbooks
 
-1. Install WSL2 with Ubuntu (run in PowerShell as Administrator):
+| Playbook | Hosts | What it does |
+|---|---|---|
+| `workstations.yml` | the Mac | Shell, git, SSH and VS Code config, macOS settings, and the CLI tools |
+| `dev_servers.yml` | coder-1, hp, homelab-devcontainer | Shell, git, language toolchains, kubectl, OpenTofu, coding agents and T3 Code (service per host) |
+| `podman_docker.yml` | coder-1, hp | Rootless Podman as a Docker drop-in (sudo) |
+| `k3s_cluster.yml` | k3s servers and agents | k3s, the Bitwarden token Secret, Argo CD on a fresh cluster (sudo) |
+| `dns.yml` | adguard-1 | AdGuard Home (sudo) |
+| `install.yml` | the machine running Ansible, or `target_hosts` | The roles named in `roles_to_run` (`just install just,pnpm [--hosts coder-1,hp]`); not in `site.yml` |
+| `site.yml` | everything | The playbooks above in turn |
+| `store-bws-token.yml` | one host | Stores a bws access token (keychain or a 0600 file) |
+| `store-gitlab-token.yml` | one host | Stores a GitLab token in git's credential helper |
 
-   ```powershell
-   wsl --install
-   ```
+## Roles
 
-   Restart when prompted, then open the Ubuntu app to finish setup.
+| Role | Installs or configures |
+|---|---|
+| `release_install` | Shared: a pinned, checksum-verified release file into `~/.local/opt/<name>/<version>`, its commands in `~/.local/bin` |
+| `uv`, `pnpm`, `go`, `gh`, `just`, `helm`, `kubectl`, `k9s`, `kind`, `tofu`, `argocd_cli`, `bws` | The tool, from its release files |
+| `python` | A uv-managed Python as `python3` |
+| `pre_commit`, `ansible_core`, `ansible_lint`, `molecule` | The tool as a uv tool |
+| `nodejs` | nvm, Node.js and global npm packages |
+| `pi`, `claude_code` | Coding agents |
+| `antigravity_cli` | Google's Antigravity CLI (`agy`), from its release files |
+| `t3code`, `orca` | Agent servers, optionally as systemd user services; `t3code` also turns on its providers |
+| `tailscale` | Tailscale as a user service, userspace networking (not in a playbook yet) |
+| `podman_docker` | Rootless Podman as a Docker drop-in |
+| `shell`, `git_config`, `ssh_config`, `vscode_settings`, `macos_settings` | Config files |
+| `bws_helpers` | `bws_upsert_secret.sh`, and `BWS_ACCESS_TOKEN` in interactive shells (stored by `store-bws-token.yml`) |
+| `argocd_bootstrap` | Argo CD on a fresh cluster |
 
-2. Inside the WSL2 terminal, install Ansible:
+## Add a host
 
-   ```bash
-   sudo apt update && sudo apt install -y pipx
-   pipx install --include-deps ansible
-   pipx ensurepath
-   ```
+- **A Proxmox VM or container:** give it `ansible_groups` in 01-opentofu,
+  apply, then `just inventory`, which rewrites `inventory/proxmox.yml`.
+- **Anything else:** add it to `inventory/hosts.yml` with `ansible_host` and
+  `ansible_user`.
 
-   Then restart your WSL2 terminal (or `source ~/.bashrc`) so `ansible` is on your PATH.
+## Update a tool
 
-3. All subsequent commands in this README should be run from inside the WSL2 terminal.
-
-### 2. Clone this repo
-
-```bash
-git clone <repo-url>
-cd uth-ansible-playbooks
-```
-
-### 3. Verify connectivity
-
-```bash
-ansible all -m ping
-```
-
-You should see a `pong` response from each host. If a server is unreachable, check your SSH config and VPN connection.
-
-## Usage
-
-### Dry run first (always)
-
-Before applying anything, preview what would change without touching any files:
-
-```bash
-ansible-playbook playbooks/<tool>/sync.yml --check --diff
-```
-
-`--check` simulates the run. `--diff` shows you exactly which lines in each file would be added or removed, like a git diff.
-
-### Run all playbooks
-
-```bash
-./run.sh bash git dns
-```
-
-### Run a single playbook
-
-```bash
-ansible-playbook playbooks/shell/sync.yml
-ansible-playbook playbooks/vscode/sync.yml
-```
-
-### Target a specific server
-
-```bash
-# One server by alias
-ansible-playbook playbooks/shell/sync.yml -l h100
-
-# A group of servers
-ansible-playbook playbooks/shell/sync.yml -l uth
-
-# Multiple servers
-ansible-playbook playbooks/shell/sync.yml -l h100,a100
-```
-
-### Point `run.sh` at a host or group
-
-`-H`/`--host` sets `target_hosts`, which picks the hosts each `sync.yml` runs on
-(most default to `localhost`). It takes an inventory host, group or pattern:
-
-```bash
-./run.sh t3code -H coder-1            # same as -e target_hosts=coder-1
-./run.sh shell git --host REMOTE_SERVERS --check --diff
-```
-
-### Pass extra flags to all playbooks at once
-
-```bash
-./run.sh bash git --limit h100
-./run.sh bash git --check --diff
-```
-
-## Project Layout
-
-```
-.
-├── inventory.ini          # Which servers exist and how to reach them
-├── ansible.cfg            # Ansible defaults (SSH args, etc.)
-├── run.sh                # Runs the named playbooks in order
-├── group_vars/
-│   ├── all/
-│   │   └── vars.yml       # Variables shared across all hosts
-│   └── uth/
-│       └── vars.yml       # Variables for the remote [uth] server group
-├── playbooks/
-│   └── <tool>/
-│       ├── sync.yml       # Entry point — run this to apply the config
-│       ├── vars.yml       # Variables for this tool (packages, versions, etc.)
-│       └── templates/     # Jinja2 templates for generated config files
-├── roles/
-│   └── <tool>/            # Install-a-tool playbooks: sync.yml just runs this role
-│       ├── tasks/main.yml
-│       ├── defaults/main.yml  # User-editable settings (versions, package lists)
-│       ├── vars/main.yml      # Values derived from defaults (URLs, arch)
-│       ├── meta/main.yml      # Roles to run first (optional)
-│       └── templates/
-└── tasks/
-    └── backup_file.yml    # Shared task: back up a file before overwriting it
-```
-
-## Adding a New Tool
-
-1. Create a directory: `playbooks/<tool>/`
-2. Add `sync.yml` — the entry point playbook
-3. Add `vars.yml` — any variables (packages, versions, file paths)
-4. Add `templates/` — Jinja2 templates for any config files the playbook generates
-5. Set `hosts: "{{ target_hosts | default('<group>') }}"` at the top of `sync.yml`
-6. Test with `--check --diff` before running for real
-
-If the tool is something you install (a CLI, a runtime), make it a role instead: put the tasks, defaults and templates in `roles/<tool>/` and have `playbooks/<tool>/sync.yml` only set `hosts` and list the role (see `playbooks/gh/sync.yml`).
-
-## Common Issues
-
-**"Host key verification failed"**
-Ansible is configured with `host_key_checking = False` in `ansible.cfg`, so this shouldn't happen. If it does, check that your `~/.ssh/known_hosts` isn't manually blocking the host.
-
-**"Permission denied (publickey)"**
-Your SSH key isn't on the remote server. Either add it via `ssh-copy-id` or ask the sysadmin to add it to `~/.ssh/authorized_keys`.
-
-**A playbook changed something you didn't expect**
-The playbooks use `backup: yes` on file modifications, so the original file is saved alongside the new one with a timestamp suffix. Find it with `ls -la ~/<config-file>*` on the affected server.
-
-**"Variable is undefined"**
-A variable referenced in a playbook is missing. Check the playbook's `vars.yml` and `group_vars/<group>/vars.yml`.
+Set the new version and fill in the checksums: `just bump helm 3.22.2`. The
+`# renovate:` comment above each version says where its releases are published.
