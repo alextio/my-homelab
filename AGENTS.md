@@ -20,7 +20,7 @@ This file is a table of contents. Read the file for a topic before working on it
 | [docs/agents/security.md](docs/agents/security.md) | Name the security consequences of any change to a service or the cluster |
 | [docs/agents/answering-questions.md](docs/agents/answering-questions.md) | "How can I …" means teach the commands, don't run them; "what about …" gets an answer before any commit |
 | [docs/agents/vague-requests.md](docs/agents/vague-requests.md) | For a vague wish, state the plan (names, flags, files) and wait before changing anything |
-| [docs/agents/environment.md](docs/agents/environment.md) | Passwordless `sudo` on coder-1 and in the dev container; rootless containers |
+| [docs/agents/environment.md](docs/agents/environment.md) | Rootless containers; user tools in `~/.local/bin` |
 | [docs/agents/issue-sessions.md](docs/agents/issue-sessions.md) | One session per issue, in its own worktree; offer a new issue when the user diverges |
 | [docs/agents/orchestrating.md](docs/agents/orchestrating.md) | Orchestrated runs: one subagent per issue, auto-merge when all checks pass |
 | [docs/agents/adding-roles.md](docs/agents/adding-roles.md) | "Add a role for X": open the issue, write only the role, pin the latest exact release, auto-merge when all checks pass |
