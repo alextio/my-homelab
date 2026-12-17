@@ -6,7 +6,7 @@ Depends on: a Galaxy namespace and API token (phase 0).
 
 ## Why
 
-Most roles in `02-ansible-rewrite/roles/` aren't about the homelab. They
+Most roles in `02-ansible/roles/` aren't about the homelab. They
 install a developer tool for one user, without sudo, from a pinned and
 checksummed release file. Other people could use them, and so could
 machines that aren't in this inventory. Right now the only way to reuse
@@ -35,7 +35,7 @@ are automated, and bumping the pin is a one-line change.
    moved unless a ruleset protects them. Not
    chosen: homelab pins only Galaxy releases.
 3. **The collection inside my-homelab**, under
-   `02-ansible-rewrite/collections/ansible_collections/alextio/user_devtools/`,
+   `02-ansible/collections/ansible_collections/alextio/user_devtools/`,
    published from there. This has no round trip for a change, but the
    Galaxy page and its issues point at the whole homelab. Not chosen: the
    user wants a separate repo.
@@ -181,7 +181,7 @@ preferences are in `group_vars` before any role comes from Galaxy.
 
 ### Phase 1: generic defaults
 
-A homelab PR, branched off `main`, in `02-ansible-rewrite/`. It applies
+A homelab PR, branched off `main`, in `02-ansible/`. It applies
 "Generic defaults" to the roles while they are still here.
 
 1. **`claude_code`**: telemetry off by default (the YAML in
@@ -217,7 +217,7 @@ A homelab PR, branched off `main`, in `02-ansible-rewrite/`. It applies
 
    It has to be in the same PR as step 1 (see "`claude_code`: telemetry
    off by default").
-6. **Docs**: `02-ansible-rewrite/CLAUDE.md`: the "Telemetry off" rule's
+6. **Docs**: `02-ansible/CLAUDE.md`: the "Telemetry off" rule's
    Claude Code exception now says it's set in `group_vars`; add the
    generic-defaults rule (only two opinions in a tool role's defaults);
    the "No scenario" line names `pnpm` until phase 3 adds one.
@@ -274,8 +274,8 @@ files=(molecule/base.yml molecule/prepare.yml molecule/requirements.yml
        scripts/bump-release.sh .ansible-lint .yamllint)
 
 git -C /workspace archive origin/main \
-    "${roles[@]/#/02-ansible-rewrite/roles/}" \
-    "${files[@]/#/02-ansible-rewrite/}" \
+    "${roles[@]/#/02-ansible/roles/}" \
+    "${files[@]/#/02-ansible/}" \
   | tar -x -C "$dest" --strip-components=1
 git -C /workspace rev-parse origin/main   # note it for the commit message
 ```
@@ -296,7 +296,7 @@ cd "$dest"
 git init -b main
 git add -A
 git commit -m "feat: import the tool roles from my-homelab" \
-  -m "Copied from my-homelab 02-ansible-rewrite at <sha>, without history."
+  -m "Copied from my-homelab 02-ansible at <sha>, without history."
 git remote add origin git@github.com:alextio/user_devtools.git
 git push -u origin main   # upstream becomes origin/main
 git switch -c scaffold origin/main
@@ -477,11 +477,11 @@ On the `scaffold` branch, ending with its PR.
 
 - **`scripts/bump-release.sh`**: it `cd`s to its
   parent and use `roles/<role>/…`, so they work unchanged. Check the
-  comments that mention `02-ansible-rewrite`.
+  comments that mention `02-ansible`.
 - **`AGENTS.md`** (and `CLAUDE.md` with `@AGENTS.md`): "Generic defaults"
   as a rule (only two opinions: no sudo where possible, telemetry
   explicitly off; every other preference defaults to empty), the role rules and
-  the "Add a tool role" recipe from `02-ansible-rewrite/CLAUDE.md` (PATH,
+  the "Add a tool role" recipe from `02-ansible/CLAUDE.md` (PATH,
   telemetry off, pinned and checksummed downloads, variable prefixes,
   check mode on a fresh host), plus "use full names for this collection's
   roles", and homelab's session rules: one session per issue
@@ -510,7 +510,7 @@ Jobs, with `working-directory: ansible_collections/alextio/user_devtools`:
   warnings before a release does.
 - **molecule**: a matrix over `roles/*/molecule/*/molecule.yml`, with the
   same Molecule install and `molecule … test` command as homelab's
-  `ansible-rewrite.yml`. Install `molecule/requirements.yml` with
+  `ansible.yml`. Install `molecule/requirements.yml` with
   `-p .ansible/collections` (as `just deps` does), the path `base.yml`
   names. Start by running every scenario on every PR (about
   20 parallel jobs). Copy homelab's `ci/molecule-matrix.sh` if that gets
@@ -659,7 +659,7 @@ One homelab PR, after 0.1.0 is on Galaxy.
    `name: alextio.user_devtools.release_install`, and
    `argocd_bootstrap/meta/main.yml` → `role: alextio.user_devtools.helm`.
 5. **Delete** the moved folders from `roles/`.
-6. **CI (`ansible-rewrite.yml`)**: the molecule job installs
+6. **CI (`ansible.yml`)**: the molecule job installs
    `requirements.yml` without `-p`, while `molecule/base.yml` sets
    `ANSIBLE_COLLECTIONS_PATH` to `.ansible/collections`. If `tailscale`'s
    scenario can't find `alextio.user_devtools`, install with
@@ -678,7 +678,7 @@ One homelab PR, after 0.1.0 is on Galaxy.
    To see which copy wins:
    `ANSIBLE_COLLECTIONS_PATH=~/src:.ansible/collections ansible-galaxy collection list alextio.user_devtools`.
 8. **`scripts/bump-release.sh`** stays, for `tailscale` and `podman_docker`.
-9. **Docs**: `02-ansible-rewrite/CLAUDE.md` (layout, the "Add a tool role"
+9. **Docs**: `02-ansible/CLAUDE.md` (layout, the "Add a tool role"
    recipe now points to user_devtools, the `just dev` recipe), the README
    role table, and a line in `ansible-rewrite.md` under "All roles
    top-level" pointing here.

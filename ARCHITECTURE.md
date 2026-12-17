@@ -22,7 +22,7 @@ Each layer only provisions what the next one needs. OpenTofu stops at "VM with S
 | Path | Role | Notes |
 |------|------|-------|
 | [01-opentofu/proxmox/](01-opentofu/proxmox/) | Downloads the Ubuntu 24.04 cloud image, builds a template VM (ID 9000), clones VMs and creates LXCs | Local state. See its [README](01-opentofu/proxmox/README.md) |
-| [02-ansible/](02-ansible/) | Per-tool playbooks (`playbooks/<tool>/sync.yml`); `k3s-argocd` bootstraps k3s and installs Argo CD | |
+| [02-ansible/](02-ansible/) | One role per tool, playbooks per host group (`playbooks/<group>.yml`); `k3s_cluster.yml` bootstraps k3s and installs Argo CD | See its [README](02-ansible/README.md) |
 | [03-argocd-kubernetes/](03-argocd-kubernetes/) | GitOps repo: `app-of-apps.yaml` plus `manifests/` and `apps/` | See its [README](03-argocd-kubernetes/README.md) |
 | [scripts/](scripts/) | One-off helpers: Proxmox user permissions, k3sup/flux bootstrap, Colima k3s node | Not part of the main flow |
 | [.devcontainer/](.devcontainer/) | Dev container with the tooling (`tofu`, `kubectl`, ...) | |
@@ -37,9 +37,9 @@ Each layer only provisions what the next one needs. OpenTofu stops at "VM with S
 
 ### 02-ansible
 
-- Hosts are targeted with `-e target_hosts=<group>`. Secrets are in Ansible Vault under `group_vars/**/vault.yml`.
-- `playbooks/k3s-argocd/sync.yaml` installs k3s (Traefik and servicelb disabled, since Argo CD manages them) and Argo CD via Helm.
-- `playbooks/k3s-argocd/secrets.yaml` seeds the Kubernetes Secrets that must exist before External Secrets can work.
+- Hosts are picked with `--limit` and roles with `--tags`, through the `justfile` (`just run <playbook> <host> <tags>`). The inventory is `inventory/hosts.yml` plus `inventory/proxmox.yml`, generated from OpenTofu. Secrets are in Ansible Vault under `inventory/group_vars/**/vault.yml`.
+- `playbooks/k3s_cluster.yml` installs k3s (Traefik and servicelb disabled, since Argo CD manages them) with the `k3s.orchestration` collection, then Argo CD via Helm (`argocd_bootstrap`), and creates the Bitwarden token Secret that External Secrets needs.
+- Each role has a Molecule scenario that CI runs.
 
 ### 03-argocd-kubernetes
 

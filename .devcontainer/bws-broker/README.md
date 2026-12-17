@@ -99,7 +99,7 @@ first, and stops both when VS Code closes (`shutdownAction: stopCompose`).
    # zsh (read -p means something else there)
    read -rs 't?BWS access token: ' && printf '%s' "$t" | podman secret create bws_access_token - ; unset t
    ```
-   If `02-ansible/playbooks/bws/token.yml` already stored the token in the
+   If `02-ansible/playbooks/store-bws-token.yml` already stored the token in the
    macOS keychain, copy it from there instead:
    ```bash
    security find-generic-password -a "$USER" -s bws-access-token -w | podman secret create --replace bws_access_token -

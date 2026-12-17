@@ -1,3 +1,0 @@
----
-# Non-interactive shells skip the rc files, so load nvm explicitly.
-pi_nvm: export NVM_DIR="$HOME/.nvm"; . "$NVM_DIR/nvm.sh";

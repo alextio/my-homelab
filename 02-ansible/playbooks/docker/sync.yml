@@ -1,6 +1,0 @@
----
-- name: Ubuntu - Rootless Docker with NVIDIA GPU Setup
-  hosts: "{{ target_hosts | default('all:!proxy') }}"
-  gather_facts: true
-  roles:
-    - docker

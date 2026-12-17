@@ -1,5 +1,6 @@
 ---
-claude_code_npm_package: "@anthropic-ai/claude-code"
-# Non-interactive shells skip the rc files, so load nvm explicitly.
-claude_code_nvm: export NVM_DIR="$HOME/.nvm"; [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh";
 claude_code_settings: "{{ ansible_facts['env']['HOME'] }}/.claude/settings.json"
+# Keys removed from settings.json's env. The role's old npm install path set
+# DISABLE_AUTOUPDATER for its pinned release (coder-1, until #82); left
+# there, it stops the native binary from updating itself.
+claude_code_settings_env_removed: [DISABLE_AUTOUPDATER]

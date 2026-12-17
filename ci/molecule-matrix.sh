@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Prints the Molecule matrix for 02-ansible-rewrite as JSON,
+# Prints the Molecule matrix for 02-ansible as JSON,
 # [{"role": ..., "scenario": ...}], keeping only the roles a change can
-# affect. The ansible-rewrite workflow's `scenarios` job uses it, so a PR
+# affect. The ansible workflow's `scenarios` job uses it, so a PR
 # that touches a playbook or one role doesn't run all ~30 role scenarios.
 #
 # A role's scenarios run when, between $BASE and $AFTER:
@@ -28,7 +28,7 @@
 # Usage: BASE=<sha> AFTER=<sha> ci/molecule-matrix.sh
 set -euo pipefail
 
-dir=02-ansible-rewrite
+dir=02-ansible
 base="${BASE:-}"
 after="${AFTER:?AFTER must be set}"
 
@@ -67,11 +67,11 @@ fi
 base=$(git merge-base "$base" "$after")
 changed=$(git diff --name-only "$base" "$after" -- \
   "$dir/" ":(exclude,glob)$dir/**/*.md" \
-  .github/workflows/ansible-rewrite.yml ci/molecule-matrix.sh)
+  .github/workflows/ansible.yml ci/molecule-matrix.sh)
 echo "changed since $base:" >&2
 echo "${changed:-  (nothing)}" >&2
 
-shared="^($dir/(molecule/|requirements\.yml$|ansible\.cfg$|roles/shell/)|\.github/workflows/ansible-rewrite\.yml$|ci/molecule-matrix\.sh$)"
+shared="^($dir/(molecule/|requirements\.yml$|ansible\.cfg$|roles/shell/)|\.github/workflows/ansible\.yml$|ci/molecule-matrix\.sh$)"
 if grep -qE "$shared" <<<"$changed"; then
   echo "a file every scenario uses changed; testing every role" >&2
   echo "*" | to_matrix

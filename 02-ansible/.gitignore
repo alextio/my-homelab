@@ -1,9 +1,4 @@
 *.retry
-*.swp
-**/tasks
-# Role task files are code, not the ignored tasks above
-!roles/*/tasks/
-
-*vault_pass
-
+.vault_pass
+# Galaxy content from requirements.yml
 .ansible/

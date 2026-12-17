@@ -1,17 +1,18 @@
 ---
-# Pinned Orca server release (https://github.com/stablyai/orca/releases): orcad,
-# its Node runtime and the orca-ide CLI, without the desktop app. To update,
-# bump orca_version and both digests from the release's orca-server-sha256sums.txt;
-# the service restarts on the new version.
+# Orca server (https://github.com/stablyai/orca): orcad, its Node runtime and
+# the orca-ide CLI, without the desktop app. Linux only.
+# renovate: datasource=github-releases depName=stablyai/orca extractVersion=^v(?<version>.+)$
 orca_version: "1.4.287"
+# One per <system>_<architecture>. Filled in by scripts/bump-release.sh.
 orca_sha256:
-  x64: "a3a0240109ff4d968b5916eb83ae33b7bac2922179357e68fcfe3556b6ab1e15"
-  arm64: "2c0c04b3137693d1f3c54b202b00f2b88e1fa8fb0d14eb7612323a5bd7a540fa"
+  linux_x86_64: "a3a0240109ff4d968b5916eb83ae33b7bac2922179357e68fcfe3556b6ab1e15"
+  linux_aarch64: "2c0c04b3137693d1f3c54b202b00f2b88e1fa8fb0d14eb7612323a5bd7a540fa"
 
-# Run `orca-ide serve` as the orca-server.service systemd user service, so it
-# keeps running after logout and starts at boot. Needs lingering
-# (`sudo loginctl enable-linger <user>`; the podman_docker role does this).
-orca_service: true
+# Run `orca-ide serve` as the orca-server.service systemd user service. Needs
+# lingering. Off by default, like t3code_service. false also stops, disables
+# and removes a service an earlier run installed (a masked unit stays masked);
+# the CLI stays installed either way.
+orca_service: false
 
 # Interface the server listens on. 127.0.0.1 keeps it local (reach it over an
 # SSH forward). A LAN or Tailscale address makes it reachable by anything that
@@ -24,14 +25,19 @@ orca_pairing_address: "{{ orca_bind }}"
 # Terminals the phone opens start here.
 orca_working_dir: "{{ ansible_facts['env']['HOME'] }}"
 
-# Print a mobile pairing link and QR code after the service step. An unused
-# offer is reused, so reruns print the same one; -e orca_pair_rotate=true
-# replaces it. Whoever uses the link first can open terminals here. Skip with
-# -e orca_pair=false.
+# Print a mobile pairing link after the service step. An unused offer is
+# reused; -e orca_pair_rotate=true replaces it. Whoever uses the link first
+# can open terminals here.
 orca_pair: true
 orca_pair_rotate: false
 
-# Directories put first on the service's PATH (and so on the PATH of terminals
-# and agents it starts); systemd starts it with only the system directories.
+# Folders put first on the service's PATH (and so on the PATH of terminals
+# and agents it starts).
 orca_service_path_dirs:
   - "{{ ansible_facts['env']['HOME'] }}/.local/bin"
+
+# orcad checks these before its stored opt-in, so they win over the
+# Settings > Privacy toggle. Set in the orca-ide wrapper.
+orca_privacy_env:
+  DO_NOT_TRACK: "1"
+  ORCA_TELEMETRY_DISABLED: "1"
