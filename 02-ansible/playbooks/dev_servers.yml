@@ -1,6 +1,16 @@
 ---
 # Machines for development and coding agents. The t3code service is
 # switched on per host in host_vars (t3code_service).
+
+# Libraries for the headless Chromium that Playwright downloads per user.
+# Needs sudo on the host.
+- name: Install system packages on dev servers
+  hosts: dev_servers
+  gather_facts: true
+  become: true
+  roles:
+    - {role: alextio.sudo_devtools.chromium_deps, tags: [chromium_deps]}
+
 - name: Configure dev servers
   hosts: dev_servers
   gather_facts: true
@@ -20,6 +30,7 @@
     - {role: gh, tags: [gh]}
     - {role: kubectl, tags: [kubectl]}
     - {role: tofu, tags: [tofu]}
+    - {role: alextio.user_devtools.mise, tags: [mise]}
     # The coding agents, then the server that runs them.
     - {role: pi, tags: [pi]}
     - {role: claude_code, tags: [claude_code]}

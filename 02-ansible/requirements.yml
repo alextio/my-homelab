@@ -6,6 +6,10 @@ roles:
     version: 107.77.0
 
 collections:
+  - name: alextio.user_devtools
+    version: 0.4.0
+  - name: alextio.sudo_devtools
+    version: 0.3.0
   - name: https://github.com/k3s-io/k3s-ansible.git
     type: git
     version: 1.3.0
