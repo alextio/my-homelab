@@ -1,0 +1,161 @@
+# Tasks for this repo, with tab completion of their arguments.
+# `mise tasks` lists them; `mise <task> --help` shows a task's arguments.
+#
+# Conventions, for adding tasks:
+# - Name tasks `<area>:<name>` (ansible:, later tofu: and argocd:), so
+#   they never clash with mise's own commands (`mise run`, `mise install`).
+# - Each task sets `dir` to its folder from [vars]. A task runs from the
+#   repo root otherwise.
+# - `complete … run=` commands run in the folder your shell is in, not
+#   the task's `dir`: use the absolute path from [vars] in them.
+# - Extra flags for the underlying command go after `--`
+#   (`double_dash="required"`), as in `mise ansible:run dns -- -v`.
+#   `eval "set -- $usage_args"` turns them back into arguments, quoting
+#   included.
+# - `run` is plain sh; keep it POSIX.
+
+[vars]
+ansible_dir = "{{config_root}}/02-ansible"
+
+# ---------------------------------------------------------------------------
+# Ansible (02-ansible). The same recipes as 02-ansible/justfile, each a
+# plain ansible command with standard flags.
+# ---------------------------------------------------------------------------
+
+[tasks."ansible:bootstrap"]
+description = "Install ansible-core with uv, at the version and Python the ansible_core role pins"
+dir = "{{vars.ansible_dir}}"
+run = '''
+defaults=roles/ansible_core/defaults/main.yml
+uv tool install "ansible-core==$(sed -n 's/^ansible_core_version: "\(.*\)"$/\1/p' "$defaults")" \
+  --python "$(sed -n 's/^ansible_core_python: "\(.*\)"$/\1/p' "$defaults")"
+'''
+
+[tasks."ansible:run"]
+description = "Run a playbook: mise ansible:run dev_servers coder-1 pnpm"
+dir = "{{vars.ansible_dir}}"
+usage = '''
+arg "<playbook>" help="Playbook in playbooks/, without .yml"
+arg "[host]" default="all" help="Host or group for --limit"
+arg "[tags]" default="all" help="Tags (role names), comma-separated"
+arg "[args]" var=#true double_dash="required" help="Extra ansible-playbook flags, after --"
+complete "playbook" run="ls {{vars.ansible_dir}}/playbooks | sed -n 's/[.]yml$//p'"
+complete "host" run="{{vars.ansible_dir}}/scripts/inventory-names.sh"
+complete "tags" run="ls {{vars.ansible_dir}}/roles"
+'''
+run = '''
+eval "set -- ${usage_args:-}"
+ansible-playbook "playbooks/$usage_playbook.yml" --limit "$usage_host" --tags "$usage_tags" "$@"
+'''
+
+[tasks."ansible:check"]
+description = "Dry run with diff: mise ansible:check dev_servers coder-1 pnpm"
+dir = "{{vars.ansible_dir}}"
+usage = '''
+arg "<playbook>" help="Playbook in playbooks/, without .yml"
+arg "[host]" default="all" help="Host or group for --limit"
+arg "[tags]" default="all" help="Tags (role names), comma-separated"
+arg "[args]" var=#true double_dash="required" help="Extra ansible-playbook flags, after --"
+complete "playbook" run="ls {{vars.ansible_dir}}/playbooks | sed -n 's/[.]yml$//p'"
+complete "host" run="{{vars.ansible_dir}}/scripts/inventory-names.sh"
+complete "tags" run="ls {{vars.ansible_dir}}/roles"
+'''
+run = '''
+eval "set -- ${usage_args:-}"
+ansible-playbook "playbooks/$usage_playbook.yml" --limit "$usage_host" --tags "$usage_tags" --check --diff "$@"
+'''
+
+[tasks."ansible:install"]
+description = "Run roles by folder name: mise ansible:install just pnpm [--hosts coder-1,hp]"
+dir = "{{vars.ansible_dir}}"
+usage = '''
+arg "<roles>" var=#true help="Roles in roles/, space- or comma-separated"
+flag "--hosts <hosts>" default="localhost" help="Hosts or groups, comma-separated"
+arg "[args]" var=#true double_dash="required" help="Extra ansible-playbook flags, after --"
+complete "roles" run="ls {{vars.ansible_dir}}/roles"
+complete "hosts" run="{{vars.ansible_dir}}/scripts/inventory-names.sh"
+'''
+run = '''
+eval "set -- $usage_roles"; roles=$(IFS=,; echo "$*")
+eval "set -- ${usage_args:-}"
+ansible-playbook playbooks/install.yml -e "roles_to_run=$roles" -e "target_hosts=$usage_hosts" "$@"
+'''
+
+[tasks."ansible:install-check"]
+description = "Dry run with diff: mise ansible:install-check just pnpm [--hosts coder-1,hp]"
+dir = "{{vars.ansible_dir}}"
+usage = '''
+arg "<roles>" var=#true help="Roles in roles/, space- or comma-separated"
+flag "--hosts <hosts>" default="localhost" help="Hosts or groups, comma-separated"
+arg "[args]" var=#true double_dash="required" help="Extra ansible-playbook flags, after --"
+complete "roles" run="ls {{vars.ansible_dir}}/roles"
+complete "hosts" run="{{vars.ansible_dir}}/scripts/inventory-names.sh"
+'''
+run = '''
+eval "set -- $usage_roles"; roles=$(IFS=,; echo "$*")
+eval "set -- ${usage_args:-}"
+ansible-playbook playbooks/install.yml -e "roles_to_run=$roles" -e "target_hosts=$usage_hosts" --check --diff "$@"
+'''
+
+[tasks."ansible:tags"]
+description = "List a playbook's tags: mise ansible:tags dev_servers"
+dir = "{{vars.ansible_dir}}"
+usage = '''
+arg "<playbook>" help="Playbook in playbooks/, without .yml"
+complete "playbook" run="ls {{vars.ansible_dir}}/playbooks | sed -n 's/[.]yml$//p'"
+'''
+run = 'ansible-playbook "playbooks/$usage_playbook.yml" --list-tags'
+
+[tasks."ansible:hosts"]
+description = "Show the inventory as a tree"
+dir = "{{vars.ansible_dir}}"
+run = "ansible-inventory --graph"
+
+[tasks."ansible:inventory"]
+description = "Write inventory/proxmox.yml from OpenTofu's state"
+dir = "{{vars.ansible_dir}}"
+run = "tofu -chdir=../01-opentofu/proxmox output -json inventory | scripts/inventory.py"
+
+[tasks."ansible:deps"]
+description = "Install the Galaxy roles and collections in requirements.yml into .ansible/"
+dir = "{{vars.ansible_dir}}"
+run = [
+  "ansible-galaxy role install -r requirements.yml -p .ansible/roles",
+  "ansible-galaxy collection install -r requirements.yml -p .ansible/collections",
+]
+
+[tasks."ansible:lint"]
+description = "Lint and syntax-check, as CI does"
+dir = "{{vars.ansible_dir}}"
+run = ["yamllint .", "ansible-lint", "scripts/syntax-check.sh"]
+
+[tasks."ansible:molecule"]
+description = "Test a role in Docker (CI runs every role): mise ansible:molecule pnpm"
+dir = "{{vars.ansible_dir}}"
+usage = '''
+arg "<role>" help="Role in roles/"
+arg "[scenario]" default="default" help="Scenario in roles/<role>/molecule/"
+complete "role" run="ls -d {{vars.ansible_dir}}/roles/*/molecule | awk -F/ '{print $(NF-1)}'"
+complete "scenario" run="ls -d {{vars.ansible_dir}}/roles/*/molecule/*/ | awk -F/ '{print $(NF-1)}' | sort -u"
+'''
+run = 'cd "roles/$usage_role" && molecule -c ../../molecule/base.yml test -s "$usage_scenario"'
+
+[tasks."ansible:bump"]
+description = "Update a release tool and its checksums: mise ansible:bump helm 3.22.1"
+dir = "{{vars.ansible_dir}}"
+usage = '''
+arg "<role>" help="Role with a <role>_sha256 in its defaults"
+arg "[version]" default="" help="Release to pin; empty keeps the current one"
+arg "[prefix]" default="" help="Variable prefix, if not the role name"
+complete "role" run="grep -l '_sha256:' {{vars.ansible_dir}}/roles/*/defaults/main.yml | awk -F/ '{print $(NF-2)}'"
+'''
+run = 'scripts/bump-release.sh "$usage_role" $usage_version $usage_prefix'
+
+[tasks."ansible:vault"]
+description = "Edit a vault file: mise ansible:vault group_vars/k3s_server"
+dir = "{{vars.ansible_dir}}"
+usage = '''
+arg "<path>" help="Folder under inventory/ that holds the vault.yml"
+complete "path" run="cd {{vars.ansible_dir}}/inventory && find . -name vault.yml | sed 's|^[.]/||; s|/vault[.]yml$||' | sort"
+'''
+run = 'ansible-vault edit "inventory/$usage_path/vault.yml"'
