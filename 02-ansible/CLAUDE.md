@@ -12,7 +12,7 @@ Configures the homelab's hosts with roles, a YAML inventory and Molecule tests (
 
 ## Assumptions
 
-- Playbooks and roles run without `become`, unless a playbook says `become: true` (podman_docker, k3s_cluster, dns). coder-1 gives the user passwordless sudo.
+- Playbooks and roles run without `become`, unless a playbook says `become: true` (podman_docker, k3s_cluster, dns).
 - The user's shell is bash (zsh on the Mac). `~/.config/shell.d/*.sh` files must be POSIX and are tested in bash. `.bashrc` returns early in non-interactive shells, so they don't apply to `ssh host cmd`, scripts or systemd services: those set their own PATH and environment.
 - The vault password file is `.vault_pass` (gitignored).
 
