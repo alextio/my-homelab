@@ -1,0 +1,49 @@
+---
+# Every devtools role on one machine: a bare-metal agent workspace (hp).
+# Left out: release_install (a helper the tool roles use) and
+# qemu_guest_agent (VMs only). Orca is installed without its service.
+
+# System packages, Chromium's libraries, OOM protection and lingering.
+# Needs sudo on the host.
+- name: Install system packages on full devtools hosts
+  hosts: full_devtools
+  gather_facts: true
+  become: true
+  roles:
+    - {role: alextio.sudo_devtools.base_packages, tags: [base_packages]}
+    - {role: alextio.sudo_devtools.chromium_deps, tags: [chromium_deps]}
+    - {role: alextio.sudo_devtools.memory_guard, tags: [memory_guard]}
+    - {role: alextio.sudo_devtools.user_linger, tags: [user_linger]}
+
+- name: Configure full devtools hosts
+  hosts: full_devtools
+  gather_facts: true
+  roles:
+    - {role: shell, tags: [shell]}
+    - {role: git_config, tags: [git_config]}
+    - {role: alextio.user_devtools.uv, tags: [uv]}
+    - {role: alextio.user_devtools.python, tags: [python]}
+    - {role: alextio.user_devtools.pre_commit, tags: [pre_commit]}
+    - {role: alextio.user_devtools.ansible_core, tags: [ansible_core]}
+    - {role: alextio.user_devtools.ansible_lint, tags: [ansible_lint]}
+    - {role: alextio.user_devtools.molecule, tags: [molecule]}
+    - {role: alextio.user_devtools.shellcheck, tags: [shellcheck]}
+    - {role: alextio.user_devtools.just, tags: [just]}
+    - {role: alextio.user_devtools.nodejs, tags: [nodejs]}
+    - {role: alextio.user_devtools.pnpm, tags: [pnpm]}
+    - {role: alextio.user_devtools.go, tags: [go]}
+    - {role: alextio.user_devtools.gh, tags: [gh]}
+    - {role: alextio.user_devtools.bws, tags: [bws]}
+    - {role: alextio.user_devtools.kubectl, tags: [kubectl]}
+    - {role: alextio.user_devtools.helm, tags: [helm]}
+    - {role: alextio.user_devtools.k9s, tags: [k9s]}
+    - {role: alextio.user_devtools.kind, tags: [kind]}
+    - {role: alextio.user_devtools.argocd_cli, tags: [argocd_cli]}
+    - {role: alextio.user_devtools.tofu, tags: [tofu]}
+    - {role: alextio.user_devtools.mise, tags: [mise]}
+    # The coding agents, then the servers that run them.
+    - {role: alextio.user_devtools.pi, tags: [pi]}
+    - {role: alextio.user_devtools.claude_code, tags: [claude_code]}
+    - {role: alextio.user_devtools.antigravity_cli, tags: [antigravity_cli]}
+    - {role: alextio.user_devtools.orca, tags: [orca]}
+    - {role: alextio.user_devtools.t3code, tags: [t3code]}

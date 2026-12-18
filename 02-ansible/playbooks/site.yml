@@ -5,6 +5,8 @@
   ansible.builtin.import_playbook: workstations.yml
 - name: Dev servers
   ansible.builtin.import_playbook: dev_servers.yml
+- name: Full devtools hosts
+  ansible.builtin.import_playbook: full_devtools.yml
 - name: Podman hosts
   ansible.builtin.import_playbook: podman_docker.yml
 - name: The k3s cluster

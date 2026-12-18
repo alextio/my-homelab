@@ -1,0 +1,17 @@
+---
+# sudo_devtools.user_linger: lingering keeps the T3 Code user service
+# running after `user` logs out, and starts it at boot.
+user_linger_enabled:
+  - user
+
+# roles/t3code: run the t3 server as a user service. Without T3CODE_LAN it
+# listens on localhost only.
+t3code_service: true
+# Providers turned on in T3 Code, merged into ~/.t3/userdata/settings.json
+# (as for dev_servers). Signing in to each CLI is manual: `agy login`.
+t3code_provider_instances:
+  antigravity:
+    driver: antigravity
+    enabled: true
+    config:
+      authMethod: oauth-personal
