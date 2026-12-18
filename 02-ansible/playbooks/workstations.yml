@@ -18,25 +18,25 @@
     - {role: ssh_config, tags: [ssh_config]}
     - {role: vscode_settings, tags: [vscode_settings]}
     - {role: macos_settings, tags: [macos_settings]}
-    - {role: uv, tags: [uv]}
-    - {role: python, tags: [python]}
-    - {role: pre_commit, tags: [pre_commit]}
-    - {role: ansible_core, tags: [ansible_core]}
-    - {role: ansible_lint, tags: [ansible_lint]}
-    - {role: molecule, tags: [molecule]}
-    - {role: just, tags: [just]}
-    - {role: nodejs, tags: [nodejs]}
-    - {role: pnpm, tags: [pnpm]}
-    - {role: go, tags: [go]}
-    - {role: gh, tags: [gh]}
-    - {role: bws, tags: [bws]}
+    - {role: alextio.user_devtools.uv, tags: [uv]}
+    - {role: alextio.user_devtools.python, tags: [python]}
+    - {role: alextio.user_devtools.pre_commit, tags: [pre_commit]}
+    - {role: alextio.user_devtools.ansible_core, tags: [ansible_core]}
+    - {role: alextio.user_devtools.ansible_lint, tags: [ansible_lint]}
+    - {role: alextio.user_devtools.molecule, tags: [molecule]}
+    - {role: alextio.user_devtools.just, tags: [just]}
+    - {role: alextio.user_devtools.nodejs, tags: [nodejs]}
+    - {role: alextio.user_devtools.pnpm, tags: [pnpm]}
+    - {role: alextio.user_devtools.go, tags: [go]}
+    - {role: alextio.user_devtools.gh, tags: [gh]}
+    - {role: alextio.user_devtools.bws, tags: [bws]}
     - {role: bws_helpers, tags: [bws_helpers]}
-    - {role: kubectl, tags: [kubectl]}
-    - {role: helm, tags: [helm]}
-    - {role: k9s, tags: [k9s]}
-    - {role: kind, tags: [kind]}
-    - {role: tofu, tags: [tofu]}
-    - {role: argocd_cli, tags: [argocd_cli]}
-    - {role: pi, tags: [pi]}
-    - {role: claude_code, tags: [claude_code]}
-    - {role: t3code, tags: [t3code]}
+    - {role: alextio.user_devtools.kubectl, tags: [kubectl]}
+    - {role: alextio.user_devtools.helm, tags: [helm]}
+    - {role: alextio.user_devtools.k9s, tags: [k9s]}
+    - {role: alextio.user_devtools.kind, tags: [kind]}
+    - {role: alextio.user_devtools.tofu, tags: [tofu]}
+    - {role: alextio.user_devtools.argocd_cli, tags: [argocd_cli]}
+    - {role: alextio.user_devtools.pi, tags: [pi]}
+    - {role: alextio.user_devtools.claude_code, tags: [claude_code]}
+    - {role: alextio.user_devtools.t3code, tags: [t3code]}

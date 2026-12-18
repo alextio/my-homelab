@@ -1,6 +1,0 @@
----
-claude_code_settings: "{{ ansible_facts['env']['HOME'] }}/.claude/settings.json"
-# Keys removed from settings.json's env. The role's old npm install path set
-# DISABLE_AUTOUPDATER for its pinned release (coder-1, until #82); left
-# there, it stops the native binary from updating itself.
-claude_code_settings_env_removed: [DISABLE_AUTOUPDATER]

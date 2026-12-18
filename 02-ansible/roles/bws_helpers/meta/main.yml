@@ -13,4 +13,4 @@ galaxy_info:
       versions: [all]
   galaxy_tags: [bitwarden, secrets]
 dependencies:
-  - role: bws
+  - role: alextio.user_devtools.bws

@@ -11,4 +11,4 @@ galaxy_info:
       versions: [noble]
   galaxy_tags: [kubernetes, argocd, gitops]
 dependencies:
-  - role: helm
+  - role: alextio.user_devtools.helm
