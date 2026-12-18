@@ -17,22 +17,22 @@
   roles:
     - {role: shell, tags: [shell]}
     - {role: git_config, tags: [git_config]}
-    - {role: uv, tags: [uv]}
-    - {role: python, tags: [python]}
-    - {role: pre_commit, tags: [pre_commit]}
-    - {role: ansible_core, tags: [ansible_core]}
-    - {role: ansible_lint, tags: [ansible_lint]}
-    - {role: molecule, tags: [molecule]}
-    - {role: just, tags: [just]}
-    - {role: nodejs, tags: [nodejs]}
-    - {role: pnpm, tags: [pnpm]}
-    - {role: go, tags: [go]}
-    - {role: gh, tags: [gh]}
-    - {role: kubectl, tags: [kubectl]}
-    - {role: tofu, tags: [tofu]}
+    - {role: alextio.user_devtools.uv, tags: [uv]}
+    - {role: alextio.user_devtools.python, tags: [python]}
+    - {role: alextio.user_devtools.pre_commit, tags: [pre_commit]}
+    - {role: alextio.user_devtools.ansible_core, tags: [ansible_core]}
+    - {role: alextio.user_devtools.ansible_lint, tags: [ansible_lint]}
+    - {role: alextio.user_devtools.molecule, tags: [molecule]}
+    - {role: alextio.user_devtools.just, tags: [just]}
+    - {role: alextio.user_devtools.nodejs, tags: [nodejs]}
+    - {role: alextio.user_devtools.pnpm, tags: [pnpm]}
+    - {role: alextio.user_devtools.go, tags: [go]}
+    - {role: alextio.user_devtools.gh, tags: [gh]}
+    - {role: alextio.user_devtools.kubectl, tags: [kubectl]}
+    - {role: alextio.user_devtools.tofu, tags: [tofu]}
     - {role: alextio.user_devtools.mise, tags: [mise]}
     # The coding agents, then the server that runs them.
-    - {role: pi, tags: [pi]}
-    - {role: claude_code, tags: [claude_code]}
-    - {role: antigravity_cli, tags: [antigravity_cli]}
-    - {role: t3code, tags: [t3code]}
+    - {role: alextio.user_devtools.pi, tags: [pi]}
+    - {role: alextio.user_devtools.claude_code, tags: [claude_code]}
+    - {role: alextio.user_devtools.antigravity_cli, tags: [antigravity_cli]}
+    - {role: alextio.user_devtools.t3code, tags: [t3code]}

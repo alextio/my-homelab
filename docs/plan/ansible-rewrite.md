@@ -104,6 +104,10 @@ dependencies), `meta/argument_specs.yml` and `molecule/default/`. It adds
   scenario moves between `roles/<role>/molecule/` and the collection's
   `extensions/molecule/`. If a suite of roles ever needs packaging, it can
   move into a collection then.
+- **Later (#65):** that happened. The generic tool roles moved to the
+  `alextio.user_devtools` collection, published to Galaxy from
+  [alextio/devtools](https://github.com/alextio/devtools); `roles/` keeps
+  the homelab's own. See [02-ansible/CLAUDE.md](../../02-ansible/CLAUDE.md).
 
 ### Shared download role: `release_install`
 

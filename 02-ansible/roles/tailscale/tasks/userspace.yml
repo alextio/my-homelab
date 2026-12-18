@@ -22,7 +22,7 @@
 # No links: the tailscale command is the wrapper below.
 - name: Install Tailscale
   ansible.builtin.import_role:
-    name: release_install
+    name: alextio.user_devtools.release_install
   vars:
     release_install_name: tailscale
     release_install_version: "{{ tailscale_version }}"

@@ -74,15 +74,8 @@ Stop the run, and say which issue it stopped on and why, when:
 - the hook denies the merge;
 - the auto-merged PR doesn't merge (a conflict, a check that stays
   pending);
-- the issue needs the user: a secret or token (#73 needs the Galaxy
-  token from #65), repo settings its phase doesn't list (phases 2 and 4
-  of `docs/plan/user-devtools-collection.md` apply the user_devtools merge
-  settings and ruleset; #73's environment and Actions settings are the
-  user's), or anything against live infrastructure;
-- #74 comes up before #36 has merged. Auto-merge waits only for
-  *required* checks, and in homelab those are `pr-title`, `pr-body` and
-  `gitleaks`: without #36, an `02-ansible` PR merges with
-  Molecule red.
+- the issue needs the user: a secret or token, repo settings the issue
+  doesn't list, or anything against live infrastructure.
 
 ## Security
 

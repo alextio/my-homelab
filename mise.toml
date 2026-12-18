@@ -23,12 +23,13 @@ ansible_dir = "{{config_root}}/02-ansible"
 # ---------------------------------------------------------------------------
 
 [tasks."ansible:bootstrap"]
-description = "Install ansible-core with uv, at the version and Python the ansible_core role pins"
+description = "Install ansible-core with uv, at the version and Python the pinned user_devtools release's ansible_core role pins"
 dir = "{{vars.ansible_dir}}"
 run = '''
-defaults=roles/ansible_core/defaults/main.yml
-uv tool install "ansible-core==$(sed -n 's/^ansible_core_version: "\(.*\)"$/\1/p' "$defaults")" \
-  --python "$(sed -n 's/^ansible_core_python: "\(.*\)"$/\1/p' "$defaults")"
+version=$(sed -n '/name: alextio.user_devtools$/{n;s/^ *version: *//p}' requirements.yml)
+defaults=$(curl -fsSL "https://raw.githubusercontent.com/alextio/devtools/user_devtools-v$version/ansible_collections/alextio/user_devtools/roles/ansible_core/defaults/main.yml")
+uv tool install "ansible-core==$(printf '%s\n' "$defaults" | sed -n 's/^ansible_core_version: "\(.*\)"$/\1/p')" \
+  --python "$(printf '%s\n' "$defaults" | sed -n 's/^ansible_core_python: "\(.*\)"$/\1/p')"
 '''
 
 [tasks."ansible:run"]
@@ -41,7 +42,7 @@ arg "[tags]" default="all" help="Tags (role names), comma-separated"
 arg "[args]" var=#true double_dash="required" help="Extra ansible-playbook flags, after --"
 complete "playbook" run="ls {{vars.ansible_dir}}/playbooks | sed -n 's/[.]yml$//p'"
 complete "host" run="{{vars.ansible_dir}}/scripts/inventory-names.sh"
-complete "tags" run="ls {{vars.ansible_dir}}/roles"
+complete "tags" run="ls -d {{vars.ansible_dir}}/roles/*/ {{vars.ansible_dir}}/.ansible/collections/ansible_collections/alextio/user_devtools/roles/*/ 2>/dev/null | awk -F/ '{print $(NF-1)}' | sort -u"
 '''
 run = '''
 eval "set -- ${usage_args:-}"
@@ -58,7 +59,7 @@ arg "[tags]" default="all" help="Tags (role names), comma-separated"
 arg "[args]" var=#true double_dash="required" help="Extra ansible-playbook flags, after --"
 complete "playbook" run="ls {{vars.ansible_dir}}/playbooks | sed -n 's/[.]yml$//p'"
 complete "host" run="{{vars.ansible_dir}}/scripts/inventory-names.sh"
-complete "tags" run="ls {{vars.ansible_dir}}/roles"
+complete "tags" run="ls -d {{vars.ansible_dir}}/roles/*/ {{vars.ansible_dir}}/.ansible/collections/ansible_collections/alextio/user_devtools/roles/*/ 2>/dev/null | awk -F/ '{print $(NF-1)}' | sort -u"
 '''
 run = '''
 eval "set -- ${usage_args:-}"
@@ -66,13 +67,13 @@ ansible-playbook "playbooks/$usage_playbook.yml" --limit "$usage_host" --tags "$
 '''
 
 [tasks."ansible:install"]
-description = "Run roles by folder name: mise ansible:install just pnpm [--hosts coder-1,hp]"
+description = "Run roles by name (roles/ or user_devtools): mise ansible:install just pnpm [--hosts coder-1,hp]"
 dir = "{{vars.ansible_dir}}"
 usage = '''
-arg "<roles>" var=#true help="Roles in roles/, space- or comma-separated"
+arg "<roles>" var=#true help="Roles in roles/ or user_devtools, space- or comma-separated"
 flag "--hosts <hosts>" default="localhost" help="Hosts or groups, comma-separated"
 arg "[args]" var=#true double_dash="required" help="Extra ansible-playbook flags, after --"
-complete "roles" run="ls {{vars.ansible_dir}}/roles"
+complete "roles" run="ls -d {{vars.ansible_dir}}/roles/*/ {{vars.ansible_dir}}/.ansible/collections/ansible_collections/alextio/user_devtools/roles/*/ 2>/dev/null | awk -F/ '{print $(NF-1)}' | sort -u"
 complete "hosts" run="{{vars.ansible_dir}}/scripts/inventory-names.sh"
 '''
 run = '''
@@ -85,10 +86,10 @@ ansible-playbook playbooks/install.yml -e "roles_to_run=$roles" -e "target_hosts
 description = "Dry run with diff: mise ansible:install-check just pnpm [--hosts coder-1,hp]"
 dir = "{{vars.ansible_dir}}"
 usage = '''
-arg "<roles>" var=#true help="Roles in roles/, space- or comma-separated"
+arg "<roles>" var=#true help="Roles in roles/ or user_devtools, space- or comma-separated"
 flag "--hosts <hosts>" default="localhost" help="Hosts or groups, comma-separated"
 arg "[args]" var=#true double_dash="required" help="Extra ansible-playbook flags, after --"
-complete "roles" run="ls {{vars.ansible_dir}}/roles"
+complete "roles" run="ls -d {{vars.ansible_dir}}/roles/*/ {{vars.ansible_dir}}/.ansible/collections/ansible_collections/alextio/user_devtools/roles/*/ 2>/dev/null | awk -F/ '{print $(NF-1)}' | sort -u"
 complete "hosts" run="{{vars.ansible_dir}}/scripts/inventory-names.sh"
 '''
 run = '''
@@ -128,6 +129,19 @@ run = [
 description = "Lint and syntax-check, as CI does"
 dir = "{{vars.ansible_dir}}"
 run = ["yamllint .", "ansible-lint", "scripts/syntax-check.sh"]
+
+[tasks."ansible:dev"]
+description = "Run a task with the collections of a local alextio/devtools clone ($DEVTOOLS_ROOT, default ~/projects/devtools) ahead of the pinned releases: mise ansible:dev check dev_servers coder-1 helm"
+dir = "{{vars.ansible_dir}}"
+usage = '''
+arg "<task>" help="ansible: task to run, without the prefix"
+arg "[args]" var=#true help="The task's arguments"
+complete "task" run="mise tasks --no-header | sed -n 's/^ansible:\\([^ ]*\\).*/\\1/p'"
+'''
+run = '''
+eval "set -- ${usage_args:-}"
+ANSIBLE_COLLECTIONS_PATH="${DEVTOOLS_ROOT:-$HOME/projects/devtools}:.ansible/collections" mise run "ansible:$usage_task" "$@"
+'''
 
 [tasks."ansible:molecule"]
 description = "Test a role in Docker (CI runs every role): mise ansible:molecule pnpm"

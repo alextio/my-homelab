@@ -15,7 +15,7 @@ just check dev_servers coder-1       # dry run with diff
 just run dev_servers coder-1 pnpm    # apply one role (its tag) to one host
 just run workstations                # on the Mac, for the Mac
 just install-check just,pnpm         # dry run of roles on this machine
-just install just,pnpm               # apply roles (folder names) here
+just install just,pnpm               # apply roles (short names) here
 just install just --hosts coder-1,hp # the same roles on other hosts
 ```
 
@@ -38,21 +38,30 @@ Each recipe is a plain `ansible-playbook playbooks/<playbook>.yml --limit
 
 ## Roles
 
+The generic tool roles come from the
+[`alextio.user_devtools`](https://github.com/alextio/devtools) collection,
+pinned in `requirements.yml`: `uv`, `python`, `pre_commit`, `ansible_core`,
+`ansible_lint`, `molecule`, `just`, `nodejs`, `pnpm`, `go`, `gh`, `bws`,
+`kubectl`, `helm`, `k9s`, `kind`, `tofu`, `argocd_cli`, `mise`,
+`shellcheck`, the coding agents (`pi`, `claude_code`, `antigravity_cli`)
+and agent servers (`t3code`, `orca`). Its README lists what each one does.
+`chromium_deps` comes from `alextio.sudo_devtools`.
+
+The roles in `roles/`:
+
 | Role | Installs or configures |
 |---|---|
-| `release_install` | Shared: a pinned, checksum-verified release file into `~/.local/opt/<name>/<version>`, its commands in `~/.local/bin` |
-| `uv`, `pnpm`, `go`, `gh`, `just`, `helm`, `kubectl`, `k9s`, `kind`, `tofu`, `argocd_cli`, `bws` | The tool, from its release files |
-| `python` | A uv-managed Python as `python3` |
-| `pre_commit`, `ansible_core`, `ansible_lint`, `molecule` | The tool as a uv tool |
-| `nodejs` | nvm, Node.js and global npm packages |
-| `pi`, `claude_code` | Coding agents |
-| `antigravity_cli` | Google's Antigravity CLI (`agy`), from its release files |
-| `t3code`, `orca` | Agent servers, optionally as systemd user services; `t3code` also turns on its providers |
 | `tailscale` | Tailscale as a user service, userspace networking (not in a playbook yet) |
 | `podman_docker` | Rootless Podman as a Docker drop-in |
+| `rust` | The Rust toolchain |
 | `shell`, `git_config`, `ssh_config`, `vscode_settings`, `macos_settings` | Config files |
 | `bws_helpers` | `bws_upsert_secret.sh`, and `BWS_ACCESS_TOKEN` in interactive shells (stored by `store-bws-token.yml`) |
 | `argocd_bootstrap` | Argo CD on a fresh cluster |
+
+To try a change to the collection before it's released, run any recipe
+through `just dev` with a local clone of alextio/devtools
+(`DEVTOOLS_ROOT`, default `~/projects/devtools`):
+`just dev check dev_servers coder-1 helm`.
 
 ## Add a host
 
@@ -63,5 +72,8 @@ Each recipe is a plain `ansible-playbook playbooks/<playbook>.yml --limit
 
 ## Update a tool
 
-Set the new version and fill in the checksums: `just bump helm 3.22.2`. The
-`# renovate:` comment above each version says where its releases are published.
+A collection tool: bump it in alextio/devtools, release, then raise the
+collection's version in `requirements.yml` and run `just deps`. A release
+download in `roles/` (`tailscale`): `just bump tailscale <version>` sets the
+version and fills in the checksums. The `# renovate:` comment above each
+version says where its releases are published.

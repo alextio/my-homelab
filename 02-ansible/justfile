@@ -6,10 +6,16 @@ default:
     @just --list
 
 # Install ansible-core with uv on a fresh machine, at the version and
-# Python the ansible_core role pins. Then: just install ansible_core
+# Python the ansible_core role pins in the user_devtools release that
+# requirements.yml pins (read from GitHub: .ansible/ is empty until
+# `just deps`). Then: just deps && just install ansible_core
 bootstrap-ansible:
-    uv tool install "ansible-core==$(sed -n 's/^ansible_core_version: "\(.*\)"$/\1/p' roles/ansible_core/defaults/main.yml)" \
-        --python "$(sed -n 's/^ansible_core_python: "\(.*\)"$/\1/p' roles/ansible_core/defaults/main.yml)"
+    #!/usr/bin/env bash
+    set -euo pipefail
+    version=$(sed -n '/name: alextio.user_devtools$/{n;s/^ *version: *//p}' requirements.yml)
+    defaults=$(curl -fsSL "https://raw.githubusercontent.com/alextio/devtools/user_devtools-v$version/ansible_collections/alextio/user_devtools/roles/ansible_core/defaults/main.yml")
+    uv tool install "ansible-core==$(sed -n 's/^ansible_core_version: "\(.*\)"$/\1/p' <<<"$defaults")" \
+        --python "$(sed -n 's/^ansible_core_python: "\(.*\)"$/\1/p' <<<"$defaults")"
 
 # Run a playbook: just run dev_servers coder-1 pnpm
 run playbook host="all" tags="all" *args:
@@ -19,7 +25,7 @@ run playbook host="all" tags="all" *args:
 check playbook host="all" tags="all" *args:
     ansible-playbook playbooks/{{playbook}}.yml --limit {{host}} --tags {{tags}} --check --diff {{args}}
 
-# Run roles by folder name: just install just,pnpm [--hosts coder-1,hp] [-- -v]
+# Run roles by name (roles/ or user_devtools): just install just,pnpm [--hosts coder-1,hp] [-- -v]
 [arg("hosts", long="hosts")]
 install roles hosts="localhost" *args:
     ansible-playbook playbooks/install.yml -e roles_to_run={{roles}} -e target_hosts={{hosts}} {{args}}
@@ -51,6 +57,12 @@ lint:
     yamllint .
     ansible-lint
     scripts/syntax-check.sh
+
+# Run a recipe with the collections of a local alextio/devtools clone
+# (DEVTOOLS_ROOT, default ~/projects/devtools) ahead of the pinned
+# releases: just dev check dev_servers coder-1 helm
+dev *args:
+    ANSIBLE_COLLECTIONS_PATH={{env("DEVTOOLS_ROOT", home_directory() / "projects/devtools")}}:.ansible/collections just {{args}}
 
 # Test a role in Docker (CI runs every role): just molecule pnpm
 molecule role scenario="default":
