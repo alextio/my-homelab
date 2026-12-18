@@ -1,4 +1,0 @@
----
-# roles/podman_docker: hp's login is `hp`, not the default `user`.
-podman_docker_users:
-  - hp
