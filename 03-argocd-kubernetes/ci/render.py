@@ -3,9 +3,9 @@
 
 Does what Argo CD does for the sources this repo uses, without a cluster:
 renders the root chart (manifests/), then each child Application's sources:
-Helm charts (HTTP or OCI repos, with $values value files), directories in
-this repo (recurse/include/exclude), kustomize directories, and directories
-in other git repos.
+Helm charts (HTTP or OCI repos, or a chart directory in a git repo, with
+$values value files), directories in this repo (recurse/include/exclude),
+kustomize directories, and directories in other git repos.
 
 Writes <out>/<application>.yaml, one file per Application, with documents
 sorted so two renders diff cleanly. Secret data is redacted, so the output
@@ -34,8 +34,8 @@ K8S_DIR = Path(__file__).resolve().parents[1].name
 MANIFEST_EXT = (".yaml", ".yml", ".json")
 
 
-def run(cmd, cwd=None):
-    res = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True)
+def run(cmd, cwd=None, env=None):
+    res = subprocess.run(cmd, cwd=cwd, env=env, capture_output=True, text=True)
     if res.returncode != 0:
         sys.exit(f"command failed: {' '.join(cmd)}\n{res.stderr}")
     return res.stdout
@@ -100,20 +100,31 @@ def clone(url, rev, workdir):
     key = (url, rev)
     if key not in _clones:
         dest = Path(tempfile.mkdtemp(dir=workdir))
-        run(["git", "clone", "-q", "--depth", "1", "--branch", rev, url, str(dest)])
+        # Fetch the revision itself: unlike `git clone --branch`, this also
+        # takes a commit SHA, as Argo CD's targetRevision does. Drop GIT_*:
+        # in the pre-push hook git sets GIT_DIR, which would point these
+        # commands at this repo instead of the clone.
+        env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+        run(["git", "init", "-q", str(dest)], env=env)
+        run(["git", "fetch", "-q", "--depth", "1", url, rev], cwd=dest, env=env)
+        run(["git", "checkout", "-q", "FETCH_HEAD"], cwd=dest, env=env)
         _clones[key] = dest
     return _clones[key]
 
 
-def render_helm(app, source, refs, namespace):
+def render_helm(app, source, refs, namespace, chart_dir=None):
+    """Render a chart from a Helm repo, or the local chart_dir if given."""
     helm = source.get("helm") or {}
-    url, chart, version = source["repoURL"], source["chart"], source["targetRevision"]
     release = helm.get("releaseName", app)
-    if "://" not in url or url.startswith("oci://"):  # Argo CD treats a bare host/path as OCI
-        ref = f"oci://{url.removeprefix('oci://').rstrip('/')}/{chart}"
-        cmd = ["helm", "template", release, ref, "--version", version]
+    if chart_dir:
+        cmd = ["helm", "template", release, str(chart_dir)]
     else:
-        cmd = ["helm", "template", release, chart, "--repo", url, "--version", version]
+        url, chart, version = source["repoURL"], source["chart"], source["targetRevision"]
+        if "://" not in url or url.startswith("oci://"):  # Argo CD treats a bare host/path as OCI
+            ref = f"oci://{url.removeprefix('oci://').rstrip('/')}/{chart}"
+            cmd = ["helm", "template", release, ref, "--version", version]
+        else:
+            cmd = ["helm", "template", release, chart, "--repo", url, "--version", version]
     cmd += ["--namespace", namespace or "default", "--include-crds"]
     if helm.get("skipCrds"):
         cmd.remove("--include-crds")
@@ -167,7 +178,11 @@ def render_app(app_doc, repo_root, workdir):
         if src.get("chart"):
             docs += render_helm(name, src, refs, namespace)
         elif src.get("path"):
-            docs += render_path(source_root(src) / src["path"], src)
+            root = source_root(src) / src["path"]
+            if (root / "Chart.yaml").exists():  # Argo CD renders a chart directory with Helm
+                docs += render_helm(name, src, refs, namespace, chart_dir=root)
+            else:
+                docs += render_path(root, src)
     for d in docs:
         md = d.setdefault("metadata", {})
         if namespace and not md.get("namespace") and not d.get("kind", "").startswith("Cluster"):

@@ -6,11 +6,11 @@ groupName: acme.duckdns.alextio.com
 
 fullnameOverride: cert-manager-duckdns-webhook
 
-# Pinned by digest (multi-arch index for tag 1.0.1, pushed 2024-09-14). The
-# image isn't built by CI, so a tag alone could be replaced under us.
+# The chart's default image, pinned by digest (multi-arch index for tag
+# 1.1.0) so a re-pushed tag can't change what runs.
 image:
-  repository: csp33/cert-manager-duckdns-webhook
-  tag: "1.0.1@sha256:6a50d99a0929117c6656eb275ddbb213e8a2d80a7773b33f0b4df840e5b4da48"
+  repository: ghcr.io/alextio/cert-manager-duckdns-webhook
+  tag: "1.1.0@sha256:c66942545e2be200027109be02b51731cc7699f472140137915086dc51fb8ad6"
 
 # Token comes from the duckdns-token ExternalSecret (key `token`), not from
 # values, so the chart renders no Secret.
