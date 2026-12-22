@@ -1,4 +1,16 @@
 ---
+# sudo_devtools.base_packages: basic tools for working on the host.
+base_packages_install:
+  - git
+  - curl
+  - wget
+  - ca-certificates
+  - jq
+  - unzip
+  - vim
+  - htop
+  - build-essential
+
 # sudo_devtools.user_linger: lingering keeps the T3 Code user service
 # running after `user` logs out, and starts it at boot.
 user_linger_enabled:
