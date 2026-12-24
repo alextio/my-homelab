@@ -44,7 +44,7 @@ The generic tool roles come from the
 pinned in `requirements.yml`: `uv`, `python`, `pre_commit`, `ansible_core`,
 `ansible_lint`, `molecule`, `just`, `nodejs`, `pnpm`, `go`, `gh`, `bws`,
 `kubectl`, `helm`, `k9s`, `kind`, `tofu`, `argocd_cli`, `mise`,
-`shellcheck`, the coding agents (`pi`, `claude_code`, `antigravity_cli`)
+`shellcheck`, `tailscale`, the coding agents (`pi`, `claude_code`, `antigravity_cli`)
 and agent servers (`t3code`, `orca`). Its README lists what each one does.
 `chromium_deps` comes from `alextio.sudo_devtools`.
 
@@ -52,7 +52,6 @@ The roles in `roles/`:
 
 | Role | Installs or configures |
 |---|---|
-| `tailscale` | Tailscale as a user service, userspace networking (not in a playbook yet) |
 | `podman_docker` | Rootless Podman as a Docker drop-in |
 | `rust` | The Rust toolchain |
 | `shell`, `git_config`, `ssh_config`, `vscode_settings`, `macos_settings` | Config files |
@@ -75,6 +74,6 @@ through `just dev` with a local clone of alextio/devtools
 
 A collection tool: bump it in alextio/devtools, release, then raise the
 collection's version in `requirements.yml` and run `just deps`. A release
-download in `roles/` (`tailscale`): `just bump tailscale <version>` sets the
-version and fills in the checksums. The `# renovate:` comment above each
+download in `roles/`: `just bump <role> <version>` sets the version and
+fills in the checksums. The `# renovate:` comment above each
 version says where its releases are published.

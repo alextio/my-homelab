@@ -434,9 +434,9 @@ which calls the `bws_upsert_secret.sh` that `bws_helpers` installs.
 ### Tailscale
 
 A `tailscale` role installs Tailscale, starts its daemon (tailscaled) and
-leaves the host ready to join the tailnet. **No playbook uses it yet.** It
-gets written and tested with Molecule now, and added to a group's playbook
-once the open questions below are settled.
+leaves the host ready to join the tailnet. It's in `alextio.user_devtools`.
+`full_devtools.yml` installs only the commands; the service stays off until
+the open questions below are settled.
 
 **Two modes.** Only `userspace` is built; `system` is left out for now
 (see Open questions), so there's no `tailscale_mode` yet.
@@ -567,7 +567,9 @@ comes back, these are the recommendations:
   role if it's still wanted), `package-bws-skill.yml` (its target,
   `03-argocd-kubernetes/.claude/skills`, no longer exists), and
   `group_vars/all`'s unused `current_username`.
-- **Not in a playbook yet:** `tailscale` (as decided).
+- **`tailscale` moved to `alextio.user_devtools`** (0.7.0).
+  `full_devtools.yml` installs only its commands (`tailscale_service` is
+  off); which hosts run the daemon and join is still open.
 - **Left out:** the `docker` role (rootless Docker; the old docker
   playbook ran on every host), for good, since no host needs it; and
   Tailscale's system mode, to come back later: see Open questions.
@@ -621,7 +623,7 @@ comes back, these are the recommendations:
   apt repository set up without gpg or python3-debian (a plain `.sources`
   file works).
 
-- **Tailscale per host** (before adding the role to any playbook): which
+- **Tailscale per host** (before turning on `tailscale_service` for any host): which
   hosts join, which mode each uses, and which
   host is the subnet router (the old repo used a `tailscale` group for it).
   Is the Mac in scope, or does the Tailscale app stay installed by hand?
