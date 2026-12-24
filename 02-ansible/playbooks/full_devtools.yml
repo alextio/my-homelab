@@ -40,6 +40,8 @@
     - {role: alextio.user_devtools.kind, tags: [kind]}
     - {role: alextio.user_devtools.argocd_cli, tags: [argocd_cli]}
     - {role: alextio.user_devtools.tofu, tags: [tofu]}
+    # Only the commands: tailscale_service is off, so no daemon and no login.
+    - {role: alextio.user_devtools.tailscale, tags: [tailscale]}
     - {role: alextio.user_devtools.mise, tags: [mise]}
     # The coding agents, then the servers that run them.
     - {role: alextio.user_devtools.pi, tags: [pi]}

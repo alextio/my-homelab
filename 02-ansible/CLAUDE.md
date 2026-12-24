@@ -37,7 +37,7 @@ A generic tool role (a release download or a package-manager tool, no sudo) goes
 1. Try it before the release: `just dev check <playbook> <host> <tool>` with the role added to the playbook as `- {role: alextio.user_devtools.<tool>, tags: [<tool>]}`.
 2. Once the release is on Galaxy, bump `alextio.user_devtools` in `requirements.yml` and run `just deps`.
 
-A role that is personal, needs sudo, or knows about the homelab (inventory, cluster, secrets) stays in `roles/`. A release download there still goes through `alextio.user_devtools.release_install` (see `tailscale`), and `just bump <role>` fills in its checksums.
+A role that is personal, needs sudo, or knows about the homelab (inventory, cluster, secrets) stays in `roles/`. A release download there still goes through `alextio.user_devtools.release_install`, and `just bump <role>` fills in its checksums.
 
 ## Testing
 
