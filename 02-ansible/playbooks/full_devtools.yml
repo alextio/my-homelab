@@ -31,6 +31,7 @@
     - {role: alextio.user_devtools.just, tags: [just]}
     - {role: alextio.user_devtools.nodejs, tags: [nodejs]}
     - {role: alextio.user_devtools.pnpm, tags: [pnpm]}
+    - {role: alextio.user_devtools.bun, tags: [bun]}
     - {role: alextio.user_devtools.go, tags: [go]}
     - {role: alextio.user_devtools.gh, tags: [gh]}
     - {role: alextio.user_devtools.bws, tags: [bws]}
