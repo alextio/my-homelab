@@ -42,7 +42,7 @@ Each recipe is a plain `ansible-playbook playbooks/<playbook>.yml --limit
 The generic tool roles come from the
 [`alextio.user_devtools`](https://github.com/alextio/devtools) collection,
 pinned in `requirements.yml`: `uv`, `python`, `pre_commit`, `ansible_core`,
-`ansible_lint`, `molecule`, `just`, `nodejs`, `pnpm`, `go`, `gh`, `bws`,
+`ansible_lint`, `molecule`, `just`, `nodejs`, `pnpm`, `bun`, `go`, `gh`, `bws`,
 `kubectl`, `helm`, `k9s`, `kind`, `tofu`, `argocd_cli`, `mise`,
 `shellcheck`, `tailscale`, the coding agents (`pi`, `claude_code`, `antigravity_cli`)
 and agent servers (`t3code`, `orca`). Its README lists what each one does.
