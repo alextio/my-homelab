@@ -1,9 +1,9 @@
 # Overrides for the agentgateway-proxy Deployment that the controller
 # generates from the Gateway (gateway.yaml, infrastructure.parametersRef).
 #
-# Scaled to zero: the proxy image needs x86-64-v2, which the Proxmox host's
-# CPU (AMD Athlon II, x86-64-v1) lacks, so it crash-loops. The controller
-# keeps running. Remove `replicas` once the cluster runs on newer hardware.
+# Scaled to zero by choice (#31). The controller keeps running. The proxy
+# image needs x86-64-v2, which the Proxmox host's CPU supports. Remove
+# `replicas` to turn the proxy on.
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayParameters
 metadata:
