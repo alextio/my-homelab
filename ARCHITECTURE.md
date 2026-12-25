@@ -27,7 +27,7 @@ Each layer only provisions what the next one needs. OpenTofu stops at "VM with S
 | [mise.toml](mise.toml) | Tasks with tab completion of their arguments, named `<area>:<task>` (`mise ansible:run dev_servers coder-1`); `mise tasks` lists them | Conventions for new tasks are at its top |
 | [scripts/](scripts/) | One-off helpers: Proxmox user permissions, k3sup/flux bootstrap, Colima k3s node | Not part of the main flow |
 | [.devcontainer/](.devcontainer/) | Dev container with the tooling (`tofu`, `kubectl`, ...) | |
-| [docs/](docs/) | Conventions, e.g. [agent instructions](docs/agents/), such as [git](docs/agents/git.md),, and [journey/](docs/journey/) write-ups of each service as it was set up, and [plan/](docs/plan/) design notes for roadmap items (the roadmap itself is GitHub issues) | |
+| [docs/](docs/) | Conventions, e.g. [agent instructions](docs/agents/), such as [git](docs/agents/git.md), and [journey/](docs/journey/) write-ups of each service as it was set up, and [plan/](docs/plan/) design notes for roadmap items (the roadmap itself is GitHub issues) | |
 
 ### 01-opentofu
 

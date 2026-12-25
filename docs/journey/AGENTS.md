@@ -73,7 +73,8 @@ The section contains:
 3. The three most expensive prompts, each summarized in a few words.
 4. **Efficiency suggestions**: two to four, each tied to a number above
    (e.g. "read `values.yaml` 6 times; once would have done"). If one is a
-   lasting lesson, also add it to [../agents/](../agents/).
+   lasting lesson, also write it down as a rule ("Adding instructions" in
+   the root [AGENTS.md](../../AGENTS.md)).
 
 Report only numbers and short summaries: no command text, file contents,
 or account and organization IDs from the transcripts.
@@ -91,5 +92,4 @@ or account and organization IDs from the transcripts.
 - **Keep it a summary.** Explain the reasoning; don't paste full manifests or
   command transcripts. A short snippet is fine when it is the point.
 - Don't edit the other journey files. Commit the report with the work it
-  describes (or on its own branch). Commit messages follow
-  [../agents/git.md](../agents/git.md).
+  describes (or on its own branch).

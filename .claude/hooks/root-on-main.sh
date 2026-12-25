@@ -10,7 +10,7 @@
 # everything in linked worktrees.
 # A guardrail, not a boundary: `git -C`, scripts and the user's own
 # terminal get around it. Exit 2 sends stderr back to Claude and blocks
-# the call. See docs/agents/issue-sessions.md and issue #105.
+# the call. See docs/agents/git.md and issue #105.
 set -uo pipefail
 
 input=$(cat)
@@ -29,11 +29,11 @@ deny() {
 Blocked by .claude/hooks/root-on-main.sh: \`$1\` would $2
 in the root checkout ($dir).
 Sessions there share one working tree and one branch, so it stays on
-main. Do this work in a worktree, before the first edit: use the
-EnterWorktree tool, or
-  git worktree add ../<slug> -b <type>/<N>-<slug> origin/main
+main. Do this work in a worktree, before the first edit:
+  git worktree add ../<repo>-<N> -b <type>/<N>-<slug> origin/main
+then switch to it with the EnterWorktree tool and that path.
 To restore files, use \`git checkout -- <file>\` or \`git restore <file>\`.
-See docs/agents/issue-sessions.md.
+See docs/agents/git.md.
 MSG
   exit 2
 }

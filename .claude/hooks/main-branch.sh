@@ -8,7 +8,7 @@
 # are left alone. Claude Code adds this hook's stdout to the session's
 # context. It never blocks a session: it always exits 0, and it never
 # stashes, switches, deletes branches, resets or pushes.
-# See docs/agents/issue-sessions.md and issues #88 and #105.
+# See docs/agents/git.md and issues #88 and #105.
 set -uo pipefail
 
 say() { echo "main-branch hook: $*"; }
@@ -44,7 +44,7 @@ if [[ $branch != main ]]; then
   say "WARNING: the root checkout is on $left, not main. Left it alone" \
     "(no stash, no switch): another session may be working on it. The" \
     "root checkout stays on main; work that will become a PR goes in a" \
-    "worktree (docs/agents/issue-sessions.md). Don't edit files here" \
+    "worktree (docs/agents/git.md). Don't edit files here" \
     "until the user has moved that work to a worktree and switched back" \
     "to main."
   exit 0
@@ -52,7 +52,7 @@ fi
 if tracked_dirty; then
   say "WARNING: main has uncommitted tracked changes; left them alone and" \
     "didn't fast-forward. Another session may be editing here. Start new" \
-    "work in a worktree (docs/agents/issue-sessions.md)."
+    "work in a worktree (docs/agents/git.md)."
   exit 0
 fi
 
