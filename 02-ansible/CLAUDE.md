@@ -37,7 +37,7 @@ A generic tool role (a release download or a package-manager tool) goes in `alex
 1. Try it before the release: `just dev check <playbook> <host> <tool>` with the role added to the playbook as `- {role: alextio.user_devtools.<tool>, tags: [<tool>]}`.
 2. Once the release is on Galaxy, bump the collection in `requirements.yml` and run `just deps`.
 
-The `add-tool-role` skill does all of this, including the playbook, when the user asks to add a tool.
+The `add-a-devtool-role` skill does all of this, including the playbook. Only the user can start it, by typing `/add-a-devtool-role <tool>`; if they ask for a tool in other words, suggest that.
 
 A role that is personal or knows about the homelab (inventory, cluster, secrets) stays in `roles/`. When the user asks for one, write only the role: don't add it to a playbook or ask which hosts should use it. A release download there still goes through `alextio.user_devtools.release_install`, and `just bump <role>` fills in its checksums.
 
