@@ -14,7 +14,9 @@ own branch name):
 git worktree add ../my-homelab-<N> -b <type>/<N>-<slug> origin/main
 ```
 
-Three Claude Code hooks in `.claude/hooks/` help with this:
+Three of the Claude Code hooks from
+[my-agent-rules](https://github.com/alextio/my-agent-rules#hooks) help
+with this. They are installed on each machine, not in this repo:
 
 - `main-branch` fast-forwards `main` in the root checkout when a session
   starts there and it is clean. Otherwise it only warns.

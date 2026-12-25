@@ -34,8 +34,4 @@ scripts/k3sup
 !.claude/settings.json
 !.claude/hooks/
 .claude/hooks/*
-!.claude/hooks/issue-scope.sh
-!.claude/hooks/no-polling.sh
 !.claude/hooks/merge-gate.sh
-!.claude/hooks/main-branch.sh
-!.claude/hooks/root-on-main.sh
