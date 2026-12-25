@@ -2,7 +2,7 @@
 
 This directory provisions a Proxmox homelab using **OpenTofu**. Debian 13 and Ubuntu 24.04 cloud-init templates and VM clones are the primary resources. New VMs default to Debian 13 (`template = "debian"`).
 
-The Proxmox host is an AMD Athlon II (x86-64-v1 only: no SSSE3/SSE4.1/SSE4.2). Don't add templates or recommend VM images that need x86-64-v2 or newer (RHEL/Alma/Rocky 9+, CentOS Stream 9+), or container base images built on them (UBI 9).
+The Proxmox host is an Intel i7-4790K (Haswell, x86-64-v3: AVX2, but no AVX-512). VMs use CPU type `host`, so they see the same features. Images that need x86-64-v2 or v3 run; don't add templates or recommend VM or container images that need x86-64-v4.
 
 ## Critical rules
 
