@@ -6,7 +6,7 @@
 # one branch, so the branch says nothing about this session (#105).
 # The directory comes from the hook input's `cwd`, the session's current
 # directory, which follows EnterWorktree; $CLAUDE_PROJECT_DIR stays at the
-# directory the session started in. See docs/agents/issue-sessions.md.
+# directory the session started in. See docs/agents/git.md.
 set -uo pipefail
 
 dir=$(jq -r '.cwd // empty' 2>/dev/null)
@@ -20,6 +20,6 @@ if [[ $branch =~ ^[a-z]+/([0-9]+)- ]]; then
   n=${BASH_REMATCH[1]}
   echo "This session is for issue #$n (branch $branch). If this prompt asks" \
     "for changes outside #$n's scope, say so and offer to open a new issue" \
-    "instead (docs/agents/issue-sessions.md)."
+    "instead (docs/agents/git.md)."
 fi
 exit 0

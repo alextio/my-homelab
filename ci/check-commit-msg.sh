@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Checks a commit message's summary line against the commit rules in the
-# docs/agents/git.md. Takes the message file: run as a
+# Checks a commit message's summary line against the shared commit
+# rules (alextio/my-agent-rules). Takes the message file: run as a
 # commit-msg hook by pre-commit, and by CI on the PR title (squash merges
 # use it as the commit summary).
 set -euo pipefail
