@@ -12,7 +12,7 @@ report:
   Services, and HTTPRoutes/Ingresses (and the other route kinds).
 
 Exits 1 when any of these changed, 0 when none did. CI's `impact` job
-posts the report on the PR, and .claude/hooks/merge-gate.sh lets an agent
+posts the report on the PR, and .github/agent-merge.json lets an agent
 merge a PR that touches 03-argocd-kubernetes/ only when that job passed.
 
 Usage: ci/impact.py <base-render-dir> <head-render-dir>

@@ -1,0 +1,11 @@
+{
+  "agents_may_merge": true,
+  "release_bots": ["app/alextio-runners"],
+  "deploys": [
+    {
+      "paths": ["03-argocd-kubernetes/"],
+      "check": "impact",
+      "check_paths": [".github/workflows/k8s.yml", "03-argocd-kubernetes/ci/"]
+    }
+  ]
+}

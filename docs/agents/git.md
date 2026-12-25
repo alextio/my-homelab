@@ -14,7 +14,9 @@ own branch name):
 git worktree add ../my-homelab-<N> -b <type>/<N>-<slug> origin/main
 ```
 
-Three Claude Code hooks in `.claude/hooks/` help with this:
+Three of the Claude Code hooks from
+[my-agent-rules](https://github.com/alextio/my-agent-rules#hooks) help
+with this. They are installed on each machine, not in this repo:
 
 - `main-branch` fast-forwards `main` in the root checkout when a session
   starts there and it is clean. Otherwise it only warns.
@@ -63,6 +65,7 @@ PVC sizes, workloads, CronJob schedules, or security settings
 NetworkPolicy, LoadBalancer Services, routes). It comments what changed,
 and turns auto-merge off, so a later push can't deploy a change it flags.
 
-`.claude/hooks/merge-gate.sh` denies those merges. It looks at the PR at
-that moment: to push a fix afterwards, turn auto-merge off first. For a
-PR in another repo, that repo's rules say who merges.
+The shared `merge-gate` hook denies those merges. It reads
+[.github/agent-merge.json](../../.github/agent-merge.json) from `main`,
+and only the user merges a PR that changes that file. It looks at the PR
+at that moment: to push a fix afterwards, turn auto-merge off first.

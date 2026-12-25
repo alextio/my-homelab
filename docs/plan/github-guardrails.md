@@ -23,7 +23,7 @@ any other change, and the agent rules they enforce could leave
 - **Applying needs an admin token.** The agent's `gh` token is the user's,
   with `repo` scope on a repo the user owns, so it is admin: it can change
   rulesets and settings, and it can merge. Agents may merge their own
-  PRs (#97); `.claude/hooks/merge-gate.sh` denies other people's and
+  PRs (#97); the shared `merge-gate` hook denies other people's and
   fork PRs, release PRs merged without `--auto`,
   PRs that touch `03-argocd-kubernetes/` whose `impact` check didn't
   pass (#98), PRs that change that check, and merging through `gh api`,
@@ -84,14 +84,17 @@ any other change, and the agent rules they enforce could leave
 **Agents merge (#80, #97).** An agent turns on auto-merge
 (`gh pr merge --auto --squash`) once all checks pass, and GitHub merges
 with no review (`allow_auto_merge` in `repo.json`).
-`.claude/hooks/merge-gate.sh` allows it in any repo, on open PRs to
+The `merge-gate` hook from
+[my-agent-rules](https://github.com/alextio/my-agent-rules#let-agents-merge)
+allows it in repos with a `.github/agent-merge.json`, on open PRs to
 `main` the user's account opened from the same repo (in a repo with no
 CI, nothing gates the merge), and on release PRs, also from the release
 App, with `--auto` only (#118). It denies it for PRs that touch
 `03-argocd-kubernetes/` unless the `impact` check in `k8s.yml` passed
 on the head commit (#98: no change to resource requests/limits ×
 replicas, PVC sizes, workloads, CronJob schedules or security
-settings), and for PRs that change that check
+settings), for PRs that change `agent-merge.json`, and for PRs that
+change that check
 (`.github/workflows/k8s.yml`, `03-argocd-kubernetes/ci/`), since a PR's
 own workflow decides whether it passes. `impact` reads reservations,
 not real use: an image upgrade that changes real CPU, memory or disk

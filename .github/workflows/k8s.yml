@@ -95,7 +95,7 @@ jobs:
   # limits x replicas, PVC sizes, workloads, CronJob schedules) and to
   # security (privileged, hostPath, host namespaces, capabilities, RBAC,
   # NetworkPolicy, LoadBalancer Services, routes), and fails when any of
-  # them changed. Not a required check: .claude/hooks/merge-gate.sh lets an
+  # them changed. Not a required check: .github/agent-merge.json lets an
   # agent merge a PR that touches 03-argocd-kubernetes/ only when this job
   # passed on the PR's head commit.
   impact:

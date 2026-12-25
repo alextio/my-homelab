@@ -17,7 +17,7 @@ admin token, so the user runs these, not an agent.
 - auto-merge is allowed: an agent turns it on for its PR, and GitHub
   merges it once the required checks below pass. The agent's limits
   (nothing in `03-argocd-kubernetes/` unless its `impact` check
-  passed) are in `docs/agents/git.md` and `.claude/hooks/merge-gate.sh`
+  passed) are in `docs/agents/git.md` and `.github/agent-merge.json`
 
 ```sh
 gh api --method PATCH repos/alextio/my-homelab \
