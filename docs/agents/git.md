@@ -65,7 +65,6 @@ PVC sizes, workloads, CronJob schedules, or security settings
 NetworkPolicy, LoadBalancer Services, routes). It comments what changed,
 and turns auto-merge off, so a later push can't deploy a change it flags.
 
-The shared `merge-gate` hook denies those merges. It reads
-[.github/agent-merge.json](../../.github/agent-merge.json) from `main`,
-and only the user merges a PR that changes that file. It looks at the PR
-at that moment: to push a fix afterwards, turn auto-merge off first.
+`.claude/hooks/merge-gate.sh` denies those merges. It looks at the PR at
+that moment: to push a fix afterwards, turn auto-merge off first. For a
+PR in another repo, that repo's rules say who merges.
