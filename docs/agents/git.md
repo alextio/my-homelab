@@ -18,10 +18,10 @@ Three of the Claude Code hooks from
 [my-agent-rules](https://github.com/alextio/my-agent-rules#hooks) help
 with this. They are installed on each machine, not in this repo:
 
-- `fast-forward-main` updates `main` in the root checkout when a session
-  starts there and it is clean. Otherwise it only warns.
-- `keep-root-checkout-on-main` blocks creating or switching branches in
-  the root checkout.
+- `fast-forward-default-branch` updates `main` in the root checkout
+  when a session starts there and it is clean. Otherwise it only warns.
+- `keep-root-checkout-on-default-branch` blocks creating or switching
+  branches in the root checkout.
 - `remind-issue-scope` reads the issue number from a worktree's branch
   name and repeats it on every prompt. It follows the session's current
   directory, so it needs `EnterWorktree`.
